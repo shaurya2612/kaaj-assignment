@@ -21,13 +21,9 @@ export function optionFlag(invalid: string[], fieldKey: string): RuleFlag {
   return { code: 'invalid_option', message: `${list} ${invalid.length === 1 ? 'is not a valid option' : 'are not valid options'} for ${fieldKey}` };
 }
 
-/** The policy with an `invalid_option` flag on every rule that uses a value its field doesn't have. */
-export function checkOptions(policy: Policy, optionsOf: OptionsOf): Policy {
-  return {
-    ...policy,
-    rules: policy.rules.map((rule) => {
-      const invalid = invalidOptions(rule, optionsOf);
-      return invalid.length ? { ...rule, flags: [...rule.flags, optionFlag(invalid, rule.field!)] } : rule;
-    }),
-  };
-}
+/** An `invalid_option` flag for each rule that uses a value its field doesn't have. */
+export const optionCheck = (policy: Policy, optionsOf: OptionsOf): RuleFlag[][] =>
+  policy.rules.map((rule) => {
+    const invalid = invalidOptions(rule, optionsOf);
+    return invalid.length ? [optionFlag(invalid, rule.field!)] : [];
+  });

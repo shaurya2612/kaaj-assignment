@@ -47,7 +47,7 @@ try {
     derivedFrom: Object.fromEntries(fields.filter((f) => f.derivedFrom).map((f) => [f.key, f.derivedFrom!.fields])),
   };
   const { policy, issues } = toPolicy(result.output, catalog);
-  const checked = policy ? await checkAndPrint(client, policy, await loadCatalogContext(db), result.model) : null;
+  const checked = policy ? await checkAndPrint(client, policy, await loadCatalogContext(db), result.model, pages) : null;
   const outDir = resolve(import.meta.dirname, '../../../../.data/extractions');
   mkdirSync(outDir, { recursive: true });
   const outFile = `${outDir}/${basename(file, '.pdf')}.${new Date().toISOString().replace(/[:.]/g, '-')}.json`;

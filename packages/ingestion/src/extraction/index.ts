@@ -3,6 +3,9 @@ export { buildInstructions, PROMPT_VERSION, type ExtractionDocument, type Prompt
 export { extractionOutputSchema } from './schema/output-schema';
 export type { ExtractionTools, ToolCallLog } from './tools/dispatch';
 export { lenderSlug, toPolicy } from './to-policy';
-export { checkOptions, invalidOptions, type OptionsOf } from './checks/option-check';
+export { invalidOptions, optionCheck, type OptionsOf } from './checks/option-check';
 export { applyVerdicts, rulePhrases, verifyRules, type Verdict } from './checks/verify-rules';
 export { buildChecklist, fieldsUsed, type ChecklistCatalog } from './checklist';
+export { runChecks, type CheckContext } from './checks/run-checks';
+export { uncoveredText, type UncoveredText } from './checks/coverage-check';
+export type { ValidationOf } from './checks/range-check';

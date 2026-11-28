@@ -20,6 +20,10 @@ const NOTE_MESSAGES: Record<string, string> = {
   not_desired: 'The lender says "not desired"; treated as a hard rule. Soften it if that reads wrong.',
 };
 
+/** A known note code gets its own flag; any other note is free text for the reviewer. */
+const noteFlag = (note: string) =>
+  NOTE_MESSAGES[note] ? { code: `model_${note}`, message: NOTE_MESSAGES[note] } : { code: 'model_note', message: note };
+
 export const lenderSlug = (name: string): string =>
   name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lender';
 
@@ -31,7 +35,7 @@ export function toPolicy(raw: unknown, catalog?: ChecklistCatalog): { policy: Po
     programs: out.programs,
     rules: (out.rules ?? []).map(({ modelNotes = [], ...rule }) => ({
       ...rule,
-      flags: modelNotes.map((code) => ({ code: `model_${code}`, message: NOTE_MESSAGES[code] ?? `Extraction note: ${code}` })),
+      flags: modelNotes.map(noteFlag),
     })),
     unmapped: [
       ...(out.unmapped ?? []).map((u) => ({ ...u, category: 'unmapped' })),

@@ -1,6 +1,6 @@
 import { Policy, type PolicyInput } from '@lender-match/core';
 import { describe, expect, it } from 'vitest';
-import { checkOptions, invalidOptions } from '../option-check';
+import { invalidOptions, optionCheck } from '../option-check';
 
 const STATES = new Set(['CA', 'NY', 'TX']);
 const INDUSTRIES = new Set(['cannabis', 'gambling']);
@@ -24,15 +24,15 @@ describe('invalidOptions', () => {
   });
 });
 
-describe('checkOptions', () => {
+describe('optionCheck', () => {
   it('flags only the rules with invalid values (D-044)', () => {
-    const checked = checkOptions(
+    const flags = optionCheck(
       policy([
         { program: null, operator: 'not_in', field: 'business.state', value: ['CA', 'PR'], severity: 'hard' },
         { program: null, operator: 'in', field: 'business.state', value: ['TX'], severity: 'hard' },
       ]),
       optionsOf,
     );
-    expect(checked.rules.map((r) => r.flags)).toEqual([[{ code: 'invalid_option', message: '"PR" is not a valid option for business.state' }], []]);
+    expect(flags).toEqual([[{ code: 'invalid_option', message: '"PR" is not a valid option for business.state' }], []]);
   });
 });

@@ -24,6 +24,12 @@ describe('toPolicy', () => {
     ]);
   });
 
+  it('keeps a free-text model note as a note flag, not as a flag code', () => {
+    const raw = example();
+    raw.rules[0].modelNotes = ['The column header is ambiguous.'];
+    expect(toPolicy(raw).policy!.rules[0]!.flags).toEqual([{ code: 'model_note', message: 'The column header is ambiguous.' }]);
+  });
+
   it('fills in properties the model leaves out for an operator (D-045)', () => {
     const { policy } = toPolicy(example());
     const docs = policy!.rules.find((r) => r.operator === 'require_docs')!;
