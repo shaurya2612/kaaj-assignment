@@ -42,6 +42,8 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 | Matching never uses an LLM | Eligibility must be deterministic, testable and explainable (D-018) | Clauses we can't model become manual checks, not automated decisions |
 | Pricing is recorded, not quoted | The brief asks for eligibility and fit; rate quoting is out of scope | No rate is shown on the result beyond the program's rate note |
 | Unmapped clauses aren't evaluated | Extraction can't safely invent logic; a reviewer has to promote a clause to a field and rule (D-014) | Until promoted, they appear as "not evaluated by the system" |
+| Text nothing quotes is shown, not blocking | After filtering, it is mostly titles and table headings (D-047) | A requirement the model drops is visible to the reviewer but can be published past |
+| Only rule quotes are checked against the page | Rules decide outcomes; programs and clauses are read by the reviewer anyway (D-047) | A wrong quote on an unmapped clause isn't flagged |
 | Mappings are never learned automatically | A reviewer's mistake would otherwise spread to every later lender (D-038) | Every mapping is reviewed, including ones seen before; confirmed wording only improves search |
 | Per-lender fan-out even though one evaluation takes milliseconds | Demonstrates Hatchet parallelism and retries as the brief asks, and isolates failures per lender (D-004) | The retries mainly protect the database reads and writes around the pure engine |
 
@@ -73,6 +75,47 @@ Newest first. Each entry uses this format:
 - **Consequences:** what it makes easy or hard; follow-ups.
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
+
+### D-048 — A new draft is compared with the published policy rule by rule  (2026-11-29)
+- **Area:** ui / policy-model
+- **Decision:** When a lender's PDF is extracted again, the review screen shows what changed since the published version. `diffPolicies(published, draft)` in core:
+  - **Matches programs by name** (ignoring case and spacing), because program keys are regenerated on each extraction. A renamed program shows as one removed and one added.
+  - **Treats two rules as the same rule** when they have the same program (by name; lender-wide counts as its own program), operator, field and condition.
+  - **Compares** value, severity, missing-data outcome and message. Review state, flags, quotes, confidence and lender wording are not compared.
+  - **Pairs repeated rules** (several document or manual rules under one condition) with equal ones first, so a reordering isn't reported as a change.
+  - **Reports** programs added, removed and changed (rank, condition, description, rate note), and rules added, removed and changed, plus a count of unchanged rules.
+- **Alternatives considered:**
+  - matching rules by their quote (quotes shift with any rewording);
+  - a text diff of the two documents;
+  - showing the new draft without comparison.
+- **Why:** A lender re-issuing a guide usually changes a few thresholds. A reviewer should confirm those few, not re-read every rule. Identity by program, field and condition is what decides which deals a rule applies to (D-020, D-029), so a change there is a different rule.
+- **Consequences:** A rule whose condition changes appears as removed plus added, not as a change. A renamed program does too.
+- **Source:** discussion; brief (policies are edited and versioned)
+
+### D-047 — Code checks on every extraction, and a coverage check for dropped text  (2026-11-29)
+- **Area:** process
+- **Decision:** Implements D-007's checks as pure functions. Each one adds flags to rules and never changes a rule:
+  - **Quote on its page:** each rule's quote must be in its cited page's text, with words compared after normalising case, dashes, spacing and thousands separators. A quote with 90% of its words on the page also counts, because table text can come out of order. Otherwise the rule gets `quote_wrong_page` (with the page it is on) or `quote_not_found`.
+  - **Numbers in the quote:** every threshold, rate adjustment and condition number must be readable from the quote, in the forms extraction writes (D-043): 60% as 0.6, "over N" as N + 1, "under N" as N − 1, years as months, "$1MM" and "75k", and number words. Zero is skipped ("no liens"). Lookup tables are skipped, since their quote is the table heading. Otherwise `number_not_in_quote`.
+  - **Field exists and fits:** every field a rule reads, including in its condition, must be in the catalog (`unknown_field`), and the operator must suit the field's type (`operator_mismatch`).
+  - **Valid options:** as in D-044 (`invalid_option`).
+  - **Sane values:** each value within its field's `validation` range and whole when the field is (`out_of_range`, `not_whole_number`). Limits come from the field definitions, so FICO's 300–850 isn't hardcoded. A hard minimum above a hard maximum for the same field and deals is `min_above_max`.
+  - **Wording:** a hard rule quoting "prefer", "generally", "typically" or "usually" gets `wording_soft`; a hard or soft rule quoting "case by case", "call to discuss" or "will be considered" gets `wording_manual`.
+  - **Coverage:** each line of page text must be covered by some quote on its page (a rule, program or clause), by a program's rate note or description, or, for a table row, by rules that use all its numbers. Headings (short, no numbers, no closing full stop, no words like "no", "not" or "only") are skipped. Consecutive uncovered lines become one clause of a new category, **`uncovered`**, shown to the reviewer. Uncovered clauses **don't block publishing**.
+  - Free-text model notes become `model_note` flags; only known notes, such as `not_desired`, get their own code.
+- **Alternatives considered:**
+  - a model call to find dropped requirements;
+  - making uncovered text block publishing like unmapped clauses;
+  - hardcoding range limits per field.
+- **Why:**
+  - **Measured on the three test policies:** the answer keys raise no rule flags. Two of the six v2 extractions had real mistakes, and both were caught: an invented field (`deal.has_down_payment`), and "Tax liens is not 1" (an `in` on a yes/no field, with a number not in the quote).
+  - **Coverage noise:** with the filters, coverage reports 0–3 passages per document. They are titles and table headings, such as "Broker Credit Guidelines (effective March 1, 2026)". Dropping a rule from an answer key makes its sentence appear.
+  - **Why uncovered text doesn't block publishing:** it is mostly headings, so blocking would add clicks without protecting much. The reviewer still sees each passage.
+- **Consequences:**
+  - Coverage can't catch a requirement filed as `not_a_requirement`, since that text is quoted. The reviewer sees those collapsed (D-038).
+  - Only rule quotes are checked against the page; program and clause quotes aren't.
+  - A migration adds `uncovered` to the clause category enum.
+- **Source:** discussion; implementation finding (checks run on the saved v2 extractions and the answer keys)
 
 ### D-046 — Extraction runs at `medium` effort with prompt v2  (2026-11-29)
 - **Area:** workflow
