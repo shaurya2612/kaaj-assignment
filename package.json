@@ -18,7 +18,8 @@
     "worker": "pnpm --filter @lender-match/worker dev",
     "spike:run": "pnpm --filter @lender-match/workflows spike:run",
     "db:generate": "pnpm --filter @lender-match/db db:generate",
-    "db:migrate": "pnpm --filter @lender-match/db db:migrate"
+    "db:migrate": "pnpm --filter @lender-match/db db:migrate",
+    "db:seed": "pnpm --filter @lender-match/db db:seed"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

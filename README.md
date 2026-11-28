@@ -18,6 +18,7 @@ cp .env.example .env
 pnpm infra:up        # Postgres 16 + Hatchet Lite, waits until both are healthy
 pnpm hatchet:token   # creates a Hatchet API token and writes it into .env
 pnpm db:migrate      # applies database migrations
+pnpm db:seed         # loads the starting field catalog and taxonomies
 pnpm check           # lint + typecheck + tests (database tests need infra:up)
 ```
 
@@ -62,6 +63,7 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 | `pnpm test` / `pnpm test:watch` | Vitest: unit tests, plus database tests against a throwaway `lender_match_test` database that's recreated and migrated on every run |
 | `pnpm db:generate` | Generate a migration after changing `packages/db/src/schema/` |
 | `pnpm db:migrate` | Apply migrations to the app database |
+| `pnpm db:seed` | Load the field catalog and taxonomies from `packages/db/seed-data/` (no OpenAI key needed) |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `tsc` in every package |
 | `pnpm infra:up` / `pnpm infra:down` | Start or stop Postgres and Hatchet Lite |

@@ -2,6 +2,7 @@
 export * from './enums';
 export * from './jsonlogic';
 export * from './fields/field-definition';
+export * from './fields/catalog';
 export * from './fields/taxonomy';
 export * from './fields/us-states';
 export * from './policy/rule';

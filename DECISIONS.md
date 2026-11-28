@@ -52,6 +52,7 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 - Test extraction on lender PDFs it hasn't seen, beyond the 5 hand-labelled ones.
 - Move PDF storage to S3 or another object store, behind the existing storage interface (D-021). Supabase is one option: its hosted Postgres works with Drizzle by changing `DATABASE_URL`, and Supabase Storage can serve as the object store.
 - Data enrichment so fewer questions are asked: credit bureau, PayNet, business registry and bank connections, filling the fields marked `enrichableFrom` (D-030).
+- A NAICS crosswalk: give each industry code the NAICS prefixes it covers (e.g. `otr_trucking` → 484121, 484122), so an industry returned by a business-registry or KYB lookup fills `business.industry` and the applicant only confirms it. NAICS stays a lookup aid; lender rules and matching keep our own codes, because lenders don't write in NAICS and some of their categories (cannabis, "Fad Medical", vocational trucks) have no clean NAICS code (D-017).
 - Rank fields by how often they actually decided outcomes in real match runs, not just how often lenders check them (D-031).
 - Lookups whose output feeds other rules, like GoRules decision-table outputs (e.g. Falcon's app-only limit by industry), and `contains_any` / `excludes_all` once a field can hold several values (D-029).
 - Learn fit-score weights from funded-deal outcomes. The current score measures policy fit, not the probability of approval.
@@ -69,6 +70,35 @@ Newest first. Each entry uses this format:
 - **Consequences:** what it makes easy or hard; follow-ups.
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
+
+### D-033 — How lender terms are placed in the starting taxonomies  (2026-11-28)
+- **Area:** data / policy-model
+- **Decision:** The starting industry list (37 codes) and equipment list (42 codes) in `packages/db/seed-data/` cover every industry and equipment term in the 5 guideline files. Each entry cites the quotes it comes from. These placements are interpretations:
+  - **Dump trucks sit under vocational trucks.** So Apex A+ "Vocational Trucks" covers them, while Citizens' "Class 8 Truck Terms (excludes dump)" stays a separate code (`class_8_truck`).
+  - **CDL flags** (`requiresCdl`) are set on Class 8 trucks, dump trucks and Class 8 trailers, including reefers, because they're pulled by a CDL tractor. They are not set on medium- or light-duty trucks.
+  - **Titled flags** (`isTitled`) are set on trucks, trailers, electric vehicles, aircraft and boats.
+  - **Aesthetics and med spas sit under personal care, not healthcare.** So Apex's eligible "Medical/Dental/Veterinarian" doesn't take in Stearns' excluded "Aesthetic".
+  - **Compound terms map to several codes.** Stearns' "Beauty/Tanning Salons" becomes `beauty_salon` and `tanning_salon`. A synonym is never shared by two codes.
+  - **Grouping nodes and fallbacks.** Codes like `transportation`, `trucks` and `other` have no source quote; they exist only to group codes or catch anything unlisted.
+  - **Undefined classes stay undefined.** Citizens' heavy, medium and light construction classes, and Apex's "Fad Medical", get codes, but the PDFs don't define them, so the applicant or a reviewer has to choose.
+- **Alternatives considered:** a flat list with no parents; flags inferred by the LLM at match time.
+- **Why:** Matching compares codes and their parents (D-017), so where a term sits in the tree decides which lender rules apply to it.
+- **Consequences:** A test checks that every quote appears in its guideline file. It runs only where `.data/` is present, because the files are gitignored (D-023). The placements above are tested in `starting-data.test.ts`.
+- **Source:** lender PDFs (`apex_commercial_capital.md` p1–2, `citizens_bank.md` p1–2, `stearns_bank.md` Restrictions, `falcon_equipment_finance.md`); discussion
+
+### D-032 — Starting field catalog: bankruptcy as a yes/no plus a date, and a derived titled-asset flag  (2026-11-28)
+- **Area:** data / matching
+- **Decision:** Amends D-022 and D-024. The starting catalog in `packages/db/seed-data/field-definitions.json` has 23 asked core fields and 8 derived ones, and every entry cites the guideline quotes it comes from. Two additions:
+  - **`guarantor.has_bankruptcy`** (core, yes/no) comes before `guarantor.bankruptcy_discharge_date`. The date is asked only when the answer is yes (`ask_when`, D-025). It means discharged *or* dismissed, and it's left blank if the case is still open.
+  - **`equipment.is_titled`** (derived from the equipment type's flag).
+
+  D-022's "21 core fields" was a miscount: its own list had 23.
+- **Alternatives considered:** a discharge date alone, where blank means "never filed".
+- **Why:**
+  - With a date alone, a blank answer can't tell "never filed" from "didn't answer". The first should pass, the second should be UNKNOWN. Advantage+ needs "never" (`advantage_plus_financing.md`: "Do you finance bankruptcies? … No"); Stearns, Citizens and Falcon need the date.
+  - `equipment.is_titled` is needed for Falcon's "Titled assets + 0.50%" pricing and for Citizens' "Private Party Transactions on non-titled equipment is not offered", a hard rule (`citizens_bank.md` p2).
+- **Consequences:** Rules on years since bankruptcy apply only when `has_bankruptcy` is true. A still-open bankruptcy leaves the date blank, so those rules return UNKNOWN and go to follow-up or manual review.
+- **Source:** lender PDFs as cited; discussion
 
 ### D-031 — Rank fields by matching impact to keep sign-up short  (2026-11-28)
 - **Area:** matching / ui
@@ -114,10 +144,10 @@ Newest first. Each entry uses this format:
 
 ### D-028 — A missing field inside a deliberate null test isn't UNKNOWN  (2026-11-28)
 - **Area:** matching
-- **Decision:** When a JSONLogic condition or expression reads a field that's missing, the result is UNKNOWN (D-016), except for fields the expression **compares with null on purpose** (`==`/`!=` against `null`). For those, missing is the answer. This is detected automatically (`nullTestedVars` in `packages/core/src/jsonlogic.ts`).
+- **Decision:** When a JSONLogic condition or expression reads a field that's missing, the result is UNKNOWN (D-016), except for fields the expression **compares with null on purpose** (`==`/`!=` against `null`). For those, missing is the answer. This is detected automatically (`nullTestedVars` in `packages/core/src/jsonlogic/vars.ts`).
 - **Alternatives considered:** a manual per-rule list of fields that may be missing; treating every missing field as UNKNOWN.
 - **Why:** Stearns' "If no Paynet" tiers are written as `{"==": [{"var": "credit.paynet"}, null]}`. With no PayNet score, that condition must be true so the no-PayNet cutoffs apply, not UNKNOWN (`stearns_bank.md`, "If no Paynet").
-- **Consequences:** Tested in `jsonlogic.test.ts`. Other fields in the same expression are still reported as missing.
+- **Consequences:** Tested in `jsonlogic/__tests__/vars.test.ts`. Other fields in the same expression are still reported as missing.
 - **Source:** lender PDF (`stearns_bank.md`); implementation finding
 
 ### D-027 — Derived fields are computed in code; the catalog only describes them  (2026-11-28)
@@ -417,4 +447,5 @@ Newest first. Each entry uses this format:
 - **Credit-score providers:** treat TransUnion (Citizens) and FICO v5 (Advantage+) as one field, `guarantor.fico`?
 - **Advantage+ "Non-Trucking":** read as excluding trucking (`advantage_plus_financing.md` header).
 - **Falcon credit rating (A–E):** the PDF doesn't say how a rating is assigned, so the "A/B credits only" trucking rule can't be evaluated yet (`falcon_equipment_finance.md`).
+- **Applicant picks a group code** (e.g. `trucking`) and a rule names only a child (`otr_trucking`): parent coverage only flows downward, so today that rule passes. Either let the form offer only the most specific codes plus "Other", or return UNKNOWN when the applicant's code is an ancestor of a code in the rule (D-017, D-033).
 - **"Start-up" without a definition** (Advantage+, Citizens): read as under 2 years in business (D-024). Revisit if a lender clarifies.

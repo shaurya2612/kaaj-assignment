@@ -1,0 +1,206 @@
+[
+  { "code": "transportation", "label": "Transportation", "sources": [] },
+  {
+    "code": "trucking", "label": "Trucking", "parent": "transportation",
+    "synonyms": ["Trucking (Local & Long Haul)", "trucking related industries", "All Trucking"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Trucking (Local & Long Haul)" },
+      { "file": "falcon_equipment_finance.md", "quote": "All Trucking: A/B CREDITS ONLY" },
+      { "file": "advantage_plus_financing.md", "quote": "Non-Trucking Applications" }
+    ]
+  },
+  {
+    "code": "otr_trucking", "label": "Long-haul (OTR) trucking", "parent": "trucking",
+    "synonyms": ["OTR", "Long Haul", "over the road"],
+    "sources": [
+      { "file": "stearns_bank.md", "quote": "OTR" },
+      { "file": "apex_commercial_capital.md", "quote": "Long Haul" }
+    ]
+  },
+  {
+    "code": "local_trucking", "label": "Local trucking", "parent": "trucking",
+    "synonyms": ["Local trucking", "regional trucking"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Trucking (Local & Long Haul)" }]
+  },
+  {
+    "code": "hazmat", "label": "Hazardous materials", "parent": "transportation",
+    "description": "Hauling or handling hazardous materials.",
+    "synonyms": ["Hazmat"],
+    "sources": [{ "file": "stearns_bank.md", "quote": "Hazmat" }]
+  },
+
+  {
+    "code": "construction", "label": "Construction and trade contractors",
+    "synonyms": ["Construction/Trade Contractors", "Construction", "Trade Contractors"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Construction/Trade Contractors" }]
+  },
+  {
+    "code": "landscaping", "label": "Arbor and landscaping",
+    "synonyms": ["Arbor/Landscaping", "Landscaping", "Tree service"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Arbor/Landscaping" }]
+  },
+  {
+    "code": "logging", "label": "Logging and forestry",
+    "synonyms": ["logging related industries", "Logging"],
+    "sources": [{ "file": "falcon_equipment_finance.md", "quote": "all trucking and logging related industries" }]
+  },
+  {
+    "code": "agriculture", "label": "Agriculture and farming",
+    "synonyms": ["Farming", "Farm"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Farm Equipment" }]
+  },
+  {
+    "code": "waste_management", "label": "Waste management",
+    "synonyms": ["Waste Management"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Waste Management (no bins/containers)" }]
+  },
+  {
+    "code": "cleaning_services", "label": "Commercial and industrial cleaning",
+    "synonyms": ["Commercial/Industrial Cleaning", "Janitorial"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Commercial/Industrial Cleaning" }]
+  },
+  {
+    "code": "manufacturing", "label": "Manufacturing",
+    "synonyms": ["Manufacturing related Transactions", "Woodworking", "Machine shop"],
+    "sources": [{ "file": "falcon_equipment_finance.md", "quote": "Manufacturing related Transactions (Machine Tools, Woodworking)" }]
+  },
+
+  { "code": "automotive", "label": "Automotive services", "sources": [] },
+  {
+    "code": "automotive_repair", "label": "Automotive repair", "parent": "automotive",
+    "synonyms": ["Automotive Repair", "Auto repair"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Automotive Repair" }]
+  },
+  {
+    "code": "car_wash", "label": "Car wash", "parent": "automotive",
+    "synonyms": ["Car Wash"],
+    "sources": [{ "file": "stearns_bank.md", "quote": "Car Wash" }]
+  },
+
+  {
+    "code": "healthcare", "label": "Healthcare practices",
+    "description": "Practices owned by a licensed practitioner.",
+    "synonyms": ["Medical/Dental/Veterinarian", "Medical", "Healthcare"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Medical/Dental/Veterinarian (5+ years established practice)" },
+      { "file": "apex_commercial_capital.md", "quote": "MEDICAL PRICING GUIDELINES" }
+    ]
+  },
+  {
+    "code": "medical_practice", "label": "Medical practice", "parent": "healthcare",
+    "synonyms": ["MD", "DO", "Physician"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "owned by a licensed MD, DO" }]
+  },
+  {
+    "code": "dental_practice", "label": "Dental practice", "parent": "healthcare",
+    "synonyms": ["Dental", "DMD", "DDS"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "DMD, DDS" }]
+  },
+  {
+    "code": "veterinary_practice", "label": "Veterinary practice", "parent": "healthcare",
+    "synonyms": ["Veterinarian", "DVM", "VMD"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "DVM, VMD" }]
+  },
+  {
+    "code": "optometry_practice", "label": "Optometry practice", "parent": "healthcare",
+    "synonyms": ["OD", "Optometrist"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "OD, DPM" }]
+  },
+  {
+    "code": "podiatry_practice", "label": "Podiatry practice", "parent": "healthcare",
+    "synonyms": ["DPM", "Podiatrist"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "OD, DPM" }]
+  },
+
+  { "code": "personal_care", "label": "Personal care services", "sources": [] },
+  {
+    "code": "beauty_salon", "label": "Beauty salon", "parent": "personal_care",
+    "synonyms": ["Beauty Salons", "Hair salon"],
+    "sources": [{ "file": "stearns_bank.md", "quote": "Beauty/Tanning Salons" }]
+  },
+  {
+    "code": "nail_salon", "label": "Nail salon", "parent": "personal_care",
+    "synonyms": ["Nail Salons"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Nail Salons" }]
+  },
+  {
+    "code": "tanning_salon", "label": "Tanning salon", "parent": "personal_care",
+    "synonyms": ["Tanning Salons"],
+    "sources": [{ "file": "stearns_bank.md", "quote": "Beauty/Tanning Salons" }]
+  },
+  {
+    "code": "tattoo_piercing", "label": "Tattoo and piercing studio", "parent": "personal_care",
+    "synonyms": ["Tattoo/Piercing", "Tattoo", "Piercing"],
+    "sources": [{ "file": "stearns_bank.md", "quote": "Tattoo/Piercing" }]
+  },
+  {
+    "code": "aesthetics", "label": "Aesthetics and med spa", "parent": "personal_care",
+    "description": "Cosmetic and aesthetic treatments, including med spas. Kept out of healthcare so lists of eligible medical practices don't include it.",
+    "synonyms": ["Aesthetic", "Med spa", "Medical spa"],
+    "sources": [{ "file": "stearns_bank.md", "quote": "Aesthetic" }]
+  },
+
+  {
+    "code": "restaurants", "label": "Restaurants and food service",
+    "synonyms": ["Restaurants", "Restaurant", "Food service"],
+    "sources": [
+      { "file": "stearns_bank.md", "quote": "Restaurants" },
+      { "file": "citizens_bank.md", "quote": "Restaurant Equipment (Approved Franchise Only)" }
+    ]
+  },
+  {
+    "code": "oil_gas", "label": "Oil and gas",
+    "synonyms": ["Petroleum Industry (Oil/Gas)", "Oil & Gas", "Petroleum", "Oil/Gas"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Petroleum Industry (Oil/Gas)" },
+      { "file": "stearns_bank.md", "quote": "Oil & Gas" }
+    ]
+  },
+  {
+    "code": "cannabis", "label": "Cannabis",
+    "synonyms": ["Cannabis", "Cannabis related", "Marijuana"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Cannabis" },
+      { "file": "citizens_bank.md", "quote": "Cannabis related equipment/businesses are not desired." }
+    ]
+  },
+  {
+    "code": "gambling", "label": "Casinos and gambling",
+    "synonyms": ["Casino/Gambling", "Gaming/Gambling", "Casino", "Gaming"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Casino/Gambling" },
+      { "file": "stearns_bank.md", "quote": "Gaming/Gambling" }
+    ]
+  },
+  {
+    "code": "adult_entertainment", "label": "Adult entertainment",
+    "synonyms": ["Adult Entertainment"],
+    "sources": [{ "file": "stearns_bank.md", "quote": "Adult Entertainment" }]
+  },
+  {
+    "code": "firearms", "label": "Weapons and firearms",
+    "synonyms": ["Weapons/Firearms", "Firearms", "Weapons"],
+    "sources": [{ "file": "stearns_bank.md", "quote": "Weapons/Firearms" }]
+  },
+  {
+    "code": "money_services", "label": "Money services business",
+    "description": "Check cashing, money transfer, currency exchange and similar.",
+    "synonyms": ["MSBs", "MSB", "Money Service Business"],
+    "sources": [{ "file": "stearns_bank.md", "quote": "MSBs" }]
+  },
+  {
+    "code": "real_estate", "label": "Real estate",
+    "synonyms": ["Real Estate"],
+    "sources": [{ "file": "stearns_bank.md", "quote": "Real Estate" }]
+  },
+  {
+    "code": "nonprofit", "label": "Churches and non-profits",
+    "synonyms": ["Churches/Non-profits", "Churches", "Non-profits", "Nonprofit"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Churches/Non-profits" }]
+  },
+  {
+    "code": "other", "label": "Other",
+    "description": "Anything not listed. Lender rules that list eligible industries won't match it.",
+    "sources": []
+  }
+]
