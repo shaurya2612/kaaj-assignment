@@ -1,0 +1,744 @@
+{
+  "lender": {
+    "name": "Harbor Point Leasing"
+  },
+  "programs": [],
+  "rules": [
+    {
+      "program": null,
+      "operator": "in",
+      "field": "business.state",
+      "value": [
+        "TX",
+        "OK",
+        "LA",
+        "AR"
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Harbor Point finances trucking and transportation companies in TX, OK, LA and AR only."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "in",
+      "field": "business.industry",
+      "value": [
+        "transportation"
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Harbor Point finances trucking and transportation companies in TX, OK, LA and AR only."
+      },
+      "terms": [
+        {
+          "term": "trucking and transportation companies",
+          "codes": [
+            "transportation"
+          ]
+        }
+      ],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "min",
+      "field": "business.years_in_business",
+      "value": 3,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum 3 years in business."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "is_false",
+      "field": "business.is_startup",
+      "value": null,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Start-ups are not offered."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "min",
+      "field": "guarantor.fico",
+      "value": 650,
+      "appliesWhen": {
+        "!=": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum guarantor FICO 650; 680 if the business has no PayNet score."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "min",
+      "field": "guarantor.fico",
+      "value": 680,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum guarantor FICO 650; 680 if the business has no PayNet score."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "min",
+      "field": "credit.paynet",
+      "value": 640,
+      "appliesWhen": {
+        "!=": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum PayNet MasterScore 640."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "between",
+      "field": "loan.amount",
+      "value": [
+        25000,
+        500000
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Transaction size $25,000 to $500,000."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "is_false",
+      "field": "guarantor.has_bankruptcy",
+      "value": null,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "No bankruptcies at any time."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "is_true",
+      "field": "guarantor.is_us_citizen",
+      "value": null,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Guarantors must be US citizens."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "min",
+      "field": "business.years_in_business",
+      "value": 7,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "deal.has_guarantor"
+          },
+          false
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "minimum 7 years in business and annual revenue of at least $2,000,000."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "min",
+      "field": "business.annual_revenue",
+      "value": 2000000,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "deal.has_guarantor"
+          },
+          false
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "minimum 7 years in business and annual revenue of at least $2,000,000."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "in",
+      "field": "equipment.type",
+      "value": [
+        "class_8_truck",
+        "class_8_trailer",
+        "reefer_trailer"
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "We finance Class 8 trucks, Class 8 trailers and reefer trailers."
+      },
+      "terms": [
+        {
+          "term": "Class 8 trucks",
+          "codes": [
+            "class_8_truck"
+          ]
+        },
+        {
+          "term": "Class 8 trailers",
+          "codes": [
+            "class_8_trailer"
+          ]
+        },
+        {
+          "term": "reefer trailers",
+          "codes": [
+            "reefer_trailer"
+          ]
+        }
+      ],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "manual",
+      "field": "equipment.type",
+      "value": null,
+      "appliesWhen": {
+        "in": [
+          {
+            "var": "equipment.type"
+          },
+          [
+            "dump_truck"
+          ]
+        ]
+      },
+      "severity": "manual_check",
+      "message": "Dump trucks: call the lender to discuss",
+      "source": {
+        "page": 1,
+        "quote": "Dump trucks: call to discuss."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "lookup",
+      "field": "loan.term_months",
+      "value": {
+        "dims": [
+          "equipment.type",
+          "equipment.age_years"
+        ],
+        "rows": [
+          {
+            "when": [
+              {
+                "eq": "class_8_truck"
+              },
+              {
+                "between": [
+                  0,
+                  2
+                ]
+              }
+            ],
+            "max": 60
+          },
+          {
+            "when": [
+              {
+                "eq": "class_8_trailer"
+              },
+              {
+                "between": [
+                  0,
+                  2
+                ]
+              }
+            ],
+            "max": 72
+          },
+          {
+            "when": [
+              {
+                "eq": "class_8_truck"
+              },
+              {
+                "between": [
+                  3,
+                  5
+                ]
+              }
+            ],
+            "max": 48
+          },
+          {
+            "when": [
+              {
+                "eq": "class_8_trailer"
+              },
+              {
+                "between": [
+                  3,
+                  5
+                ]
+              }
+            ],
+            "max": 60
+          },
+          {
+            "when": [
+              {
+                "eq": "class_8_truck"
+              },
+              {
+                "between": [
+                  6,
+                  8
+                ]
+              }
+            ],
+            "max": 36
+          },
+          {
+            "when": [
+              {
+                "eq": "class_8_trailer"
+              },
+              {
+                "between": [
+                  6,
+                  8
+                ]
+              }
+            ],
+            "max": 48
+          },
+          {
+            "when": [
+              {
+                "eq": "class_8_truck"
+              },
+              {
+                "between": [
+                  9,
+                  null
+                ]
+              }
+            ],
+            "max": null
+          },
+          {
+            "when": [
+              {
+                "eq": "class_8_trailer"
+              },
+              {
+                "between": [
+                  9,
+                  null
+                ]
+              }
+            ],
+            "max": 36
+          }
+        ]
+      },
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Equipment age (years) Class 8 truck Class 8 trailer"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "rate_adjustment",
+      "field": null,
+      "value": {
+        "minPct": 0.5,
+        "maxPct": 0.5
+      },
+      "appliesWhen": {
+        "in": [
+          {
+            "var": "equipment.type"
+          },
+          [
+            "reefer_trailer"
+          ]
+        ]
+      },
+      "severity": "pricing",
+      "message": "Reefer trailers: +0.50%",
+      "source": {
+        "page": 2,
+        "quote": "Reefer trailers: rate +0.50%."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "require_docs",
+      "field": null,
+      "value": {
+        "documents": [
+          "Last 2 years of business tax returns",
+          "Current debt schedule"
+        ]
+      },
+      "appliesWhen": {
+        ">": [
+          {
+            "var": "loan.amount"
+          },
+          250000
+        ]
+      },
+      "severity": "doc_requirement",
+      "message": "Over $250,000: 2 years of business tax returns and a current debt schedule",
+      "source": {
+        "page": 2,
+        "quote": "Requests over $250,000: 2 years of business tax returns and a current debt schedule."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "require_docs",
+      "field": null,
+      "value": {
+        "documents": [
+          "Copy of title or bill of sale"
+        ]
+      },
+      "appliesWhen": null,
+      "severity": "doc_requirement",
+      "message": "Copy of title or bill of sale",
+      "source": {
+        "page": 2,
+        "quote": "All deals: copy of title or bill of sale."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "min",
+      "field": "credit.comparable_credit_ratio",
+      "value": 0.5,
+      "appliesWhen": null,
+      "severity": "soft",
+      "message": null,
+      "source": {
+        "page": 2,
+        "quote": "We prefer at least one comparable equipment loan of 50% of the request."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "manual",
+      "field": "loan.is_sale_leaseback",
+      "value": null,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "loan.is_sale_leaseback"
+          },
+          true
+        ]
+      },
+      "severity": "manual_check",
+      "message": "Sale-leasebacks are reviewed case by case",
+      "source": {
+        "page": 2,
+        "quote": "Sale-leasebacks considered case by case."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "manual",
+      "field": null,
+      "value": null,
+      "appliesWhen": null,
+      "severity": "manual_check",
+      "message": "All credit decisions made by the lender's credit committee",
+      "source": {
+        "page": 2,
+        "quote": "All credit decisions are made by Harbor Point's credit committee."
+      },
+      "terms": [],
+      "modelNotes": []
+    }
+  ],
+  "unmapped": [
+    {
+      "source": {
+        "page": 1,
+        "quote": "Trucks with more than 700,000 miles are not eligible."
+      },
+      "kind": "field",
+      "term": "truck mileage",
+      "reason": "No field for a vehicle's mileage",
+      "candidatesConsidered": [],
+      "fairLendingConcern": null
+    },
+    {
+      "source": {
+        "page": 1,
+        "quote": "Operators must run at least 3 power units."
+      },
+      "kind": "field",
+      "term": "power units operated",
+      "reason": "No field for how many trucks the business runs",
+      "candidatesConsidered": [],
+      "fairLendingConcern": null
+    },
+    {
+      "source": {
+        "page": 1,
+        "quote": "Buyers of trucks must hold a Class A CDL."
+      },
+      "kind": "field",
+      "term": "Class A CDL",
+      "reason": "No field for whether the guarantor holds a Class A CDL",
+      "candidatesConsidered": [
+        "equipment.requires_cdl"
+      ],
+      "fairLendingConcern": null
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "Guarantors over 70 years old need a co-signer."
+      },
+      "kind": "field",
+      "term": "guarantor age over 70",
+      "reason": "Asks about the guarantor's age",
+      "candidatesConsidered": [],
+      "fairLendingConcern": "Age is a protected characteristic under ECOA / Regulation B; a co-signer requirement based on age should not become a rule"
+    }
+  ],
+  "notRequirements": [
+    {
+      "source": {
+        "page": 2,
+        "quote": "Referral fees paid to brokers up to 6 points."
+      },
+      "kind": "broker_terms",
+      "note": "Broker referral fee cap"
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "Harbor Point Leasing is an equal opportunity lender."
+      },
+      "kind": "boilerplate",
+      "note": "Equal-opportunity statement"
+    }
+  ],
+  "coreChecklist": [
+    {
+      "field": "business.industry",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "business.state",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "business.start_date",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "business.annual_revenue",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "deal.has_guarantor",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.fico",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_bankruptcy",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.bankruptcy_discharge_date",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_judgments",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_foreclosures",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_repossessions",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_tax_liens",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_collections_last_3y",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.is_us_citizen",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "credit.paynet",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "credit.largest_comparable_credit",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "credit.recent_contract_count",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "loan.amount",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "loan.term_months",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "loan.is_sale_leaseback",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "equipment.type",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "equipment.year",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "equipment.is_private_party",
+      "status": "not_mentioned",
+      "note": null
+    }
+  ]
+}

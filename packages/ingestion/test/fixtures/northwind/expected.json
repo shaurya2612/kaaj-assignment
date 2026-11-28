@@ -1,0 +1,1181 @@
+{
+  "lender": {
+    "name": "Northwind Equipment Capital"
+  },
+  "programs": [
+    {
+      "key": "gold",
+      "name": "Gold",
+      "rank": 1,
+      "appliesWhen": null,
+      "description": null,
+      "rateNote": "8.25% ($15,000–$74,999), 7.75% ($75,000 and above); 24–72 months",
+      "source": {
+        "page": 1,
+        "quote": "Requirement Gold Silver Bronze"
+      }
+    },
+    {
+      "key": "silver",
+      "name": "Silver",
+      "rank": 2,
+      "appliesWhen": null,
+      "description": null,
+      "rateNote": "9.50% ($15,000–$74,999), 8.95% ($75,000 and above); 24–72 months",
+      "source": {
+        "page": 1,
+        "quote": "Requirement Gold Silver Bronze"
+      }
+    },
+    {
+      "key": "bronze",
+      "name": "Bronze",
+      "rank": 3,
+      "appliesWhen": null,
+      "description": null,
+      "rateNote": "11.25% ($15,000–$74,999), 10.50% ($75,000 and above); 24–72 months",
+      "source": {
+        "page": 1,
+        "quote": "Requirement Gold Silver Bronze"
+      }
+    },
+    {
+      "key": "launch",
+      "name": "Launch Program",
+      "rank": 4,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "business.is_startup"
+          },
+          true
+        ]
+      },
+      "description": "For start-ups under 2 years in business",
+      "rateNote": null,
+      "source": {
+        "page": 2,
+        "quote": "Launch Program (start-ups under 2 years)"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "program": "gold",
+      "operator": "min",
+      "field": "guarantor.fico",
+      "value": 720,
+      "appliesWhen": {
+        "!=": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum FICO 720 690 660"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "gold",
+      "operator": "min",
+      "field": "business.years_in_business",
+      "value": 4,
+      "appliesWhen": {
+        "!=": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum time in business (years) 4 3 2"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "gold",
+      "operator": "min",
+      "field": "credit.paynet",
+      "value": 680,
+      "appliesWhen": {
+        "!=": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum PayNet MasterScore 680 660 640"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "gold",
+      "operator": "max",
+      "field": "loan.amount",
+      "value": 350000,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Maximum amount $350,000 $200,000 $100,000"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "gold",
+      "operator": "min",
+      "field": "guarantor.fico",
+      "value": 740,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum FICO 740 710 680"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "gold",
+      "operator": "min",
+      "field": "business.years_in_business",
+      "value": 5,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum time in business (years) 5 4 3"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "silver",
+      "operator": "min",
+      "field": "guarantor.fico",
+      "value": 690,
+      "appliesWhen": {
+        "!=": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum FICO 720 690 660"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "silver",
+      "operator": "min",
+      "field": "business.years_in_business",
+      "value": 3,
+      "appliesWhen": {
+        "!=": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum time in business (years) 4 3 2"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "silver",
+      "operator": "min",
+      "field": "credit.paynet",
+      "value": 660,
+      "appliesWhen": {
+        "!=": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum PayNet MasterScore 680 660 640"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "silver",
+      "operator": "max",
+      "field": "loan.amount",
+      "value": 200000,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Maximum amount $350,000 $200,000 $100,000"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "silver",
+      "operator": "min",
+      "field": "guarantor.fico",
+      "value": 710,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum FICO 740 710 680"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "silver",
+      "operator": "min",
+      "field": "business.years_in_business",
+      "value": 4,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum time in business (years) 5 4 3"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "bronze",
+      "operator": "min",
+      "field": "guarantor.fico",
+      "value": 660,
+      "appliesWhen": {
+        "!=": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum FICO 720 690 660"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "bronze",
+      "operator": "min",
+      "field": "business.years_in_business",
+      "value": 2,
+      "appliesWhen": {
+        "!=": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum time in business (years) 4 3 2"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "bronze",
+      "operator": "min",
+      "field": "credit.paynet",
+      "value": 640,
+      "appliesWhen": {
+        "!=": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum PayNet MasterScore 680 660 640"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "bronze",
+      "operator": "max",
+      "field": "loan.amount",
+      "value": 100000,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Maximum amount $350,000 $200,000 $100,000"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "bronze",
+      "operator": "min",
+      "field": "guarantor.fico",
+      "value": 680,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum FICO 740 710 680"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "bronze",
+      "operator": "min",
+      "field": "business.years_in_business",
+      "value": 3,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "credit.paynet"
+          },
+          null
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum time in business (years) 5 4 3"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "min",
+      "field": "loan.amount",
+      "value": 15000,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum transaction size is $15,000 for every tier."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "between",
+      "field": "loan.term_months",
+      "value": [
+        24,
+        72
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Terms from 24 to 72 months."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "min",
+      "field": "credit.comparable_credit_ratio",
+      "value": 0.6,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Comparable credit of at least 60% of the requested amount."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "min",
+      "field": "business.annual_revenue",
+      "value": 500000,
+      "appliesWhen": null,
+      "severity": "soft",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "We prefer businesses with at least $500,000 in annual sales."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "rate_adjustment",
+      "field": null,
+      "value": {
+        "minPct": 0.75,
+        "maxPct": 0.75
+      },
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "equipment.is_private_party"
+          },
+          true
+        ]
+      },
+      "severity": "pricing",
+      "message": "Private-party sale: +0.75%",
+      "source": {
+        "page": 1,
+        "quote": "private-party sales +0.75%"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "rate_adjustment",
+      "field": null,
+      "value": {
+        "minPct": 0.25,
+        "maxPct": 0.5
+      },
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "equipment.is_titled"
+          },
+          true
+        ]
+      },
+      "severity": "pricing",
+      "message": "Titled vehicle: +0.25% to +0.50%",
+      "source": {
+        "page": 1,
+        "quote": "Titled vehicles +0.25% to +0.50%."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "lookup",
+      "field": "loan.term_months",
+      "value": {
+        "dims": [
+          "equipment.age_years"
+        ],
+        "rows": [
+          {
+            "when": [
+              {
+                "between": [
+                  0,
+                  3
+                ]
+              }
+            ],
+            "max": 72
+          },
+          {
+            "when": [
+              {
+                "between": [
+                  4,
+                  7
+                ]
+              }
+            ],
+            "max": 60
+          },
+          {
+            "when": [
+              {
+                "between": [
+                  8,
+                  10
+                ]
+              }
+            ],
+            "max": 48
+          },
+          {
+            "when": [
+              {
+                "between": [
+                  11,
+                  12
+                ]
+              }
+            ],
+            "max": 36
+          },
+          {
+            "when": [
+              {
+                "between": [
+                  13,
+                  null
+                ]
+              }
+            ],
+            "max": null
+          }
+        ]
+      },
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Maximum Term by Equipment Age"
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "max",
+      "field": "equipment.age_years",
+      "value": 12,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Equipment older than 12 years is not eligible."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "launch",
+      "operator": "min",
+      "field": "guarantor.fico",
+      "value": 720,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 2,
+        "quote": "Minimum FICO 720."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "launch",
+      "operator": "max",
+      "field": "loan.amount",
+      "value": 75000,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 2,
+        "quote": "Maximum amount $75,000."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "min",
+      "field": "guarantor.years_since_bankruptcy",
+      "value": 5,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "guarantor.has_bankruptcy"
+          },
+          true
+        ]
+      },
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 2,
+        "quote": "No bankruptcies discharged within the last 5 years."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "is_false",
+      "field": "guarantor.has_tax_liens",
+      "value": null,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 2,
+        "quote": "No open tax liens."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "is_false",
+      "field": "guarantor.has_repossessions",
+      "value": null,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 2,
+        "quote": "Repossessions are not desired."
+      },
+      "terms": [],
+      "modelNotes": [
+        "not_desired"
+      ]
+    },
+    {
+      "program": null,
+      "operator": "is_false",
+      "field": "loan.is_sale_leaseback",
+      "value": null,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 2,
+        "quote": "Sale-leasebacks are not offered."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "not_in",
+      "field": "business.industry",
+      "value": [
+        "cannabis",
+        "adult_entertainment",
+        "firearms",
+        "money_services",
+        "otr_trucking"
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 2,
+        "quote": "We do not finance: Cannabis; Adult entertainment; Weapons and ammunition retailers; Check cashing and payday lending; Long-haul trucking;"
+      },
+      "terms": [
+        {
+          "term": "Cannabis",
+          "codes": [
+            "cannabis"
+          ]
+        },
+        {
+          "term": "Adult entertainment",
+          "codes": [
+            "adult_entertainment"
+          ]
+        },
+        {
+          "term": "Weapons and ammunition retailers",
+          "codes": [
+            "firearms"
+          ]
+        },
+        {
+          "term": "Check cashing and payday lending",
+          "codes": [
+            "money_services"
+          ]
+        },
+        {
+          "term": "Long-haul trucking",
+          "codes": [
+            "otr_trucking"
+          ]
+        }
+      ],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "not_in",
+      "field": "equipment.type",
+      "value": [
+        "aircraft",
+        "boat",
+        "atm",
+        "kiosk"
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 2,
+        "quote": "Aircraft; Watercraft; ATMs and kiosks."
+      },
+      "terms": [
+        {
+          "term": "Aircraft",
+          "codes": [
+            "aircraft"
+          ]
+        },
+        {
+          "term": "Watercraft",
+          "codes": [
+            "boat"
+          ]
+        },
+        {
+          "term": "ATMs and kiosks",
+          "codes": [
+            "atm",
+            "kiosk"
+          ]
+        }
+      ],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "manual",
+      "field": "business.industry",
+      "value": null,
+      "appliesWhen": {
+        "in": [
+          {
+            "var": "business.industry"
+          },
+          [
+            "restaurants"
+          ]
+        ]
+      },
+      "severity": "manual_check",
+      "message": "Restaurants: call the lender to discuss",
+      "source": {
+        "page": 2,
+        "quote": "Restaurants: call to discuss."
+      },
+      "terms": [
+        {
+          "term": "Restaurants",
+          "codes": [
+            "restaurants"
+          ]
+        }
+      ],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "not_in",
+      "field": "business.state",
+      "value": [
+        "CA",
+        "NY"
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 2,
+        "quote": "We do not fund in CA, NY or Puerto Rico."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "require_docs",
+      "field": null,
+      "value": {
+        "documents": [
+          "Signed credit application",
+          "Equipment invoice"
+        ]
+      },
+      "appliesWhen": null,
+      "severity": "doc_requirement",
+      "message": "Signed credit application and equipment invoice",
+      "source": {
+        "page": 2,
+        "quote": "All deals: signed credit application and equipment invoice."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "require_docs",
+      "field": null,
+      "value": {
+        "documents": [
+          "Last 2 years of business tax returns",
+          "Last 3 months of bank statements"
+        ]
+      },
+      "appliesWhen": {
+        ">": [
+          {
+            "var": "loan.amount"
+          },
+          150000
+        ]
+      },
+      "severity": "doc_requirement",
+      "message": "Over $150,000: 2 years of business tax returns and 3 months of bank statements",
+      "source": {
+        "page": 2,
+        "quote": "Requests over $150,000: last 2 years of business tax returns and 3 months of bank statements."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "manual",
+      "field": null,
+      "value": null,
+      "appliesWhen": null,
+      "severity": "manual_check",
+      "message": "All approvals at the lender's sole discretion",
+      "source": {
+        "page": 2,
+        "quote": "All approvals are at Northwind's sole discretion."
+      },
+      "terms": [],
+      "modelNotes": []
+    }
+  ],
+  "unmapped": [
+    {
+      "source": {
+        "page": 2,
+        "quote": "20% down payment required."
+      },
+      "kind": "field",
+      "term": "down payment",
+      "reason": "No field for the share of the equipment cost paid up front",
+      "candidatesConsidered": [
+        "loan.amount"
+      ],
+      "fairLendingConcern": null
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "Guarantor must own their home."
+      },
+      "kind": "field",
+      "term": "homeownership",
+      "reason": "No field for whether the guarantor owns their home",
+      "candidatesConsidered": [
+        "guarantor.is_us_citizen"
+      ],
+      "fairLendingConcern": null
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "Guarantors must be US citizens or permanent residents."
+      },
+      "kind": "field",
+      "term": "US citizen or permanent resident",
+      "reason": "guarantor.is_us_citizen is citizens only; this lender also accepts permanent residents",
+      "candidatesConsidered": [
+        "guarantor.is_us_citizen"
+      ],
+      "fairLendingConcern": null
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "Preference given to married guarantors with dual household income."
+      },
+      "kind": "field",
+      "term": "married guarantor with dual household income",
+      "reason": "Asks about marital status",
+      "candidatesConsidered": [],
+      "fairLendingConcern": "Marital status is a protected characteristic under ECOA / Regulation B; a neutral alternative is whether the guarantor has a second household income"
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "Crypto mining"
+      },
+      "kind": "code",
+      "term": "Crypto mining",
+      "reason": "No industry code for cryptocurrency mining",
+      "candidatesConsidered": [
+        "money_services",
+        "other"
+      ],
+      "fairLendingConcern": null
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "We do not fund in CA, NY or Puerto Rico."
+      },
+      "kind": "other",
+      "term": "Puerto Rico",
+      "reason": "Puerto Rico is not in the US state list used by business.state",
+      "candidatesConsidered": [],
+      "fairLendingConcern": null
+    }
+  ],
+  "notRequirements": [
+    {
+      "source": {
+        "page": 2,
+        "quote": "Broker fees are capped at 8 points."
+      },
+      "note": "Broker fee cap",
+      "kind": "broker_terms"
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "Submit applications to credit@northwind.example."
+      },
+      "note": "Where to send applications",
+      "kind": "lender_process"
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "We accept e-signatures."
+      },
+      "note": "E-signatures accepted",
+      "kind": "lender_process"
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "Northwind Equipment Capital is a division of Northwind Bank, Member FDIC."
+      },
+      "note": "Corporate disclosure",
+      "kind": "boilerplate"
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "Rates subject to change without notice."
+      },
+      "note": "Rate disclaimer",
+      "kind": "boilerplate"
+    }
+  ],
+  "coreChecklist": [
+    {
+      "field": "business.industry",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "business.state",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "business.start_date",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "business.annual_revenue",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "deal.has_guarantor",
+      "status": "not_mentioned",
+      "note": "Tiers say 'with personal guarantee' but no business-only option is described"
+    },
+    {
+      "field": "guarantor.fico",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_bankruptcy",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.bankruptcy_discharge_date",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_judgments",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_foreclosures",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_repossessions",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_tax_liens",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_collections_last_3y",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.is_us_citizen",
+      "status": "ambiguous",
+      "note": "Lender accepts US citizens or permanent residents"
+    },
+    {
+      "field": "credit.paynet",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "credit.largest_comparable_credit",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "credit.recent_contract_count",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "loan.amount",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "loan.term_months",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "loan.is_sale_leaseback",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "equipment.type",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "equipment.year",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "equipment.is_private_party",
+      "status": "covered",
+      "note": null
+    }
+  ]
+}
