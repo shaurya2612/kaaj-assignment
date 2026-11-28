@@ -8,10 +8,15 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "dev": "tsx watch --env-file=../../.env src/index.ts",
+    "start": "tsx --env-file=../../.env src/index.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "@lender-match/workflows": "workspace:^"
   }
 }

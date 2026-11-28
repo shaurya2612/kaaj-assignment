@@ -1,0 +1,61 @@
+# Hatchet: how we use it
+
+Verified on 2026-11-28 against `@hatchet-dev/typescript-sdk` **1.49.1** and Hatchet Lite **v0.120.24**, by running the test workflow in `packages/workflows/src/spike/` (M1 step 2). Design rationale is in DECISIONS.md D-004.
+
+## Running it locally
+
+```sh
+pnpm infra:up          # Postgres + Hatchet Lite
+pnpm hatchet:token     # writes HATCHET_CLIENT_TOKEN into .env
+pnpm worker            # starts the worker (tsx watch, reloads on code changes)
+pnpm spike:run happy   # or: bad-input | broken-child
+```
+
+Dashboard: http://localhost:8888. The worker reads `HATCHET_CLIENT_TOKEN`, `HATCHET_CLIENT_HOST_PORT` and `HATCHET_CLIENT_TLS_STRATEGY=none` from `.env`.
+
+## Who does what
+
+- **Engine** (the `hatchet-lite` container): stores runs, decides which task is ready, hands tasks to workers, records outputs, and applies retries, timeouts and concurrency limits. It never runs our code.
+- **Worker** (`apps/worker`): a long-running Node process. It connects over gRPC, registers the workflows in `allWorkflows`, and runs the task functions the engine assigns, up to `slots` at once.
+- **Caller** (the API, or a script): starts runs with `runNoWait`, then reads status from our own database. Using the Hatchet API for status is fine for scripts.
+
+## SDK calls we rely on (all verified)
+
+| Need | Call |
+|---|---|
+| Client | `HatchetClient.init()` from `@hatchet-dev/typescript-sdk/v1` (config from env) |
+| Standalone task (also usable as a child) | `hatchet.task({ name, retries, backoff, executionTimeout, fn: async (input: T, ctx) => ... })` |
+| Workflow with several tasks | `const wf = hatchet.workflow<Input>({ name, concurrency? })`, then `wf.task({ name, parents: [otherTask], fn })` |
+| Read a parent's output | `await ctx.parentOutput(parentTask)` (typed) |
+| Retries with backoff | `retries: 3, backoff: { factor: 2, maxSeconds: 30 }` |
+| Fail without retrying | `throw new NonRetryableError('...')` (exported from `.../v1`) |
+| Fan out to children | Call `childTask.run(input)` **inside** a task: it becomes a child run automatically. Use `Promise.allSettled` so one failing child doesn't fail the parent. |
+| On-failure handler | `wf.onFailure({ name, fn: async (input, ctx) => ... })`, with `ctx.errors()` giving errors by task |
+| One run per key | `concurrency: { expression: 'input.applicationId', maxRuns: 1, limitStrategy: ConcurrencyLimitStrategy.CANCEL_IN_PROGRESS }` |
+| Which attempt this is | `ctx.retryCount()`: 0 on the first attempt |
+| Start without waiting | `const ref = await wf.runNoWait(input); const runId = await ref.getWorkflowRunId();` |
+| Real run status | `(await hatchet.runs.get(runId)).run.status`: `COMPLETED`, `FAILED`, `CANCELLED`, ... |
+| Worker | `await (await hatchet.worker(name, { workflows, slots })).start()` |
+| Rate limits (to use in step 8) | `hatchet.ratelimits.upsert({ key, limit, duration: RateLimitDuration.MINUTE })`, plus `rateLimits: [{ staticKey: key, units: 1 }]` on the task |
+
+## Gotchas found while testing
+
+1. **`ref.output` resolves even for a cancelled run.** Never treat "output arrived" as success: check `hatchet.runs.get(runId)` or, in the app, our own status table.
+2. **A failed child rejects with a JSON string** `{"message": ..., "stack": ...}`, not an `Error` with a clean message. Parse it before storing or showing it (`errorMessage()` in the spike).
+3. **The workflow's output is an object keyed by task name**, for example `{ validate: ..., "fan-out": ..., summarize: ... }`. It also includes `"on-failure-task": { skipped: true }` on successful runs, and the dashboard shows that handler as `COMPLETED`.
+4. **A worker started with `pnpm --filter @lender-match/worker start` doesn't reload.** Use `pnpm worker` (watch mode) during development, or restart after changing workflow code.
+5. **Backoff gaps measured:** with `factor: 2, maxSeconds: 4`, the three attempts started at about +0s, +3s and +8s. Retries add real latency, so keep `maxSeconds` low for anything a user is waiting on.
+6. **The SDK depends on Zod 4.** Use Zod 4 in our packages too, so only one copy is installed.
+7. **Tokens belong to one tenant.** Workers and runs only appear under the tenant whose token the worker uses. `pnpm hatchet:token` uses Hatchet Lite's built-in "Default" tenant, which belongs to the `admin@example.com` login. If you sign up your own dashboard account and create a tenant, run `pnpm hatchet:token <tenant-id>` (the id is in the dashboard URL) and restart the worker.
+8. **Triggering from the dashboard:** open Workflows → `spike-fanout` → **Trigger Workflow**, paste JSON input such as `{"key": "demo", "items": 5, "flakyItem": 2, "brokenItem": 4}`, then Submit.
+
+## Observed timings (local)
+
+| Scenario | Result |
+|---|---|
+| `happy`: 5 children, 1 flaky | `COMPLETED`; the flaky child shows `attempts: 2` |
+| `bad-input`: `NonRetryableError` in the first task | `FAILED` in about 110 ms, no retries; on-failure handler ran; later tasks `CANCELLED` |
+| `broken-child`: 1 child always throws | Parent `COMPLETED` in about 8 s; the broken child ran 3 times, the other 4 succeeded |
+| Two `happy` runs with the same key, 1 s apart | First run `CANCELLED`, second `COMPLETED` |
+
+Starting a run (`runNoWait`) returns in 35–60 ms.

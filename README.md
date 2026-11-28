@@ -62,3 +62,5 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `tsc` in every package |
 | `pnpm infra:up` / `pnpm infra:down` | Start or stop Postgres and Hatchet Lite |
+| `pnpm hatchet:token` | Create a Hatchet API token and write it into `.env` |
+| `pnpm worker` | Run the Hatchet worker (reloads on code changes). See [docs/hatchet.md](docs/hatchet.md) |

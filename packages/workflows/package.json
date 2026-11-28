@@ -8,10 +8,14 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "spike:run": "tsx --env-file=../../.env src/spike/run-spike.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "@hatchet-dev/typescript-sdk": "1.49.1"
   }
 }

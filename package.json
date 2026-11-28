@@ -14,7 +14,9 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "infra:up": "docker compose up -d --wait",
     "infra:down": "docker compose down",
-    "hatchet:token": "sh scripts/hatchet-token.sh"
+    "hatchet:token": "sh scripts/hatchet-token.sh",
+    "worker": "pnpm --filter @lender-match/worker dev",
+    "spike:run": "pnpm --filter @lender-match/workflows spike:run"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
