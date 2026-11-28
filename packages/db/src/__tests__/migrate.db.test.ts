@@ -29,6 +29,7 @@ describe('runMigrations', () => {
         'policy_versions',
         'programs',
         'rules',
+        'taxonomy_terms',
         'unmapped_clauses',
       ]);
     } finally {

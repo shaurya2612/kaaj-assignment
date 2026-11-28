@@ -12,13 +12,13 @@ describe('taxonomy', () => {
     );
     await db.insert(industries).values([
       { code: 'trucking', label: 'Trucking' },
-      { code: 'otr_trucking', label: 'OTR', parentCode: 'trucking', synonyms: ['OTR', 'Long Haul'] },
+      { code: 'otr_trucking', label: 'OTR', parentCode: 'trucking' },
     ]);
     expect(await pgErrorCode(db.delete(industries).where(eq(industries.code, 'trucking')))).toBe(FOREIGN_KEY);
   });
 
-  it('defaults equipment flags to false', async () => {
+  it('defaults equipment flags to false, with no embedding or provenance yet', async () => {
     const [row] = await db.insert(equipmentTypes).values({ code: 'forklift', label: 'Forklift' }).returning();
-    expect(row).toMatchObject({ isVehicle: false, isTitled: false, requiresCdl: false, synonyms: [] });
+    expect(row).toMatchObject({ isVehicle: false, isTitled: false, requiresCdl: false, embedding: null, createdNote: null });
   });
 });

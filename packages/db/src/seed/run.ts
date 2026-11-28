@@ -10,7 +10,7 @@ const { db, close } = createDb();
 try {
   const counts = await seedStartingData(db, loadStartingData());
   console.log(
-    `Seeded ${counts.fields} field definitions, ${counts.industries} industries, ${counts.equipmentTypes} equipment types.`,
+    `Seeded ${counts.fields} field definitions, ${counts.industries} industries, ${counts.equipmentTypes} equipment types, ${counts.terms} taxonomy terms, ${counts.vectors} vectors.`,
   );
 } finally {
   await close();

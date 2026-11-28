@@ -7,6 +7,7 @@ export * from './lenders';
 export * from './documents';
 export * from './fields';
 export * from './taxonomy';
+export * from './taxonomy-terms';
 export * from './policy-versions';
 export * from './programs';
 export * from './rules';

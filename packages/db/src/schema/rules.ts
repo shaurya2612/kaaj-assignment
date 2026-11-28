@@ -1,5 +1,5 @@
-/** Policy rules (D-009, D-026, D-029). */
-import type { JsonLogic, RuleFlag } from '@lender-match/core';
+/** Policy rules (D-009, D-026, D-029, D-043). */
+import type { JsonLogic, RuleFlag, RuleTerm } from '@lender-match/core';
 import { sql } from 'drizzle-orm';
 import { check, foreignKey, index, integer, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, updatedAt } from './columns';
@@ -30,6 +30,10 @@ export const rules = pgTable(
     sourceQuote: text(),
     reviewStatus: reviewStatusEnum().notNull().default('pending'),
     flags: jsonb().$type<RuleFlag[]>().notNull().default([]),
+    /** The extraction model's confidence, 0–100 (D-038, D-043). */
+    confidence: integer(),
+    /** Lender wording behind each code in the value (D-043). */
+    terms: jsonb().$type<RuleTerm[]>().notNull().default([]),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -39,6 +43,7 @@ export const rules = pgTable(
       columns: [t.programId, t.policyVersionId],
       foreignColumns: [programs.id, programs.policyVersionId],
     }).onDelete('cascade'),
+    check('rules_confidence', sql`${t.confidence} BETWEEN 0 AND 100`),
     // Same pairing as OPERATOR_SEVERITY in core.
     check(
       'rules_operator_severity',

@@ -390,6 +390,7 @@
     "label": "Comparable credit ratio",
     "question": "The largest comparable credit divided by the requested amount (0.7 means 70%).",
     "inputType": "number",
+    "unit": "ratio",
     "tier": "derived",
     "derivedFrom": { "fields": ["credit.largest_comparable_credit", "loan.amount"], "description": "credit.largest_comparable_credit / loan.amount." },
     "sources": [

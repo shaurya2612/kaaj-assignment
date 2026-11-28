@@ -2,12 +2,16 @@
  * Writes the starting field catalog and taxonomies to the database. Safe to run repeatedly: rows
  * are upserted by key or code, and nothing is deleted, so fields added in review are kept.
  */
+import { normalizeTerm } from '@lender-match/core';
 import { sql } from 'drizzle-orm';
 import type { Database } from '../client';
-import { equipmentTypes, fieldDefinitions, industries } from '../schema';
+import { equipmentTypes, fieldDefinitions, industries, taxonomyTerms } from '../schema';
 import type { StartingData } from './starting-data';
+import { termRows } from './term-rows';
+import { saveEmbedding } from '../embeddings/refresh-embeddings';
+import { readSeedEmbeddings, seedTargets, seedVector } from './seed-embeddings';
 
-export type SeedCounts = { fields: number; industries: number; equipmentTypes: number };
+export type SeedCounts = { fields: number; industries: number; equipmentTypes: number; terms: number; vectors: number };
 
 /** Every column except the conflict target and timestamps, set from the incoming row. */
 function updateAllExcept(columns: string[], keep: string[]) {
@@ -28,6 +32,7 @@ export async function seedStartingData(db: Database, data: StartingData): Promis
   const fieldRows = data.fields.map(({ value: f }) => ({
     key: f.key,
     label: f.label,
+    labelNormalized: normalizeTerm(f.label),
     question: f.question,
     helpText: f.helpText,
     inputType: f.inputType,
@@ -41,13 +46,15 @@ export async function seedStartingData(db: Database, data: StartingData): Promis
     derivedFrom: f.derivedFrom,
     askWhen: f.askWhen,
   }));
-  const taxonomyRow = ({ parent, ...n }: { code: string; parent: string | null; label: string }) => ({
+  // Synonyms are stored in taxonomy_terms, not on the code row (D-037).
+  const taxonomyRow = ({ parent, synonyms: _synonyms, ...n }: { code: string; parent: string | null; label: string; synonyms: string[] }) => ({
     ...n,
     parentCode: parent,
   });
   const industryRows = parentsFirst(data.industries.map((n) => n.value)).map(taxonomyRow);
   const equipmentRows = parentsFirst(data.equipmentTypes.map((n) => n.value)).map(taxonomyRow);
 
+  const terms = termRows(data);
   await db.transaction(async (tx) => {
     await tx
       .insert(fieldDefinitions)
@@ -67,6 +74,25 @@ export async function seedStartingData(db: Database, data: StartingData): Promis
         target: equipmentTypes.code,
         set: updateAllExcept(Object.keys(equipmentRows[0]!), ['code']),
       });
+    // A seed wording never overwrites one a reviewer confirmed.
+    await tx
+      .insert(taxonomyTerms)
+      .values(terms)
+      .onConflictDoUpdate({
+        target: [taxonomyTerms.kind, taxonomyTerms.termNormalized],
+        set: updateAllExcept(Object.keys(terms[0]!), ['kind', 'termNormalized']),
+        setWhere: sql`${taxonomyTerms.source} <> 'reviewer'`,
+      });
   });
-  return { fields: fieldRows.length, industries: industryRows.length, equipmentTypes: equipmentRows.length };
+  // Committed vectors only; anything without a current vector is picked up by refreshEmbeddings.
+  const file = readSeedEmbeddings();
+  let vectors = 0;
+  for (const target of seedTargets(data)) {
+    const vector = seedVector(file, target);
+    if (vector) {
+      await saveEmbedding(db, target, vector, file!.model);
+      vectors += 1;
+    }
+  }
+  return { fields: fieldRows.length, industries: industryRows.length, equipmentTypes: equipmentRows.length, terms: terms.length, vectors };
 }

@@ -1,5 +1,5 @@
 /** Versioned, immutable lender policies (D-010). */
-import type { LenderFieldImpact } from '@lender-match/core';
+import type { ChecklistItem, LenderFieldImpact } from '@lender-match/core';
 import { sql } from 'drizzle-orm';
 import { check, integer, jsonb, pgTable, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, updatedAt } from './columns';
@@ -21,6 +21,8 @@ export const policyVersions = pgTable(
     changeNote: text(),
     /** Per-field impact summary, computed when the version is published (D-031). */
     fieldImpact: jsonb().$type<LenderFieldImpact>(),
+    /** Core-field coverage from extraction, updated as the reviewer resolves it (D-013, D-043). */
+    coreChecklist: jsonb().$type<ChecklistItem[]>(),
     publishedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

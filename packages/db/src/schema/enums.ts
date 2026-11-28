@@ -1,5 +1,7 @@
 /** Postgres enums, built from the arrays in @lender-match/core so the two can't drift apart. */
 import {
+  CLAUSE_CATEGORIES,
+  CLAUSE_KINDS,
   ENRICHMENT_SOURCES,
   EXTRACTION_STATUSES,
   FIELD_SCOPES,
@@ -9,6 +11,8 @@ import {
   POLICY_VERSION_STATUSES,
   REVIEW_STATUSES,
   SEVERITIES,
+  TAXONOMY_KINDS,
+  TERM_SOURCES,
   UNMAPPED_RESOLUTIONS,
   WHEN_MISSING,
 } from '@lender-match/core';
@@ -25,3 +29,7 @@ export const fieldTierEnum = pgEnum('field_tier', FIELD_TIERS);
 export const fieldScopeEnum = pgEnum('field_scope', FIELD_SCOPES);
 export const inputTypeEnum = pgEnum('input_type', INPUT_TYPES);
 export const enrichmentSourceEnum = pgEnum('enrichment_source', ENRICHMENT_SOURCES);
+export const clauseCategoryEnum = pgEnum('clause_category', CLAUSE_CATEGORIES);
+export const clauseKindEnum = pgEnum('clause_kind', CLAUSE_KINDS);
+export const taxonomyKindEnum = pgEnum('taxonomy_kind', TAXONOMY_KINDS);
+export const termSourceEnum = pgEnum('term_source', TERM_SOURCES);
