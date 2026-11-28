@@ -4,9 +4,13 @@
  * the policy_versions, programs, rules and unmapped_clauses tables.
  */
 import { z } from 'zod';
+import { CHECKLIST_STATUSES, CLAUSE_CATEGORIES, CLAUSE_KINDS, NOT_REQUIREMENT_KINDS, UNMAPPED_KINDS } from '../enums';
 import { FieldKey } from '../fields/field-definition';
 import { JsonLogic } from '../jsonlogic';
 import { Rule, SourceRef } from './rule';
+
+const UNMAPPED: readonly string[] = UNMAPPED_KINDS;
+const NOT_REQUIREMENT: readonly string[] = NOT_REQUIREMENT_KINDS;
 
 /** A program or tier (D-020: a flat, ranked list). */
 export const Program = z.object({
@@ -22,12 +26,36 @@ export const Program = z.object({
 });
 export type Program = z.output<typeof Program>;
 
-/** Text the extractor couldn't map to a field and operator (D-014). */
-export const UnmappedClause = z.object({
-  source: SourceRef,
-  reason: z.string().min(1),
-});
+/**
+ * Extracted text that isn't a rule (D-014, D-038, D-043): an unmapped requirement waiting for a
+ * code or field, or text that isn't a requirement at all (boilerplate, broker terms, lender process).
+ */
+export const UnmappedClause = z
+  .object({
+    source: SourceRef,
+    reason: z.string().min(1),
+    category: z.enum(CLAUSE_CATEGORIES).default('unmapped'),
+    kind: z.enum(CLAUSE_KINDS).nullable().default(null),
+    /** The lender's wording that needs a code or field, e.g. "Crypto mining". */
+    term: z.string().min(1).nullable().default(null),
+    /** Codes or fields the model looked at and rejected, for the duplicate check (D-039). */
+    candidatesConsidered: z.array(z.string().min(1)).default([]),
+    /** Why a proposed field may screen on a protected characteristic (D-039); null when none. */
+    fairLendingConcern: z.string().min(1).nullable().default(null),
+  })
+  .refine((c) => c.kind === null || (c.category === 'unmapped' ? UNMAPPED : NOT_REQUIREMENT).includes(c.kind), {
+    path: ['kind'],
+    message: 'kind must match the category',
+  });
 export type UnmappedClause = z.output<typeof UnmappedClause>;
+
+/** One core field's coverage in an extracted policy (D-013). */
+export const ChecklistItem = z.object({
+  field: FieldKey,
+  status: z.enum(CHECKLIST_STATUSES),
+  note: z.string().min(1).nullable().default(null),
+});
+export type ChecklistItem = z.output<typeof ChecklistItem>;
 
 export const Policy = z
   .object({
@@ -38,6 +66,7 @@ export const Policy = z
     programs: z.array(Program),
     rules: z.array(Rule),
     unmapped: z.array(UnmappedClause).default([]),
+    coreChecklist: z.array(ChecklistItem).default([]),
   })
   .superRefine((policy, ctx) => {
     const keys = new Set<string>();

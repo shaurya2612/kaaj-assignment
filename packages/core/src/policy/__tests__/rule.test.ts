@@ -44,4 +44,24 @@ describe('Rule', () => {
       expect(Rule.safeParse(rule).success).toBe(false);
     }
   });
+
+  describe('terms on in / not_in rules (D-043)', () => {
+    const exclusion = (terms: unknown) =>
+      ({ program: null, operator: 'not_in', field: 'business.industry', value: ['cannabis', 'atm', 'kiosk'], severity: 'hard', terms }) as RuleInput;
+
+    it('accepts terms whose codes equal the value, including one term mapping to two codes', () => {
+      const rule = Rule.parse(exclusion([{ term: 'Cannabis', codes: ['cannabis'], confidence: 98 }, { term: 'ATMs and kiosks', codes: ['atm', 'kiosk'] }]));
+      expect(rule.terms[1]).toEqual({ term: 'ATMs and kiosks', codes: ['atm', 'kiosk'], confidence: null });
+    });
+
+    it('rejects a code in the value that no term explains, and a term code missing from the value', () => {
+      expect(Rule.safeParse(exclusion([{ term: 'Cannabis', codes: ['cannabis'] }])).success).toBe(false);
+      const extra = [{ term: 'Cannabis', codes: ['cannabis'] }, { term: 'ATMs and kiosks', codes: ['atm', 'kiosk'] }, { term: 'Gaming', codes: ['gambling'] }];
+      expect(Rule.safeParse(exclusion(extra)).error?.issues[0]?.message).toBe('the codes in terms must equal the codes in value');
+    });
+
+    it('allows rules without terms, e.g. state lists', () => {
+      expect(Rule.safeParse(exclusion([])).success).toBe(true);
+    });
+  });
 });

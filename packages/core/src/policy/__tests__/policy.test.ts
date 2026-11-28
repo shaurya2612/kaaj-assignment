@@ -57,4 +57,28 @@ describe('Policy', () => {
     };
     expect(Policy.safeParse(bad).error?.issues[0]?.message).toBe('duplicate program key "tier_1"');
   });
+
+  it('fills defaults for unmapped clauses and the core checklist (D-043)', () => {
+    const policy = Policy.parse({ ...stearnsSlice, unmapped: [{ source: { page: 1, quote: 'Crypto mining' }, reason: 'no code' }] });
+    expect(policy.unmapped[0]).toMatchObject({ category: 'unmapped', kind: null, term: null, candidatesConsidered: [], fairLendingConcern: null });
+    expect(policy.coreChecklist).toEqual([]);
+  });
+
+  it('keeps text that is not a requirement, with a kind that matches its category', () => {
+    const boiler = { source: { page: 2, quote: 'Member FDIC' }, reason: 'disclosure', category: 'not_a_requirement', kind: 'boilerplate' };
+    expect(Policy.safeParse({ ...stearnsSlice, unmapped: [boiler] }).success).toBe(true);
+    const wrong = { ...boiler, kind: 'field' };
+    expect(Policy.safeParse({ ...stearnsSlice, unmapped: [wrong] }).error?.issues[0]?.message).toBe('kind must match the category');
+  });
+
+  it('records a fair-lending concern on a proposed field (D-039)', () => {
+    const married = { source: { page: 2, quote: 'married guarantors' }, reason: 'marital status', kind: 'field', fairLendingConcern: 'marital status is protected' };
+    expect(Policy.parse({ ...stearnsSlice, unmapped: [married] }).unmapped[0]?.fairLendingConcern).toBe('marital status is protected');
+  });
+
+  it('checks the core checklist entries', () => {
+    const ok = { field: 'credit.paynet', status: 'not_mentioned' };
+    expect(Policy.parse({ ...stearnsSlice, coreChecklist: [ok] }).coreChecklist).toEqual([{ ...ok, note: null }]);
+    expect(Policy.safeParse({ ...stearnsSlice, coreChecklist: [{ ...ok, status: 'maybe' }] }).success).toBe(false);
+  });
 });

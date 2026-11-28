@@ -60,6 +60,29 @@ export type ExtractionStatus = (typeof EXTRACTION_STATUSES)[number];
 export const UNMAPPED_RESOLUTIONS = ['new_field', 'manual_check', 'dismissed'] as const;
 export type UnmappedResolution = (typeof UNMAPPED_RESOLUTIONS)[number];
 
+/**
+ * What an extracted clause that isn't a rule is (D-038, D-043): an `unmapped` requirement waiting
+ * for a code or field, or `not_a_requirement` text such as boilerplate. Only `unmapped` blocks publishing.
+ */
+export const CLAUSE_CATEGORIES = ['unmapped', 'not_a_requirement'] as const;
+export type ClauseCategory = (typeof CLAUSE_CATEGORIES)[number];
+
+/** Unmapped: what's missing. Not a requirement: what kind of text it is. */
+export const UNMAPPED_KINDS = ['field', 'code', 'other'] as const;
+export const NOT_REQUIREMENT_KINDS = ['broker_terms', 'boilerplate', 'lender_process', 'other'] as const;
+export const CLAUSE_KINDS = ['field', 'code', 'broker_terms', 'boilerplate', 'lender_process', 'other'] as const;
+export type ClauseKind = (typeof CLAUSE_KINDS)[number];
+
+/** Core-field checklist status per extraction (D-013). */
+export const CHECKLIST_STATUSES = ['covered', 'not_mentioned', 'ambiguous'] as const;
+export type ChecklistStatus = (typeof CHECKLIST_STATUSES)[number];
+
+/** The two taxonomies (D-017), and where each searchable wording of a code came from (D-037). */
+export const TAXONOMY_KINDS = ['industry', 'equipment'] as const;
+export type TaxonomyKind = (typeof TAXONOMY_KINDS)[number];
+export const TERM_SOURCES = ['label', 'lender_pdf', 'generated', 'reviewer'] as const;
+export type TermSource = (typeof TERM_SOURCES)[number];
+
 /** Field tiers (D-012, D-022): core is on the main form, extended is asked when needed, derived is computed. */
 export const FIELD_TIERS = ['core', 'extended', 'derived'] as const;
 export type FieldTier = (typeof FIELD_TIERS)[number];

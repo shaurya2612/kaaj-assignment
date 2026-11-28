@@ -5,7 +5,7 @@ import { RuleCommon, SourceRef } from '../rule-parts';
 const Common = z.object(RuleCommon);
 
 describe('RuleCommon', () => {
-  it('fills defaults: no condition, whenMissing unknown, pending review, no flags', () => {
+  it('fills defaults: no condition, whenMissing unknown, pending review, no flags, no confidence or terms', () => {
     expect(Common.parse({ program: null, severity: 'hard' })).toEqual({
       program: null,
       appliesWhen: null,
@@ -14,8 +14,15 @@ describe('RuleCommon', () => {
       message: null,
       source: null,
       reviewStatus: 'pending',
+      confidence: null,
+      terms: [],
       flags: [],
     });
+  });
+
+  it('keeps confidence within 0–100 (D-038)', () => {
+    expect(Common.parse({ program: null, severity: 'hard', confidence: 85 }).confidence).toBe(85);
+    expect(Common.safeParse({ program: null, severity: 'hard', confidence: 101 }).success).toBe(false);
   });
 
   it('accepts whenMissing pass for "no bankruptcy in 7 years", and rejects anything else (D-029)', () => {
