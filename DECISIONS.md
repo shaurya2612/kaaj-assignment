@@ -51,6 +51,9 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 - A visual builder for JSONLogic expressions, so reviewers don't edit raw JSON.
 - Test extraction on lender PDFs it hasn't seen, beyond the 5 hand-labelled ones.
 - Move PDF storage to S3 or another object store, behind the existing storage interface (D-021). Supabase is one option: its hosted Postgres works with Drizzle by changing `DATABASE_URL`, and Supabase Storage can serve as the object store.
+- Data enrichment so fewer questions are asked: credit bureau, PayNet, business registry and bank connections, filling the fields marked `enrichableFrom` (D-030).
+- Rank fields by how often they actually decided outcomes in real match runs, not just how often lenders check them (D-031).
+- Lookups whose output feeds other rules, like GoRules decision-table outputs (e.g. Falcon's app-only limit by industry), and `contains_any` / `excludes_all` once a field can hold several values (D-029).
 - Learn fit-score weights from funded-deal outcomes. The current score measures policy fit, not the probability of approval.
 
 ## 4. Decision log
@@ -67,12 +70,88 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-031 — Rank fields by matching impact to keep sign-up short  (2026-11-28)
+- **Area:** matching / ui
+- **Decision:** `fieldImpact` in `packages/core/src/policy/field-impact.ts` ranks fields by how decisive they are across published lenders. Sign-up asks the top `profile` fields; everything else becomes a follow-up question (D-015).
+  - **Per lender** (`lenderFieldImpact`): a field takes its highest weight across its uses, capped at 1, so 20 FICO rules still count as one lender. Weights:
+    - a lender-wide hard rule counts 1;
+    - a hard rule in some programs counts the share of programs it gates;
+    - fields in a rule's `applies_when` count like that rule; fields in a program's `applies_when` gate that program;
+    - soft rules count 0.25, document and pricing rules 0.1, manual checks 0.
+  - **Across lenders** (`rankFieldImpact`): derived fields pass their weight to the input fields they're computed from (`equipment.age_years` → `equipment.year`), recapped at 1 per lender, then summed. Sorted by score, then hard-rule count, then core before extended.
+  - **Cost:** each lender's summary is computed when a version is published, in O(rules in that policy), and stored on `policy_versions.field_impact`. Published versions never change, so it can't go stale. Ranking adds up the summaries, so it grows with lenders × fields per lender, not with rules, and can be cached by the set of published version IDs.
+- **Alternatives considered:** a hand-picked sign-up list; recomputing from every rule each time (O(all rules)); a running total per field, which is fragile under re-publishing; ranking by how often a field actually decided outcomes, which needs match history (§3).
+- **Why:** The goal is the fewest sign-up questions with the most matching impact. Computing the ranking from the policies means it updates itself when a lender is added or changed.
+- **Consequences:** It measures how often lenders *check* a field, not how often it *decides* an outcome. The sign-up threshold is a setting. Tested in `field-impact.test.ts`.
+- **Source:** user direction; discussion
+
+### D-030 — Fields record their scope and where they could be fetched  (2026-11-28)
+- **Area:** data / ui
+- **Decision:** Amends D-012. Each asked field has a `scope`:
+  - `profile` fields describe the business and guarantor. They're asked once at sign-up and reused for every loan request.
+  - `deal` fields describe one loan request (amount, term, equipment).
+
+  Derived fields have no scope. Each field also lists `enrichableFrom` (`credit_bureau`, `paynet`, `business_registry`, `bank_data`, `document`), meaning where its value could be fetched instead of asked. No integrations are built; the list shows which questions will disappear once they exist.
+- **Alternatives considered:** one flat application form per request; leaving enrichment out of the model.
+- **Why:** Lending marketplaces keep forms short by fetching data (credit pulls, business registry lookups, bank connections) and by asking more only when needed (SBA Lender Match asks "a few relevant questions"). Separating profile from deal means a returning business answers only the deal questions.
+- **Consequences:** Enforced by a CHECK constraint (asked fields need a scope; derived fields have none). The application tables, built with matching, split into a business profile and loan requests.
+- **Source:** user direction (minimal sign-up questions); research on lending platforms (Lendflow, Lendio, SBA Lender Match)
+
+### D-029 — Smaller operator set; `whenMissing` on every rule  (2026-11-28)
+- **Area:** policy-model / matching
+- **Decision:** Amends D-011 and D-026. Removes `ratio_min` and `min_or_none`. The checks are now `min`, `max`, `between`, `in`, `not_in`, `is_true`, `is_false`, `lookup` and `expression`, plus `require_docs`, `rate_adjustment` and `manual`.
+  - **Ratios** become derived fields (e.g. `credit.comparable_ratio` with `min 0.7`) or an `expression` using the `ratio` function.
+  - **Every rule has `whenMissing`:** `unknown` (default, D-016), `pass` or `fail`. "No bankruptcy in 7 years" is `min guarantor.years_since_bankruptcy 7` with `whenMissing: pass`. A required field can use `fail`.
+  - These values are named outcomes rather than true/false, because there are three of them and `true` would be ambiguous on yes/no fields.
+- **Alternatives considered:** keeping special-case operators for ratios and "pass if absent"; storing every rule as raw JSONLogic.
+- **Why:** A comparison with rule engines (json-rules-engine, GoRules ZEN, Taktile) and the usual operator categories (comparison, sets, matrix lookup, aggregates, conditionals, ratios) showed:
+  - every category is covered by these operators;
+  - aggregates and ratios belong in derived fields, computed before rules run, as those engines do.
+
+  New lender conditions add rows and fields, not operators.
+- **Consequences:** When matching is built, the matcher can turn typed rules into JSONLogic so there's a single evaluator. The typed form stays for clear messages and fit-score headroom. Not yet covered: a lookup whose output feeds other rules, and `contains_any` for multi-value fields (§3).
+- **Source:** user direction; research on rule engines
+
+### D-028 — A missing field inside a deliberate null test isn't UNKNOWN  (2026-11-28)
+- **Area:** matching
+- **Decision:** When a JSONLogic condition or expression reads a field that's missing, the result is UNKNOWN (D-016), except for fields the expression **compares with null on purpose** (`==`/`!=` against `null`). For those, missing is the answer. This is detected automatically (`nullTestedVars` in `packages/core/src/jsonlogic.ts`).
+- **Alternatives considered:** a manual per-rule list of fields that may be missing; treating every missing field as UNKNOWN.
+- **Why:** Stearns' "If no Paynet" tiers are written as `{"==": [{"var": "credit.paynet"}, null]}`. With no PayNet score, that condition must be true so the no-PayNet cutoffs apply, not UNKNOWN (`stearns_bank.md`, "If no Paynet").
+- **Consequences:** Tested in `jsonlogic.test.ts`. Other fields in the same expression are still reported as missing.
+- **Source:** lender PDF (`stearns_bank.md`); implementation finding
+
+### D-027 — Derived fields are computed in code; the catalog only describes them  (2026-11-28)
+- **Area:** policy-model / data
+- **Decision:** Refines D-012. `field_definitions.tier` is `core`, `extended` or **`derived`**. For derived fields, `derived_from` is `{fields, description}`, recording which fields it's computed from and how in words, rather than a JSONLogic formula. The computation lives in the feature-derivation code, built with matching.
+- **Alternatives considered:** a JSONLogic formula per derived field, as D-012 suggested.
+- **Why:** The derived fields need date arithmetic against the run date (years in business from `business.start_date`, equipment age, years since bankruptcy) or taxonomy lookups (industry group, CDL-required equipment), which plain JSONLogic can't do. A third tier also makes "never ask this" explicit.
+- **Consequences:** Adding a derived field needs code. Adding core or extended fields still doesn't.
+- **Source:** implementation finding
+
+### D-026 — Document, pricing and manual rules are their own operators, each tied to one severity  (2026-11-28)
+- **Area:** policy-model
+- **Decision:** Alongside the typed checks and `expression` (D-011), three operators carry the non-check severities. Each pairs with exactly one severity, enforced by Zod and by a database CHECK constraint:
+  - `require_docs` with `doc_requirement`;
+  - `rate_adjustment` with `pricing`;
+  - `manual` with `manual_check`.
+
+  Every other operator must be `hard` or `soft`. Their trigger goes in `applies_when`, for example `loan.amount > 200000` for Apex's financials requirement. Typed checks must name a field; `expression`, `require_docs` and `rate_adjustment` must not.
+
+  Supporting rules:
+  - `lookup` returns the maximum allowed value from the first matching row, and `max: null` means "not offered".
+  - A rule's program must belong to the same policy version (a composite foreign key).
+  - Renaming a field cascades to its rules, and deleting a field that's in use is blocked.
+- **Alternatives considered:** letting any operator take any severity.
+- **Why:** "Documents needed over $200K" or "+1.00% for private party" aren't pass/fail checks, so giving them their own shapes stops a pricing note from rejecting an application. It also keeps the matcher's handling of each severity simple.
+- **Consequences:** Tested in `rule.test.ts` and `schema.db.test.ts`.
+- **Source:** lender PDFs (`apex_commercial_capital.md` p1 app-only limits, `falcon_equipment_finance.md` buy-rate adjustments, `advantage_plus_financing.md` underwriting call); implementation finding
+
 ### D-025 — Fields can be asked conditionally (`ask_when`)  (2026-11-28)
 - **Area:** data / ui
 - **Decision:** `field_definitions` gets an optional `ask_when` JSONLogic condition over other fields. A field is asked on the form, or included in follow-up questions, only when its `ask_when` is true or absent. Examples: `equipment.mileage` only when the equipment type is in the vehicle group; `guarantor.has_cdl` only when the equipment needs a CDL; Advantage+'s startup security deposit only when the business is a startup. If a rule needs a field whose `ask_when` is false, the rule doesn't apply. That isn't UNKNOWN, because a truck's mileage can't matter for a forklift deal.
 - **Alternatives considered:** asking every field always; hard-coding the show/hide logic in the form.
 - **Why:** Lets commonly needed but context-specific fields be core without making the form long. The conditions are data like everything else, so a new lender's field can carry its own condition.
-- **Consequences:** Adds the `ask_when` column (M1 step 3) and seeds it for core fields (step 4). `ask_when` uses the same JSONLogic helpers and allow-list as rules (D-011). The form and follow-up-question logic in M2 must evaluate it.
+- **Consequences:** Adds the `ask_when` column, which is filled in for core fields in the starting field data. `ask_when` uses the same JSONLogic helpers and allow-list as rules (D-011). The application form and follow-up-question logic must evaluate it.
 - **Source:** user direction; research on public lender criteria pages (mileage and CDL rules apply only to vehicle and trucking deals)
 
 ### D-024 — Store business start date; derive time in business and startup status  (2026-11-28)
@@ -93,7 +172,7 @@ Newest first. Each entry uses this format:
 
 ### D-022 — Seed only core fields; extended fields come from the PDFs  (2026-11-28)
 - **Area:** process / data
-- **Decision:** The starting `field_definitions` hold only the 21 core fields (business: industry, state, years in business, annual revenue, startup flag; deal: has guarantor; guarantor: FICO, bankruptcy discharge date, judgments, foreclosures, repossessions, tax liens, collections in the last 3 years, US citizen; credit: PayNet, largest comparable credit, trade-line count; loan/equipment: amount, term, equipment type, equipment year, private party, sale-leaseback) and 5 derived fields (equipment age, comparable-credit ratio, years since bankruptcy, industry group, CDL-required equipment). Extended fields are created during seed review (M1 step 13): the LLM proposes them from unmapped clauses, and the reviewer approves them or merges them into an existing field.
+- **Decision:** The starting `field_definitions` hold only the 21 core fields (business: industry, state, years in business, annual revenue, startup flag; deal: has guarantor; guarantor: FICO, bankruptcy discharge date, judgments, foreclosures, repossessions, tax liens, collections in the last 3 years, US citizen; credit: PayNet, largest comparable credit, trade-line count; loan/equipment: amount, term, equipment type, equipment year, private party, sale-leaseback) and 5 derived fields (equipment age, comparable-credit ratio, years since bankruptcy, industry group, CDL-required equipment). Extended fields are created while reviewing the 5 seed lenders: the LLM proposes them from unmapped clauses, and the reviewer approves them or merges them into an existing field.
 - **Alternatives considered:** pre-seeding all ~45 fields the 5 PDFs touch.
 - **Why:** Tests the onboarding loop on real PDFs instead of a pre-filled list, and guarantees every extended field traces to an actual lender rule (AGENTS.md "Lender policy accuracy").
 - **Consequences:** More review work during seeding, about 20 field approvals or merges. Field names proposed for different lenders must be merged (for example `industry_experience_years` for Advantage+ and Citizens). Falcon's credit rating (A–E) and Citizens' "total relationship" exposure are not modeled as fields (see §5).
@@ -164,7 +243,7 @@ Newest first. Each entry uses this format:
   Answers are saved through `POST /applications/:id/answers`, which starts an underwriting run for that lender only. A combined view orders questions by how many lenders each one affects.
 - **Alternatives considered:** one long form with every possible field; LLM-generated questions at runtime.
 - **Why:** Lender-specific requirements, such as Apex's "50% revolving available" or Citizens' "5 years at current residence", only matter to applicants pursuing that lender. Asking them up front makes the form long for everyone.
-- **Consequences:** Planned for M2, when matching is built. It depends on D-012 and D-016.
+- **Consequences:** Built together with matching. It depends on D-012 and D-016.
 - **Source:** user direction (asking applicants about lender-specific checks later) and discussion (the algorithm)
 
 ### D-014 — Unmapped clauses become fields, manual checks or notes  (2026-11-28)
@@ -193,7 +272,7 @@ Newest first. Each entry uses this format:
   - Core fields are typed columns on the application tables. Extended fields' answers go in `application_field_values (application_id, field_key, value, source, answered_at)`.
 - **Alternatives considered:** a field enum in code, which needs a deploy for every new field; new columns for each new field, which needs a migration.
 - **Why:** Adding a new kind of lender check should mean adding a field row and a rule row, and the field is then automatically askable. That is the extensibility the brief grades.
-- **Consequences:** Feature derivation merges typed columns and the extended answers into one flat map. Rendering the form from the registry is planned for M2.
+- **Consequences:** Feature derivation merges typed columns and the extended answers into one flat map. Rendering the form from the registry is built with the application form.
 - **Source:** user direction (priority fields plus questions asked later) and discussion; it also adopts the `field_definitions` idea from a shared architecture draft
 
 ### D-011 — Typed operators, with JSONLogic for conditions and as a fallback  (2026-11-28)
@@ -264,12 +343,12 @@ Newest first. Each entry uses this format:
 - **Consequences:** The LLM provider is still open: Claude or Gemini, both of which accept PDFs. Ingestion needs an API key; matching doesn't (D-018).
 - **Source:** discussion; lender PDFs: `apex_commercial_capital.md` p1, `citizens_bank.md` p1, `stearns_bank.md`
 
-### D-005 — Milestone 1: upload a PDF and extract a normalized policy  (2026-11-28)
+### D-005 — Build lender onboarding first: upload a PDF and extract a normalized policy  (2026-11-28)
 - **Area:** process
-- **Decision:** M1 is an app where a user uploads a lender PDF, the system extracts a normalized draft policy (D-006, D-007), a person reviews and edits it (D-008), and publishes it as a version (D-010). M1 has no application form or matching; those start in M2. The milestone file is written after discussion and approved before code.
+- **Decision:** The first build phase is an app where a user uploads a lender PDF, the system extracts a normalized draft policy (D-006, D-007), a person reviews and edits it (D-008), and publishes it as a version (D-010). The application form and matching come in the next phase.
 - **Alternatives considered:** building matching first against hand-written seed policies.
-- **Why:** Onboarding lenders from PDFs is the brief's hardest requirement, and every later milestone depends on having good policy data.
-- **Consequences:** M1 must deliver the policy schema, the field registry, the taxonomy and the ingestion workflow on Hatchet.
+- **Why:** Onboarding lenders from PDFs is the brief's hardest requirement, and everything after it depends on having good policy data.
+- **Consequences:** This phase delivers the policy schema, the field registry, the taxonomy and the ingestion workflow on Hatchet.
 - **Source:** user direction
 
 ### D-004 — Use Hatchet for orchestration  (2026-11-28)

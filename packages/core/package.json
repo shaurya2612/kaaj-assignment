@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Policy schema and (from M2) the pure matching engine. No I/O.",
+  "description": "Policy schema and the pure matching engine. No I/O.",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -13,5 +13,9 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "json-logic-engine": "^5.0.9",
+    "zod": "^4.6.7"
   }
 }
