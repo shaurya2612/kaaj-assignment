@@ -83,7 +83,7 @@ export function lenderFieldImpact(policy: Policy): LenderFieldImpact {
 }
 
 /** Every field a rule needs: its own field, lookup dimensions, and variables in its logic. */
-function fieldsRead(rule: Rule): Set<string> {
+export function fieldsRead(rule: Rule): Set<string> {
   const fields = new Set<string>();
   if (rule.field !== null && rule.operator !== 'manual') fields.add(rule.field);
   if (rule.operator === 'lookup') rule.value.dims.forEach((d) => fields.add(d));
