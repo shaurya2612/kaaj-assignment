@@ -1,0 +1,25 @@
+# Local, machine-only agent context (never committed)
+.agent-context/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Deps / build
+node_modules/
+dist/
+.turbo/
+coverage/
+
+# OS / editor
+.DS_Store
+
+# Uploaded PDFs (local storage, D-021)
+storage/
+
+# Logs
+*.log
+
+# Local input data: lender PDFs and their extracted text (real lender documents; not committed, D-023)
+.data/

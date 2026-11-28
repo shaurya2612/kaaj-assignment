@@ -1,0 +1,17 @@
+{
+  "name": "@lender-match/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Policy schema and (from M2) the pure matching engine. No I/O.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "~6.0.3"
+  }
+}

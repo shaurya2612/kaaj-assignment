@@ -1,0 +1,64 @@
+# Lender Matching Platform
+
+Turns equipment-finance lender credit policies (PDFs) into structured, editable rules, then matches loan applications against them. Design decisions are in [DECISIONS.md](DECISIONS.md).
+
+> Work in progress. This README grows with each milestone. Architecture and API sections come later.
+
+## Prerequisites
+
+- Node.js 22 or newer
+- pnpm 9 (`npm i -g pnpm@9`, `corepack enable`, or `volta install pnpm@9`)
+- Docker Desktop (or Docker Engine with Compose v2)
+
+## Local setup
+
+```sh
+pnpm install
+cp .env.example .env
+pnpm infra:up        # Postgres 16 + Hatchet Lite, waits until both are healthy
+pnpm hatchet:token   # creates a Hatchet API token and writes it into .env
+pnpm check           # lint + typecheck + tests
+```
+
+| Service | URL | Notes |
+|---|---|---|
+| Postgres | `localhost:5432` | App database `lender_match` (user/password `lender_match`). Hatchet uses a separate `hatchet` database on the same server. |
+| Hatchet dashboard | http://localhost:8888 | Default login `admin@example.com` / `Admin123!!` |
+| Hatchet gRPC | `localhost:7077` | Used by the worker |
+
+Stop everything with `pnpm infra:down`. Add `-v` to `docker compose down` to also delete the data volumes.
+
+## Repository layout
+
+```
+apps/
+  api/          Fastify HTTP API: routes only
+  worker/       Hatchet worker process
+  web/          React app
+packages/
+  core/         Policy schema and (from M2) the pure matching engine, with no I/O
+  ingestion/    PDF → draft policy; the only module that calls an LLM
+  db/           Drizzle schema, migrations, seeds
+  workflows/    Hatchet workflow definitions
+docker/                Container init scripts
+.data/                 Local only, gitignored: lender PDFs and their extracted text
+```
+
+## Sample lender PDFs (local only)
+
+The 5 lender PDFs aren't committed, because they're real lender documents with contact details. The app and its tests run from the committed seed policies without them. To run live PDF ingestion or the extraction evaluation, put them here:
+
+```
+.data/sample-pdfs/          the original PDFs
+.data/lender_guidelines/    text extracted from each PDF (used to check extraction results)
+```
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `pnpm check` | Lint, typecheck and test everything |
+| `pnpm test` / `pnpm test:watch` | Vitest |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | `tsc` in every package |
+| `pnpm infra:up` / `pnpm infra:down` | Start or stop Postgres and Hatchet Lite |

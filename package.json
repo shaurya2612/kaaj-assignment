@@ -1,0 +1,29 @@
+{
+  "name": "lender-match",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "hatchet:token": "sh scripts/hatchet-token.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}
