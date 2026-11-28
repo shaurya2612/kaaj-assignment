@@ -12,6 +12,10 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "pdf-lib": "^1.17.1",
     "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "unpdf": "^2.2.3"
   }
 }

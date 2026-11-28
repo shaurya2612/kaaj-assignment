@@ -64,6 +64,7 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 | `pnpm db:generate` | Generate a migration after changing `packages/db/src/schema/` |
 | `pnpm db:migrate` | Apply migrations to the app database |
 | `pnpm db:seed` | Load the field catalog and taxonomies from `packages/db/seed-data/` (no OpenAI key needed) |
+| `pnpm review:text` | Store the sample PDFs and compare their extracted page text with `.data/lender_guidelines/` (local only; needs `.data/`) |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `tsc` in every package |
 | `pnpm infra:up` / `pnpm infra:down` | Start or stop Postgres and Hatchet Lite |

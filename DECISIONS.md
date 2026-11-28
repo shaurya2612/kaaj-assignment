@@ -54,6 +54,7 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 - Data enrichment so fewer questions are asked: credit bureau, PayNet, business registry and bank connections, filling the fields marked `enrichableFrom` (D-030).
 - A NAICS crosswalk: give each industry code the NAICS prefixes it covers (e.g. `otr_trucking` → 484121, 484122), so an industry returned by a business-registry or KYB lookup fills `business.industry` and the applicant only confirms it. NAICS stays a lookup aid; lender rules and matching keep our own codes, because lenders don't write in NAICS and some of their categories (cannabis, "Fad Medical", vocational trucks) have no clean NAICS code (D-017).
 - Rank fields by how often they actually decided outcomes in real match runs, not just how often lenders check them (D-031).
+- Rebuild table grids from the PDF's text positions (pdf.js gives x/y for every piece of text), and check that each table value the LLM extracts sits in the cell named by its row and column labels. This would catch a value placed in the wrong row or column, which today only the reviewer catches (D-035). Add OCR for scanned pages, and optionally a commercial layout parser (Azure Document Intelligence, Reducto) behind the same interface.
 - Lookups whose output feeds other rules, like GoRules decision-table outputs (e.g. Falcon's app-only limit by industry), and `contains_any` / `excludes_all` once a field can hold several values (D-029).
 - Learn fit-score weights from funded-deal outcomes. The current score measures policy fit, not the probability of approval.
 
@@ -70,6 +71,26 @@ Newest first. Each entry uses this format:
 - **Consequences:** what it makes easy or hard; follow-ups.
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
+
+### D-035 — Uploads are stored by content hash; page text is for checking quotes, not for extraction  (2026-11-28)
+- **Area:** architecture / data
+- **Decision:**
+  - **Storage key.** A PDF is stored under `policies/<sha256>.pdf`, its content hash. Writes go to a temporary file first and are then renamed into place, so a half-written file is never visible.
+  - **Duplicates.** Uploading the same bytes again returns the existing `policy_documents` row instead of storing a second copy, even under a different filename. If two identical uploads race, the unique constraint decides and both callers get the winning row. A duplicate upload still starts a **new extraction run**, so re-uploading a PDF produces a new draft that can be compared with the published version.
+  - **Page text.** Text is extracted per page with `unpdf` (pdf.js) and stored in `policy_documents.pages`. Layout is not reconstructed.
+  - **Database access.** `packages/ingestion` reaches the database only through a `DocumentRepo` interface. `packages/db` implements it with `createDocumentRepo`, and tests use an in-memory fake.
+- **Alternatives considered:** storage keys from the filename or a random id; rejecting duplicate uploads; layout-aware text extraction to rebuild tables.
+- **Why:**
+  - **Content hashing** makes "same file?" a lookup and writing idempotent, and the filename lenders use isn't stable.
+  - **Measured against `.data/lender_guidelines/`:**
+    - Advantage+, Apex and Stearns match 100% of words on every page.
+    - Falcon matches 99%. The only difference is a typo in the guideline file itself.
+    - Citizens pages 2–3 match 100%. Its page 1, with three tables side by side, keeps every word but interleaves the columns, and puts the headings after the numbers.
+
+    So the text is reliable for quote checks (D-007) and for display, but not for reading tables. The LLM reads the PDF file itself (D-006).
+  - **The injected repo** keeps ingestion free of database code and testable without Postgres (AGENTS.md "Write testable code").
+- **Consequences:** Extraction is checked by comparing two readings. The LLM reads the PDF (page images plus text) and understands the structure. The stored page text is an exact copy of the PDF's characters, with nothing guessed. Each quote must be found on its cited page, and each number in a rule must be in its quote (D-007). That catches misread digits and invented values. A value placed in the wrong row or column of a table is left to the reviewer (§3). Quote checks on table cells should match loosely, because cell text can be out of order. `pnpm review:text` reruns this comparison and writes the extracted text to `.data/extracted/`.
+- **Source:** implementation finding; D-021
 
 ### D-033 — How lender terms are placed in the starting taxonomies  (2026-11-28)
 - **Area:** data / policy-model
