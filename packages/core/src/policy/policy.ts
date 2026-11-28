@@ -11,6 +11,8 @@ import { Rule, SourceRef } from './rule';
 
 const UNMAPPED: readonly string[] = UNMAPPED_KINDS;
 const NOT_REQUIREMENT: readonly string[] = NOT_REQUIREMENT_KINDS;
+/** Uncovered text has no kind: nobody has read it yet. */
+const KINDS_BY_CATEGORY: Record<string, readonly string[]> = { unmapped: UNMAPPED, not_a_requirement: NOT_REQUIREMENT, uncovered: [] };
 
 /** A program or tier (D-020: a flat, ranked list). */
 export const Program = z.object({
@@ -43,7 +45,7 @@ export const UnmappedClause = z
     /** Why a proposed field may screen on a protected characteristic (D-039); null when none. */
     fairLendingConcern: z.string().min(1).nullable().default(null),
   })
-  .refine((c) => c.kind === null || (c.category === 'unmapped' ? UNMAPPED : NOT_REQUIREMENT).includes(c.kind), {
+  .refine((c) => c.kind === null || (KINDS_BY_CATEGORY[c.category] ?? []).includes(c.kind), {
     path: ['kind'],
     message: 'kind must match the category',
   });

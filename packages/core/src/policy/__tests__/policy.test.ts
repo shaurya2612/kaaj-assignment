@@ -71,6 +71,12 @@ describe('Policy', () => {
     expect(Policy.safeParse({ ...stearnsSlice, unmapped: [wrong] }).error?.issues[0]?.message).toBe('kind must match the category');
   });
 
+  it('keeps uncovered page text, which has no kind (D-047)', () => {
+    const uncovered = { source: { page: 1, quote: 'No PayNet on file?' }, reason: 'nothing quotes it', category: 'uncovered' };
+    expect(Policy.safeParse({ ...stearnsSlice, unmapped: [uncovered] }).success).toBe(true);
+    expect(Policy.safeParse({ ...stearnsSlice, unmapped: [{ ...uncovered, kind: 'other' }] }).success).toBe(false);
+  });
+
   it('records a fair-lending concern on a proposed field (D-039)', () => {
     const married = { source: { page: 2, quote: 'married guarantors' }, reason: 'marital status', kind: 'field', fairLendingConcern: 'marital status is protected' };
     expect(Policy.parse({ ...stearnsSlice, unmapped: [married] }).unmapped[0]?.fairLendingConcern).toBe('marital status is protected');

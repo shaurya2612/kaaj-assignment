@@ -27,6 +27,7 @@ export const FieldValidation = z
     integer: z.boolean().nullable(),
   })
   .partial();
+export type FieldValidation = z.output<typeof FieldValidation>;
 
 export const FieldDefinition = z
   .object({

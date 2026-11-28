@@ -61,10 +61,11 @@ export const UNMAPPED_RESOLUTIONS = ['new_field', 'manual_check', 'dismissed'] a
 export type UnmappedResolution = (typeof UNMAPPED_RESOLUTIONS)[number];
 
 /**
- * What an extracted clause that isn't a rule is (D-038, D-043): an `unmapped` requirement waiting
- * for a code or field, or `not_a_requirement` text such as boilerplate. Only `unmapped` blocks publishing.
+ * What an extracted clause that isn't a rule is (D-038, D-043, D-047): an `unmapped` requirement waiting
+ * for a code or field, `not_a_requirement` text such as boilerplate, or `uncovered` page text that
+ * nothing in the extraction quotes. Only `unmapped` blocks publishing.
  */
-export const CLAUSE_CATEGORIES = ['unmapped', 'not_a_requirement'] as const;
+export const CLAUSE_CATEGORIES = ['unmapped', 'not_a_requirement', 'uncovered'] as const;
 export type ClauseCategory = (typeof CLAUSE_CATEGORIES)[number];
 
 /** Unmapped: what's missing. Not a requirement: what kind of text it is. */

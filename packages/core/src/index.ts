@@ -10,5 +10,7 @@ export * from './policy/policy';
 export * from './policy/check-catalog';
 export * from './policy/field-impact';
 export * from './policy/field-ranking';
+export * from './policy/stable-json';
+export * from './policy/diff-policies';
 export * from './search';
 export * from './policy/render';
