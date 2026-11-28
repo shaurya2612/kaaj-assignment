@@ -2,7 +2,8 @@ name: lender-match
 
 services:
   postgres:
-    image: postgres:16
+    # Postgres 16 with the pgvector extension (D-037). The trixie build matches the C library of the plain postgres:16 image, so text collation stays the same.
+    image: pgvector/pgvector:0.8.7-pg16-trixie
     command: postgres -c max_connections=200
     restart: unless-stopped
     environment:
