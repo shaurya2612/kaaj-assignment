@@ -28,4 +28,11 @@ describe('loadCatalogContext', () => {
     expect(optionsOf('equipment.type')?.has('forklift')).toBe(true);
     expect(optionsOf('loan.amount')).toBeNull();
   });
+
+  it("knows each field's valid range, and null for fields without one", async () => {
+    const { validationOf } = await loadCatalogContext(db);
+    expect(validationOf('guarantor.fico')).toMatchObject({ min: 300, max: 850, integer: true });
+    expect(validationOf('business.state')).toBeNull();
+    expect(validationOf('no.such_field')).toBeNull();
+  });
 });

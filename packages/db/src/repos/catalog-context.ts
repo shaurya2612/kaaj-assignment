@@ -1,9 +1,10 @@
 /**
  * What rendering and checking rules need from the catalog (D-044): each field's label, input type and
- * unit; each code's label; and each field's valid options (US states, a taxonomy, or enum options).
+ * unit; each code's label; each field's valid options (US states, a taxonomy, or enum options); and
+ * each field's valid range.
  * Loaded once per extraction or review screen.
  */
-import { US_STATES, type FieldInfo, type InputType, type RenderVocabulary } from '@lender-match/core';
+import { US_STATES, type FieldInfo, type FieldValidation, type InputType, type RenderVocabulary } from '@lender-match/core';
 import type { Database } from '../client';
 import { equipmentTypes, fieldDefinitions, industries } from '../schema';
 
@@ -11,6 +12,8 @@ export type CatalogContext = {
   vocabulary: RenderVocabulary;
   /** The valid options for a field, or null when it takes free values. */
   optionsOf(fieldKey: string): ReadonlySet<string> | null;
+  /** The field's limits (min, max, whole number), or null when it has none. */
+  validationOf(fieldKey: string): FieldValidation | null;
 };
 
 export async function loadCatalogContext(db: Database): Promise<CatalogContext> {
@@ -26,6 +29,7 @@ export async function loadCatalogContext(db: Database): Promise<CatalogContext> 
     us_states: new Map(US_STATES.map((s) => [s, s])),
   };
   const sourceOf = new Map(fields.map((f) => [f.key, f.optionsSource]));
+  const validation = new Map(fields.map((f) => [f.key, (f.validation ?? null) as FieldValidation | null]));
   for (const f of fields) {
     if (f.optionsSource?.startsWith('enum:')) labels[f.optionsSource] = new Map((f.options ?? []).map((o) => [o.value, o.label]));
   }
@@ -39,5 +43,6 @@ export async function loadCatalogContext(db: Database): Promise<CatalogContext> 
       const map = optionLabels(key);
       return map ? new Set(map.keys()) : null;
     },
+    validationOf: (key) => validation.get(key) ?? null,
   };
 }
