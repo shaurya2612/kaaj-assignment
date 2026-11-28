@@ -1,2 +1,2 @@
-// React web app (Vite + Tailwind), built out in M1 step 10.
+// React web app (Vite + Tailwind). Not built yet.
 export const PACKAGE_NAME = '@lender-match/web';

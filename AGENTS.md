@@ -38,7 +38,7 @@ Also keep DECISIONS.md §1–3 up to date. The brief requires those sections:
 2. simplifications made and why
 3. what we'd add with more time
 
-Every entry needs a **Why** and a **Source**. Don't rewrite past entries. To reverse a decision, add a new entry that says "Supersedes D-###".
+Every entry needs a **Why** and a **Source**. Don't change what a past entry decided. To reverse a decision, add a new entry that says "Supersedes D-###". Wording-only fixes are fine, such as removing references to local planning notes.
 
 Not decision-log material: naming, formatting, refactors that don't change behavior, and choosing a library for a small task.
 
@@ -46,7 +46,25 @@ Not decision-log material: naming, formatting, refactors that don't change behav
 - Every rule in the system must trace back to a line in `.data/lender_guidelines/`. Don't invent thresholds.
 - If a rule is ambiguous, pick a reading, log it in DECISIONS.md, and add a test for it.
 
+### Code standards
+- **Source files stay at or under 100 lines of code.** Comments and blank lines don't count. ESLint (`max-lines`) enforces this, so `pnpm lint` fails on a bigger file. **Test files are exempt** and can be as long as they need to be.
+- **One responsibility per file.** When a module grows past the limit, split it by responsibility into a folder with an `index.ts` that re-exports the parts (e.g. `jsonlogic/check.ts`, `vars.ts`, `evaluate.ts`; `db/src/schema/` with one file per table group). Don't split arbitrarily just to get under the limit.
+- **Write testable code.** Prefer small pure functions, keep I/O (database, network, LLM) at the edges, and pass dependencies in rather than reaching for globals.
+- **A Zod schema and its type share one name, with no `Schema` suffix:** `export const Rule = z.object(…)` and `export type Rule = z.output<typeof Rule>`. Add `RuleInput` (`z.input`) when callers need the pre-default shape.
+- Run `pnpm check` before finishing any change. It runs lint, typecheck and the tests.
+
 ### Testing
 - Matching logic must have tests. When you change a rule or how it is evaluated, update the tests in the same change.
+- **Every source file with logic (a function, arrow function or class) has a test file in a `__tests__` folder next to it, with the same name.** Files that only hold types, constants, re-exports or setup calls don't need one.
+
+  | Source | Test | When |
+  |---|---|---|
+  | `fields/taxonomy.ts` | `fields/__tests__/taxonomy.test.ts` | unit test, no external services |
+  | `src/schema.ts` | `src/__tests__/schema.db.test.ts` | needs Postgres (runs against `lender_match_test`) |
+  | `components/RuleRow.tsx` | `components/__tests__/RuleRow.test.tsx` | React component |
+
+- Name each top-level `describe()` after the module or exported function it tests, e.g. `describe('lenderFieldImpact', …)`.
+- Don't test two source files from one test file. Shared fixtures and helpers go in the package's `test/` folder.
+- Code, comments and committed docs (including DECISIONS.md) must not mention planning notes outside the repo (milestone or step numbers). Point to DECISIONS.md entries (`D-0xx`) or describe the behaviour instead.
 
 <!-- Sections below to be filled in once the stack and setup are decided: Stack, Repo layout, Commands, Conventions. -->

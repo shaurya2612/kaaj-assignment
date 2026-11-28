@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "React web app (Vite + Tailwind), built out in M1 step 10.",
+  "description": "React web app (Vite + Tailwind). Not built yet.",
   "exports": {
     ".": "./src/index.ts"
   },

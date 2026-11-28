@@ -1,6 +1,6 @@
 # Hatchet: how we use it
 
-Verified on 2026-11-28 against `@hatchet-dev/typescript-sdk` **1.49.1** and Hatchet Lite **v0.120.24**, by running the test workflow in `packages/workflows/src/spike/` (M1 step 2). Design rationale is in DECISIONS.md D-004.
+Verified on 2026-11-28 against `@hatchet-dev/typescript-sdk` **1.49.1** and Hatchet Lite **v0.120.24**, by running the test workflow in `packages/workflows/src/spike/`. Design rationale is in DECISIONS.md D-004.
 
 ## Running it locally
 
@@ -36,7 +36,7 @@ Dashboard: http://localhost:8888. The worker reads `HATCHET_CLIENT_TOKEN`, `HATC
 | Start without waiting | `const ref = await wf.runNoWait(input); const runId = await ref.getWorkflowRunId();` |
 | Real run status | `(await hatchet.runs.get(runId)).run.status`: `COMPLETED`, `FAILED`, `CANCELLED`, ... |
 | Worker | `await (await hatchet.worker(name, { workflows, slots })).start()` |
-| Rate limits (to use in step 8) | `hatchet.ratelimits.upsert({ key, limit, duration: RateLimitDuration.MINUTE })`, plus `rateLimits: [{ staticKey: key, units: 1 }]` on the task |
+| Rate limits (for LLM calls in policy ingestion) | `hatchet.ratelimits.upsert({ key, limit, duration: RateLimitDuration.MINUTE })`, plus `rateLimits: [{ staticKey: key, units: 1 }]` on the task |
 
 ## Gotchas found while testing
 

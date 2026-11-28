@@ -1,8 +1,8 @@
 /**
- * Throwaway workflow for M1 step 2: proves the SDK calls we rely on before building real workflows.
+ * Throwaway workflow that proves the SDK calls we rely on before building real workflows.
  * Exercises: a DAG with parents, NonRetryableError, per-child retries with backoff, child fan-out,
  * Promise.allSettled so one failing child doesn't sink the run, a concurrency key, and onFailure.
- * Deleted once ingest-policy (step 8) exists.
+ * Delete once the real policy-ingestion workflow exists.
  */
 import { ConcurrencyLimitStrategy, NonRetryableError } from '@hatchet-dev/typescript-sdk/v1';
 import { hatchet } from '../client';
