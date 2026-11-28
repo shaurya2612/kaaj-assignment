@@ -12,10 +12,13 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "ajv": "^8.20.0",
     "pdf-lib": "^1.17.1",
     "typescript": "~6.0.3"
   },
   "dependencies": {
+    "@lender-match/core": "workspace:^",
+    "openai": "^7.65.0",
     "unpdf": "^2.2.3"
   }
 }

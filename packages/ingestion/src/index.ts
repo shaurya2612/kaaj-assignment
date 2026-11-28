@@ -2,3 +2,5 @@
 export * from './storage';
 export * from './pdf';
 export * from './documents';
+export * from './openai/embedder';
+export * from './extraction';
