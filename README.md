@@ -2,7 +2,7 @@
 
 Turns equipment-finance lender credit policies (PDFs) into structured, editable rules, then matches loan applications against them. Design decisions are in [DECISIONS.md](DECISIONS.md).
 
-> Work in progress. This README grows with each milestone. Architecture and API sections come later.
+> Work in progress. Architecture and API sections are added as those parts are built.
 
 ## Prerequisites
 
@@ -17,7 +17,8 @@ pnpm install
 cp .env.example .env
 pnpm infra:up        # Postgres 16 + Hatchet Lite, waits until both are healthy
 pnpm hatchet:token   # creates a Hatchet API token and writes it into .env
-pnpm check           # lint + typecheck + tests
+pnpm db:migrate      # applies database migrations
+pnpm check           # lint + typecheck + tests (database tests need infra:up)
 ```
 
 | Service | URL | Notes |
@@ -36,7 +37,7 @@ apps/
   worker/       Hatchet worker process
   web/          React app
 packages/
-  core/         Policy schema and (from M2) the pure matching engine, with no I/O
+  core/         Policy schema and the pure matching engine, with no I/O
   ingestion/    PDF → draft policy; the only module that calls an LLM
   db/           Drizzle schema, migrations, seeds
   workflows/    Hatchet workflow definitions
@@ -57,8 +58,10 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 
 | Command | What it does |
 |---|---|
-| `pnpm check` | Lint, typecheck and test everything |
-| `pnpm test` / `pnpm test:watch` | Vitest |
+| `pnpm check` | Lint, typecheck and run the tests |
+| `pnpm test` / `pnpm test:watch` | Vitest: unit tests, plus database tests against a throwaway `lender_match_test` database that's recreated and migrated on every run |
+| `pnpm db:generate` | Generate a migration after changing `packages/db/src/schema/` |
+| `pnpm db:migrate` | Apply migrations to the app database |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `tsc` in every package |
 | `pnpm infra:up` / `pnpm infra:down` | Start or stop Postgres and Hatchet Lite |

@@ -8,10 +8,19 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file=../../.env src/migrate.ts",
+    "db:studio": "drizzle-kit studio"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "drizzle-kit": "^0.31.11",
     "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "@lender-match/core": "workspace:^",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.1.1"
   }
 }
