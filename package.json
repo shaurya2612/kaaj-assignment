@@ -20,7 +20,9 @@
     "db:generate": "pnpm --filter @lender-match/db db:generate",
     "db:migrate": "pnpm --filter @lender-match/db db:migrate",
     "db:seed": "pnpm --filter @lender-match/db db:seed",
-    "review:text": "pnpm --filter @lender-match/worker review:text"
+    "seed:embed": "pnpm --filter @lender-match/worker seed:embed",
+    "review:text": "pnpm --filter @lender-match/worker review:text",
+    "extract": "pnpm --filter @lender-match/worker extract"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

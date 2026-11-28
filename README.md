@@ -15,10 +15,10 @@ Turns equipment-finance lender credit policies (PDFs) into structured, editable 
 ```sh
 pnpm install
 cp .env.example .env
-pnpm infra:up        # Postgres 16 + Hatchet Lite, waits until both are healthy
+pnpm infra:up        # Postgres 16 (with pgvector) + Hatchet Lite, waits until both are healthy
 pnpm hatchet:token   # creates a Hatchet API token and writes it into .env
 pnpm db:migrate      # applies database migrations
-pnpm db:seed         # loads the starting field catalog and taxonomies
+pnpm db:seed         # loads the starting field catalog, taxonomies and their search vectors
 pnpm check           # lint + typecheck + tests (database tests need infra:up)
 ```
 
@@ -63,7 +63,9 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 | `pnpm test` / `pnpm test:watch` | Vitest: unit tests, plus database tests against a throwaway `lender_match_test` database that's recreated and migrated on every run |
 | `pnpm db:generate` | Generate a migration after changing `packages/db/src/schema/` |
 | `pnpm db:migrate` | Apply migrations to the app database |
-| `pnpm db:seed` | Load the field catalog and taxonomies from `packages/db/seed-data/` (no OpenAI key needed) |
+| `pnpm db:seed` | Load the field catalog, taxonomies and committed search vectors from `packages/db/seed-data/` (no OpenAI key needed) |
+| `pnpm seed:embed` | Regenerate `packages/db/seed-data/embeddings.json` after changing seed labels, descriptions, synonyms or questions (needs `OPENAI_API_KEY`; a test fails until it's run) |
+| `pnpm extract <file.pdf> [--expected key.json]` | Extract one policy end to end, outside Hatchet: store the PDF, run the model with lookup tools, check the result, save it under `.data/extractions/`, and score it against an answer key if given. Options: `--lender`, `--model`, `--effort` |
 | `pnpm review:text` | Store the sample PDFs and compare their extracted page text with `.data/lender_guidelines/` (local only; needs `.data/`) |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `tsc` in every package |
