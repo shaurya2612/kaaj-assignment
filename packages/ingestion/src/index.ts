@@ -4,3 +4,5 @@ export * from './pdf';
 export * from './documents';
 export * from './openai/embedder';
 export * from './extraction';
+export * from './fields';
+export * from './openai/client';
