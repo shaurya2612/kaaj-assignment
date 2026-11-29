@@ -2,11 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { makePdf, memoryRepo, memoryStorage } from '../../../test/helpers';
 import { InvalidPdfError, sha256Hex } from '../../pdf';
 import type { DocumentRepo } from '../document-repo';
-import { extractDocumentText, storeDocument } from '../store-document';
+import { DocumentLenderConflictError, extractDocumentText, storeDocument } from '../store-document';
 
 const setup = () => ({ repo: memoryRepo(), storage: memoryStorage() });
 
 describe('storeDocument', () => {
+  it('files a stored PDF uploaded again with a lender under it, and refuses another lender (D-051)', async () => {
+    const deps = setup();
+    const upload = { filename: 'g.pdf', bytes: await makePdf(['guide']) };
+    const { document } = await storeDocument(deps, upload);
+    expect((await storeDocument(deps, { ...upload, lenderId: 'acme' })).document.lenderId).toBe('acme');
+    expect((await deps.repo.findById(document.id))?.lenderId).toBe('acme');
+    expect((await storeDocument(deps, upload)).document.lenderId).toBe('acme');
+    await expect(storeDocument(deps, { ...upload, lenderId: 'other' })).rejects.toBeInstanceOf(DocumentLenderConflictError);
+  });
+
   it('stores a new PDF under its sha256 and records it', async () => {
     const deps = setup();
     const bytes = await makePdf(['page one']);
