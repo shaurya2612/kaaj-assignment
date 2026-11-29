@@ -3,6 +3,12 @@ import { ApiError } from '../api';
 import { friendlyError, friendlyFailure } from '../friendly-error';
 
 describe('friendlyError', () => {
+  it('explains a check still running and a withdrawn request in plain words', () => {
+    const err = (code: string) => new ApiError(409, { code, message: code });
+    expect(friendlyError(err('run_in_progress'))).toMatch(/still being checked.*Wait for the check to finish/);
+    expect(friendlyError(err('withdrawn'))).toMatch(/was withdrawn.*Start a new loan request/);
+  });
+
   it('says what happened and what to do, never the raw message', () => {
     const mismatch = new ApiError(409, { code: 'lender_mismatch', message: 'already uploaded for another lender (6a1b…)' });
     expect(friendlyError(mismatch)).toBe('This file was already uploaded for a different lender. Choose that lender, or upload a different file.');

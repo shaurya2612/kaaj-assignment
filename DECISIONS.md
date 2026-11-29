@@ -84,6 +84,28 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-088 — Follow-up questions on screen: ranked panels, a per-lender dialog, and Withdraw  (2026-11-29)
+- **Area:** ui / matching
+- **Decision:** Puts D-015, D-080 and D-084 on screen:
+  - **The business page's "Answer more questions":**
+    - offers unanswered *extended* profile questions that published lenders check, ranked by D-031's impact (`GET /form-fields?scope=profile&tier=extended&ranked=true`), each with "Checked by N lenders";
+    - saves to the business profile (`PATCH /businesses/:id`);
+    - doesn't re-check open loan requests. Each one shows "Answers changed since the last check" (D-087) until the reviewer checks lenders again.
+  - **The loan request page's "Answer more questions":**
+    - offers the questions the last check ranked by what they could change for this request (`nextQuestions`), with "Could change N lenders' answers";
+    - before such a ranking exists, falls back to the impact ranking of extended questions;
+    - saves through `POST /applications/:id/answers`, which re-checks only the lenders those fields affect.
+  - **On a card:** a lender that needs information, or is eligible with a better pending program, offers "Answer N questions to confirm" or "Answer N questions for <program>". The button opens a dialog with that lender's questions (`GET /applications/:id/lenders/:lenderId/questions`), each marked "Needed for <program>".
+  - **Both panels:** show four questions at a time ("Show N more"), hide follow-on questions until their show-condition holds (D-025), and save only the answers given, so skipping a question never stores a blank. While a check runs, saving waits with "Wait for the current check to finish", matching the 409 `run_in_progress` (D-086).
+  - **Withdraw:** a submitted request has **Withdraw**, confirmed in a dialog that says it won't be checked again, even on a policy change, and that its results stay for reference.
+- **Alternatives considered:**
+  - one long form of every extended question;
+  - re-checking every open loan request when a profile answer is saved on the business page;
+  - asking for a reason when withdrawing.
+- **Why:** The user asked for core questions first, with more questions offered by rank on each business and loan request page. Ranking by what an answer could change for this request puts the questions that decide lenders first. Saving profile answers without re-checking keeps the reviewer in control of when lenders are checked.
+- **Consequences:** A profile answer given on the business page reaches a loan request's results only after **Check lenders again**. A per-lender retry for a failed check is still left out (D-087).
+- **Source:** user direction (core questions first, more by rank on each page; follow-ups in scope); D-015; D-031
+
 ### D-087 — The results page during a check, after edited answers, and after a lender's policy change  (2026-11-29)
 - **Area:** ui
 - **Decision:** Builds on D-085 and D-086. On the loan request page:

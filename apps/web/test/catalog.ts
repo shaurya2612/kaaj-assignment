@@ -1,7 +1,7 @@
 /** A small field catalog and taxonomy for review-screen tests. */
 import type { Field, Taxonomy } from '@/lib/api-types';
 
-const field = (key: string, label: string, inputType: Field['inputType'], extra: Partial<Field> = {}): Field => ({
+export const field = (key: string, label: string, inputType: Field['inputType'], extra: Partial<Field> = {}): Field => ({
   key,
   label,
   question: `${label}?`,

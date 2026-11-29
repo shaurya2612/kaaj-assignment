@@ -15,6 +15,8 @@ const BY_CODE: Record<string, string> = {
   not_resolved: 'This sentence is already open again. Refresh the page to see the latest.',
   duplicate: 'A question with this name already exists. Pick it from the list instead.',
   model_unavailable: 'New questions can’t be checked on this server yet: it isn’t connected to the reading service. Pick an existing question instead, or ask whoever runs the server to add an OpenAI key.',
+  run_in_progress: 'Lenders are still being checked for this loan request. Wait for the check to finish, then try again.',
+  withdrawn: 'This loan request was withdrawn, so it can’t be checked or changed. Start a new loan request instead.',
   fst_req_file_too_large: 'This file is too large. Upload a PDF smaller than 25 MB.',
 };
 
