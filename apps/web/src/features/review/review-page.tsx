@@ -2,7 +2,8 @@
  * Reviewing a draft policy: the lender's PDF on the left, at the page being discussed; on the right,
  * the requirements, the sentences that need a decision, the reviewer's own decisions (D-054) and the
  * core checklist, then Publish.
- * Published and archived versions open read-only.
+ * A draft also shows what it changes since the published version (D-048). Published and archived
+ * versions open read-only, with the way into a new draft (D-060).
  */
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
@@ -13,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { api } from '@/lib/api';
 import { friendlyError } from '@/lib/friendly-error';
+import { ChangesTab } from './changes-tab';
 import { ChecklistPanel } from './checklist-panel';
 import { ClauseList } from './clause-list';
 import { decisionsOf } from './decisions';
@@ -21,6 +23,7 @@ import { PdfPageProvider, PdfPane } from './pdf-pane';
 import { PublishButton } from './publish-button';
 import { RuleList } from './rule-list';
 import { useCatalog } from './use-review';
+import { LenderActions } from './lender-actions';
 
 const STATUS_WORD = { draft: 'Draft', published: 'Published', archived: 'Replaced by a newer version' } as const;
 
@@ -46,9 +49,9 @@ export function ReviewPage() {
           <PdfPane documentId={v.sourceDocumentId} page={page} />
         </div>
         <div className="min-w-0 space-y-6">
-          <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <Link to={`/lenders/${v.lenderId}`} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="size-4" />
-            All uploads
+            All versions of {v.lender.name}
           </Link>
           <header className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -58,7 +61,7 @@ export function ReviewPage() {
                 <Badge variant="secondary">{STATUS_WORD[v.status]}</Badge>
               </p>
             </div>
-            {!readOnly && <PublishButton version={v} openClauses={openClauses} />}
+            {readOnly ? <LenderActions lenderId={v.lenderId} /> : <PublishButton version={v} openClauses={openClauses} />}
           </header>
           <Tabs defaultValue={openClauses ? 'decisions' : 'requirements'}>
             <TabsList>
@@ -68,6 +71,7 @@ export function ReviewPage() {
               </TabsTrigger>
               <TabsTrigger value="mine">Your decisions {decided > 0 && decided}</TabsTrigger>
               <TabsTrigger value="checklist">Checklist</TabsTrigger>
+              {!readOnly && <ChangesTab.Trigger versionId={v.id} />}
             </TabsList>
             <TabsContent value="requirements" className="mt-4">
               <RuleList rules={v.rules} documentId={v.sourceDocumentId} {...shared} />
@@ -81,6 +85,7 @@ export function ReviewPage() {
             <TabsContent value="checklist" className="mt-4">
               <ChecklistPanel items={v.coreChecklist} catalog={catalog} />
             </TabsContent>
+            {!readOnly && <ChangesTab.Content versionId={v.id} programs={v.programs} catalog={catalog} />}
           </Tabs>
         </div>
       </div>
