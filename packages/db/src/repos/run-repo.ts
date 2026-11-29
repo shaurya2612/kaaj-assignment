@@ -1,6 +1,6 @@
 /** Underwriting runs: progress tracking, feature snapshots, and failure recording (D-004). */
 import type { UnderwritingRunKind, UnderwritingRunStatus } from '@lender-match/core';
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import type { Database } from '../client';
 import { underwritingRuns } from '../schema';
 
@@ -84,6 +84,19 @@ export function createRunRepo(db: Database) {
         .update(underwritingRuns)
         .set({ completedLenders: sql`${underwritingRuns.completedLenders} + ${delta}`, updatedAt: new Date() })
         .where(eq(underwritingRuns.id, runId));
+    },
+
+    async cancelOpenRuns(applicationId: string, exceptRunId?: string) {
+      const now = new Date();
+      const conds = [
+        eq(underwritingRuns.applicationId, applicationId),
+        inArray(underwritingRuns.status, ['queued', 'validating', 'evaluating']),
+      ];
+      if (exceptRunId) conds.push(ne(underwritingRuns.id, exceptRunId));
+      await db
+        .update(underwritingRuns)
+        .set({ status: 'cancelled', finishedAt: now, updatedAt: now })
+        .where(and(...conds));
     },
   };
 }

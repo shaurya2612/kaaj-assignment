@@ -65,3 +65,17 @@ The first four rows are from the throwaway test workflow (since deleted); the re
 | A run whose document doesn't exist | `extract-text` runs 3 times, then the run is `FAILED` in 7.6 s and the on-failure task marks our extraction run failed with the reason |
 
 Starting a run (`runNoWait`) returns in 35–60 ms.
+
+## `underwrite` and `recheck-lender` workflows
+
+- **`underwrite`** (`packages/workflows/src/underwrite/`):
+  - **Concurrency:** one run per `input.applicationId` with `CANCEL_IN_PROGRESS`, so editing and re-submitting a loan request cancels the in-flight run.
+  - **Steps:**
+    1. `validate-application` (0 retries): checks required core fields in play; throws `NonRetryableError` if incomplete so the run fails immediately with the missing field messages.
+    2. `derive-features` (2 retries): computes derived features once as of `as_of`, saves the snapshot and `total_lenders` on `underwriting_runs`, and resolves the published lender targets (all published lenders, or scoped `lenderIds`).
+    3. `evaluate-lenders`: splits targets into batches of `LENDERS_PER_CHILD` (default `1`) and fans out `evaluate-lender` child tasks in parallel via `Promise.allSettled`. Each child retries up to 3 times (`factor: 2, maxSeconds: 4`), uses a per-worker precompiled policy cache keyed by `policy_version_id`, upserts its batch on `(run_id, lender_id)`, and increments `completed_lenders` for live progress. Optional `failOnceLender` and `alwaysFailLender` inputs demonstrate retries and partial-failure isolation in the Hatchet dashboard.
+    4. `rank-and-persist` (2 retries): persists `status: 'error'` rows (`"We couldn't check this lender right now. Try again."`) for any exhausted child without failing the remaining lenders, then marks the run `completed`.
+  - **`onFailure`:** marks the run `failed` with the cleaned error message.
+- **`recheck-lender`** (`packages/workflows/src/recheck-lender/`):
+  - Triggered by `POST /versions/:id/publish` with `{ lenderId, versionId, previousVersionId }`.
+  - Uses `diffPolicies` (D-048) to classify open submitted applications: carries over unaffected applications (recording `carried_from_version_id`, and refreshing `also_asks` for info-only changes) and fans out affected applications in parallel `recheck-lender-batch` child tasks (3 retries) that create new `recheck` runs so earlier results remain in history.

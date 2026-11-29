@@ -15,3 +15,12 @@ export { createApplicationRepo, type ApplicationRepo } from './application-repo'
 export { loadPublishedPolicies, type PublishedPolicyRecord } from './load-published-policies';
 export { createRunRepo, type RunRepo, type UnderwritingRunRow } from './run-repo';
 export { createMatchResultRepo, type MatchResultRepo, type NewMatchResultRow } from './match-result-repo';
+export {
+  listLatestResultsForLender,
+  listOpenSubmittedApplications,
+  loadMatchingCatalog,
+  markApplicationSubmitted,
+  type LatestLenderResultRow,
+  type MatchingCatalog,
+  type OpenSubmittedApp,
+} from './open-applications';

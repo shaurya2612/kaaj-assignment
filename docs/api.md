@@ -21,11 +21,16 @@
 | `POST /unmapped/:id/resolve` | `{ "resolution": "dismissed", "note": "…" }`, `{ "resolution": "manual_check" }` or `{ "resolution": "new_field", "rule": { … } }` |
 | `GET /lenders`, `POST /lenders`, `GET /lenders/:id/versions` | Lenders and their versions |
 | `GET /field-definitions`, `POST /field-definitions`, `GET /taxonomy` | The field catalog and the industry and equipment codes. `GET /field-definitions` lists active fields; `?versionId=` adds that draft's provisional questions (D-056). `POST /field-definitions` isn't checked; it's for scripts and seed data. The review screen adds questions through `/unmapped/:id/new-field` |
-| `GET /form-fields` | Active applicant questions (`?scope=profile|deal&tier=core|extended`), excluding provisional and derived fields (D-056) |
+| `GET /form-fields` | Active applicant questions (`?scope=profile|deal&tier=core|extended&ranked=true`), excluding provisional and derived fields (D-056). `ranked=true` orders questions by published lender impact (D-031) |
 | `POST /businesses`, `GET /businesses`, `GET /businesses/:id`, `PATCH /businesses/:id` | Create, list, read (with grouped answers and brief models), and update businesses and their reusable profile answers |
 | `POST /businesses/:id/applications`, `GET /applications`, `GET /applications/:id`, `PATCH /applications/:id` | Create draft loan requests, list (optionally filtered by `?businessId=`), read merged profile + deal answers, and update deal answers |
 | `DELETE /applications/:id` | Delete a draft loan request (**409** `not_draft` once submitted or withdrawn) |
 | `POST /applications/:id/withdraw` | Withdraw a loan request so future policy updates no longer re-check it |
+| `POST /applications/:id/submit` | Start underwriting against every published lender (optional `{ failOnceLender, alwaysFailLender }`). Returns **202** `{ runId, hatchetRunId }` |
+| `GET /runs/:id` | Underwriting run status and progress (`completedLenders` out of `totalLenders`) |
+| `GET /applications/:id/results` | Latest result per lender (ranked eligible → needs info → not eligible → error), `earlierResults` history, policy-update flags, and ranked `nextQuestions` |
+| `GET /applications/:id/lenders/:lenderId/questions` | Per-lender follow-up questions ordered by tier impact (D-015) |
+| `POST /applications/:id/answers` | Save follow-up profile/deal answers to their owners and start a scoped re-check (**202**) for only the affected lenders |
 
 Any change to a published or archived version answers **409** `not_draft`.
 

@@ -50,7 +50,10 @@ export const versionRoutes = (deps: ApiDeps): FastifyPluginAsyncZod => async (ap
       },
     },
     async (request) => {
-      const { archivedVersionId } = await publishVersion(deps.db, request.params.id);
+      const { lenderId, archivedVersionId } = await publishVersion(deps.db, request.params.id);
+      deps
+        .triggerRecheck({ lenderId, versionId: request.params.id, previousVersionId: archivedVersionId })
+        .catch((err) => request.log.warn(err, 'failed to trigger recheck-lender after publish'));
       return { id: request.params.id, status: 'published' as const, archivedVersionId };
     },
   );

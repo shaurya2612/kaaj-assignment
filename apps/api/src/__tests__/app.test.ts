@@ -3,7 +3,15 @@ import { memoryRepo, memoryStorage } from '../../../../packages/ingestion/test/h
 import { buildApp } from '../app';
 import { fakeFieldReviewer } from '../../test/helpers';
 
-const app = () => buildApp({ db: {} as never, documents: { repo: memoryRepo(), storage: memoryStorage() }, trigger: async () => 'h', fieldReviewer: fakeFieldReviewer().reviewer });
+const app = () =>
+  buildApp({
+    db: {} as never,
+    documents: { repo: memoryRepo(), storage: memoryStorage() },
+    trigger: async () => 'h',
+    triggerUnderwrite: async () => 'uw',
+    triggerRecheck: async () => 'rc',
+    fieldReviewer: fakeFieldReviewer().reviewer,
+  });
 
 describe('buildApp', () => {
   it('serves OpenAPI docs listing every route (D-050)', async () => {
@@ -23,6 +31,11 @@ describe('buildApp', () => {
         '/businesses/{id}/applications',
         '/applications',
         '/applications/{id}/withdraw',
+        '/applications/{id}/submit',
+        '/applications/{id}/results',
+        '/applications/{id}/answers',
+        '/applications/{id}/lenders/{lenderId}/questions',
+        '/runs/{id}',
       ]),
     );
     expect((await a.inject({ url: '/health' })).json()).toEqual({ ok: true });

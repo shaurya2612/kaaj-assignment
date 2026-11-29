@@ -15,16 +15,16 @@ describe('publishVersion', () => {
   });
 
   it('publishes, stores the field impact, deletes rejected rules, and archives the previous version', async () => {
-    const { policyVersionId } = await saveTestDraft(db, { unmapped: [] });
+    const { policyVersionId, lenderId } = await saveTestDraft(db, { unmapped: [] });
     const [silver] = (await loadVersion(db, policyVersionId)).rules.slice(1);
     await db.update(rules).set({ reviewStatus: 'rejected' }).where(eq(rules.id, silver!.id));
-    expect(await publishVersion(db, policyVersionId)).toEqual({ archivedVersionId: null });
+    expect(await publishVersion(db, policyVersionId)).toEqual({ lenderId, archivedVersionId: null });
     const published = await loadVersion(db, policyVersionId);
     expect(published).toMatchObject({ status: 'published', publishedAt: expect.any(Date), fieldImpact: expect.any(Object) });
     expect(published.rules).toHaveLength(2);
 
     const { policyVersionId: next } = await cloneVersion(db, policyVersionId);
-    expect(await publishVersion(db, next)).toEqual({ archivedVersionId: policyVersionId });
+    expect(await publishVersion(db, next)).toEqual({ lenderId, archivedVersionId: policyVersionId });
     const [old] = await db.select().from(policyVersions).where(eq(policyVersions.id, policyVersionId));
     expect(old).toMatchObject({ status: 'archived', publishedAt: expect.any(Date) });
   });
