@@ -3,9 +3,9 @@
  * source of truth for a run's status (D-004); each workflow step records its progress here.
  */
 import type { ExtractionStatus } from '@lender-match/core';
-import { eq } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, ne } from 'drizzle-orm';
 import type { Database } from '../client';
-import { extractionRuns } from '../schema';
+import { extractionRuns, lenders, policyDocuments } from '../schema';
 
 export type ExtractionRun = typeof extractionRuns.$inferSelect;
 export type ReadBack = NonNullable<ExtractionRun['readBack']>;
@@ -33,6 +33,18 @@ export function createExtractionRunRepo(db: Database) {
     saveReadBack: (id: string, readBack: ReadBack) => update(id, { readBack }),
     finish: (id: string) => update(id, { status: 'pending_review', finishedAt: new Date(), error: null }),
     fail: (id: string, error: string) => update(id, { status: 'failed', finishedAt: new Date(), error }),
+    /** The model's output from a lender's latest run that didn't fail, for `pnpm eval:extraction`. */
+    async latestOutputForLender(slug: string): Promise<{ runId: string; model: string | null; rawOutput: unknown } | null> {
+      const [row] = await db
+        .select({ runId: extractionRuns.id, model: extractionRuns.model, rawOutput: extractionRuns.rawOutput })
+        .from(extractionRuns)
+        .innerJoin(policyDocuments, eq(policyDocuments.id, extractionRuns.documentId))
+        .innerJoin(lenders, eq(lenders.id, policyDocuments.lenderId))
+        .where(and(eq(lenders.slug, slug), ne(extractionRuns.status, 'failed'), isNotNull(extractionRuns.rawOutput)))
+        .orderBy(desc(extractionRuns.createdAt))
+        .limit(1);
+      return row ?? null;
+    },
   };
 }
 export type ExtractionRunRepo = ReturnType<typeof createExtractionRunRepo>;

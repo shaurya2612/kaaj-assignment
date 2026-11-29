@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { useTestDb } from '../../../test/helpers';
+import { newLender, useTestDb } from '../../../test/helpers';
 import { policyDocuments } from '../../schema';
 import { createExtractionRunRepo } from '../extraction-run-repo';
 
@@ -39,5 +39,19 @@ describe('createExtractionRunRepo', () => {
     expect(await runs.get(run.id)).toMatchObject({ status: 'failed', error: 'llm-extract: timeout', finishedAt: expect.any(Date) });
     await runs.finish(run.id);
     expect(await runs.get(run.id)).toMatchObject({ status: 'pending_review', error: null });
+  });
+
+  it('finds the output of a lender’s latest run that didn’t fail', async () => {
+    const lender = await newLender(db, 'north-bank');
+    const [doc] = await db.insert(policyDocuments).values({ filename: 'n.pdf', sha256: 'b'.repeat(64), storagePath: 'q', sizeBytes: 1, lenderId: lender.id }).returning();
+    expect(await runs.latestOutputForLender('north-bank')).toBeNull();
+    const first = await runs.create(doc!.id);
+    await runs.saveExtraction(first.id, { model: 'm', promptVersion: 'v1', rawOutput: { rules: [1] } });
+    await runs.finish(first.id);
+    const failed = await runs.create(doc!.id);
+    await runs.saveExtraction(failed.id, { model: 'm', promptVersion: 'v1', rawOutput: { rules: [2] } });
+    await runs.fail(failed.id, 'bad output');
+    expect(await runs.latestOutputForLender('north-bank')).toEqual({ runId: first.id, model: 'm', rawOutput: { rules: [1] } });
+    expect(await runs.latestOutputForLender('nobody')).toBeNull();
   });
 });
