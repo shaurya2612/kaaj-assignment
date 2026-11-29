@@ -31,6 +31,10 @@ type Props = {
   onSelectedChange?: (on: boolean) => void;
 };
 
+/** ⌘-click (Mac) or Ctrl-click (Windows) on the card selects it, except on its own buttons and links (D-062). */
+export const isSelectClick = (e: { metaKey: boolean; ctrlKey: boolean; target: EventTarget | null }) =>
+  (e.metaKey || e.ctrlKey) && !(e.target instanceof Element && e.target.closest('a, button, input, textarea, select, label, [role="checkbox"]'));
+
 export function RuleCard({ rule, catalog, versionId, readOnly, selected = false, onSelectedChange }: Props) {
   const [editing, setEditing] = useState(false);
   const { updateRule } = useReviewActions(versionId);
@@ -50,16 +54,23 @@ export function RuleCard({ rule, catalog, versionId, readOnly, selected = false,
   );
 
   return (
-    <article className={cn('space-y-3 rounded-lg border bg-card p-4', selected && 'border-primary/60 ring-1 ring-primary/30')} aria-label={label}>
+    <article
+      className={cn('space-y-3 rounded-lg border bg-card p-4', selected && 'border-primary/60 ring-1 ring-primary/30')}
+      aria-label={label}
+      onClick={onSelectedChange && ((e) => isSelectClick(e) && (e.preventDefault(), onSelectedChange(!selected)))}
+    >
       <div className="flex items-start justify-between gap-3">
-        {onSelectedChange && <Checkbox className="mt-0.5" checked={selected} onCheckedChange={(on) => onSelectedChange(on === true)} aria-label={`Select: ${label}`} />}
-        <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="min-w-0 space-y-1.5">
           <SectionLabel hint={HINTS.rule}>Policy rule</SectionLabel>
           <div className={cn(rejected && 'text-muted-foreground line-through')}>
             <RuleText rule={rule} vocab={catalog.vocab} />
           </div>
         </div>
-        <ReviewBadge status={rule.reviewerSource && rule.reviewStatus === 'edited' ? 'added' : rule.reviewStatus} />
+        {/* The checkbox sits at the right, so the rule lines up with the rest of the card. */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <ReviewBadge status={rule.reviewerSource && rule.reviewStatus === 'edited' ? 'added' : rule.reviewStatus} />
+          {onSelectedChange && <Checkbox checked={selected} onCheckedChange={(on) => onSelectedChange(on === true)} aria-label={`Select: ${label}`} />}
+        </div>
       </div>
       <RuleSource rule={rule} />
       {!rejected && <FlagList flags={rule.flags} catalog={catalog} />}

@@ -41,8 +41,8 @@ export function RuleList({ rules, programs, catalog, versionId, documentId, read
   return (
     <div className="space-y-6">
       <TabIntro>
-        The rules the system read from the policy and will check automatically. Approve, change or reject each one, or select several and act
-        on them together. <strong className="font-medium text-foreground">Flagged by checks</strong> shows rules the automatic checks think may
+        The rules the system read from the policy and will check automatically. Approve, change or reject each one, or select several (tick them, or ⌘-click or Ctrl-click a
+        rule) and act on them together. <strong className="font-medium text-foreground">Flagged by checks</strong> shows rules the automatic checks think may
         not match their sentence.
       </TabIntro>
       <div className="flex flex-wrap items-center gap-3">

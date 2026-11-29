@@ -81,6 +81,18 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-062 — ⌘-click or Ctrl-click selects a policy rule  (2026-11-29)
+- **Area:** ui
+- **Decision:** Adds to D-061. On a draft's Policy rules tab, ⌘-click (Mac) or Ctrl-click (Windows) anywhere on a rule's card selects it, or unselects it if it's already selected. Clicks on the card's own buttons, links and checkbox keep their usual meaning. The tab's intro says so. The selection checkbox sits at the top right, beside the review status, so the rule's text lines up with the rest of the card.
+- **Alternatives considered:**
+  - Shift-click to select a range;
+  - a plain click selecting the card.
+- **Why:**
+  - **User direction:** it's how reviewers select several items in other tools.
+  - **No plain-click selection:** a plain click on a card has to stay free for reading and selecting text.
+- **Consequences:** Ranges (Shift-click) aren't supported. Select all, with the filters, covers the common bulk case.
+- **Source:** user direction
+
 ### D-061 — Filters and bulk review on the policy rules  (2026-11-29)
 - **Area:** ui
 - **Decision:** The Policy rules tab gets a **Filters** dialog, a checkbox on each rule, and a bulk action bar. The quick tabs (All, Flagged by checks, Not reviewed yet) stay.
