@@ -28,7 +28,8 @@ export function createIngestDeps(db: Database, client: OpenAI = new OpenAI()): I
     documents: { repo: createDocumentRepo(db), storage: createLocalStorage(storageDirFromEnv()) },
     async promptFields() {
       const rows = await db.select().from(fieldDefinitions);
-      return rows.filter((f) => f.tier === 'core' || f.tier === 'derived').map((f) => ({ key: f.key, label: f.label, question: f.question, inputType: f.inputType as InputType, unit: f.unit, tier: f.tier as FieldTier }));
+      // Only active fields: a draft's provisional questions aren't offered to other extractions (D-056).
+      return rows.filter((f) => f.status === 'active' && (f.tier === 'core' || f.tier === 'derived')).map((f) => ({ key: f.key, label: f.label, question: f.question, inputType: f.inputType as InputType, unit: f.unit, tier: f.tier as FieldTier }));
     },
     catalog: () => loadCatalogContext(db),
     lenderName: async (id) => (await createLenderRepo(db).get(id).catch(() => null))?.name ?? null,

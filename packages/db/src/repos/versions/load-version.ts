@@ -16,7 +16,8 @@ type ClauseRow = typeof unmappedClauses.$inferSelect;
 export type VersionView = Omit<VersionRow, 'coreChecklist'> & {
   lender: { id: string; slug: string; name: string };
   programs: (Program & { id: string })[];
-  rules: (Rule & { id: string })[];
+  /** `original` is the rule as read from the policy, once a reviewer has changed it (D-054). */
+  rules: (Rule & { id: string; original: Rule | null; reviewerSource: string | null })[];
   unmapped: (UnmappedClause & Pick<ClauseRow, 'id' | 'resolution' | 'resolutionNote' | 'resolvedRuleId' | 'resolvedAt'>)[];
   coreChecklist: NonNullable<VersionRow['coreChecklist']>;
 };
@@ -41,6 +42,8 @@ export async function loadVersion(db: Db, id: string): Promise<VersionView> {
     rules: ruleRows.map((r) => ({
       id: r.id,
       ...Rule.parse({ ...r, program: r.programId ? keyOf.get(r.programId)! : null, source: source(r.sourcePage, r.sourceQuote) }),
+      original: r.originalRule ?? null,
+      reviewerSource: r.reviewerSource ?? null,
     })),
     unmapped: clauseRows.map((c) => ({
       ...UnmappedClause.parse({ ...c, source: { page: c.sourcePage, quote: c.sourceQuote } }),
@@ -59,7 +62,7 @@ export function toPortablePolicy(view: VersionView): Policy {
   return {
     lender: { slug: view.lender.slug, name: view.lender.name },
     programs: view.programs.map(withoutId),
-    rules: view.rules.map(withoutId) as Rule[],
+    rules: view.rules.map(({ id: _id, original: _o, reviewerSource: _s, ...r }) => r) as Rule[],
     unmapped: view.unmapped.map(({ id: _i, resolution: _r, resolutionNote: _n, resolvedRuleId: _d, resolvedAt: _a, ...c }) => c),
     coreChecklist: view.coreChecklist,
   };

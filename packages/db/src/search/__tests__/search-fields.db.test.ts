@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { seedVectorEmbedder, useTestDb } from '../../../test/helpers';
+import { draftWithProvisionalField, seedVectorEmbedder, useTestDb } from '../../../test/helpers';
 import { loadStartingData, seedStartingData } from '../../seed';
 import { searchFields } from '../search-fields';
 
@@ -13,6 +13,12 @@ describe('searchFields', () => {
     const embedder = seedVectorEmbedder({ 'Guarantor credit score': 'field:credit.paynet' });
     const [res] = await searchFields(db, embedder, [{ phrase: 'Guarantor credit score' }]);
     expect(res!.matches[0]).toMatchObject({ key: 'guarantor.fico', exact: true, score: 1 });
+  });
+
+  it('doesn’t find a draft’s provisional question, even by its exact label (D-056)', async () => {
+    const { key } = await draftWithProvisionalField(db);
+    const [res] = await searchFields(db, seedVectorEmbedder({ 'Owns home': 'field:guarantor.fico' }), [{ phrase: 'Owns home' }]);
+    expect(res!.matches.map((m) => m.key)).not.toContain(key);
   });
 
   it('merges the lender phrase and the model description, so either one can find the field (D-036)', async () => {

@@ -6,6 +6,7 @@
 import { normalizeTerm, type FieldDefinition } from '@lender-match/core';
 import { asc, eq, or } from 'drizzle-orm';
 import type { Database } from '../client';
+import { visibleFields } from './field-visibility';
 import { equipmentTypes, fieldDefinitions, industries } from '../schema';
 import { fieldRow } from './field-row';
 import { ConflictError } from './versions/errors';
@@ -24,6 +25,8 @@ const fieldColumns = {
   scope: fieldDefinitions.scope,
   derivedFrom: fieldDefinitions.derivedFrom,
   askWhen: fieldDefinitions.askWhen,
+  createdFromDocumentId: fieldDefinitions.createdFromDocumentId,
+  status: fieldDefinitions.status,
 };
 
 const codeColumns = <T extends typeof industries | typeof equipmentTypes>(t: T) => ({
@@ -35,15 +38,20 @@ const codeColumns = <T extends typeof industries | typeof equipmentTypes>(t: T) 
 
 export function createCatalogRepo(db: Database) {
   return {
-    listFields: () => db.select(fieldColumns).from(fieldDefinitions).orderBy(asc(fieldDefinitions.key)),
-    async createField(field: FieldDefinition) {
+    /** Active fields, plus the provisional ones of `versionId` when given (D-056). */
+    listFields: (versionId?: string | null) => db.select(fieldColumns).from(fieldDefinitions).where(visibleFields(versionId)).orderBy(asc(fieldDefinitions.key)),
+    /** Every field, provisional or not: what a new key or label must not clash with. */
+    allFields: () => db.select(fieldColumns).from(fieldDefinitions).orderBy(asc(fieldDefinitions.key)),
+    /** Saves a field; with `provisionalIn`, it stays provisional inside that draft until it is published (D-056). */
+    async createField(field: FieldDefinition, provisionalIn?: string) {
       const labelNormalized = normalizeTerm(field.label);
       const clash = await db
         .select({ key: fieldDefinitions.key })
         .from(fieldDefinitions)
         .where(or(eq(fieldDefinitions.key, field.key), eq(fieldDefinitions.labelNormalized, labelNormalized)));
       if (clash.length) throw new ConflictError('duplicate', `a field with key "${field.key}" or label "${field.label}" already exists (${clash[0]!.key})`);
-      const [row] = await db.insert(fieldDefinitions).values(fieldRow(field)).returning(fieldColumns);
+      const provisional = provisionalIn ? { status: 'provisional' as const, introducedInVersionId: provisionalIn } : {};
+      const [row] = await db.insert(fieldDefinitions).values({ ...fieldRow(field), ...provisional }).returning(fieldColumns);
       return row!;
     },
     async taxonomy() {

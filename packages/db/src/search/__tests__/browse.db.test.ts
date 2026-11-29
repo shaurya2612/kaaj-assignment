@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useTestDb } from '../../../test/helpers';
+import { draftWithProvisionalField, useTestDb } from '../../../test/helpers';
 import { loadStartingData, seedStartingData } from '../../seed';
 import { browseTaxonomy, listFields } from '../browse';
 
@@ -31,5 +31,10 @@ describe('listFields', () => {
   it("lists one group's fields, core before derived", async () => {
     const fields = await listFields(db, 'credit');
     expect(fields.map((f) => f.key)).toEqual(['credit.largest_comparable_credit', 'credit.paynet', 'credit.recent_contract_count', 'credit.comparable_credit_ratio']);
+  });
+
+  it('leaves out a draft’s provisional questions (D-056)', async () => {
+    const { key } = await draftWithProvisionalField(db);
+    expect((await listFields(db, 'guarantor')).map((f) => f.key)).not.toContain(key);
   });
 });

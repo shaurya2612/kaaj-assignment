@@ -11,7 +11,7 @@ export class NotFoundError extends Error {
 export class ConflictError extends Error {
   override name = 'ConflictError';
   constructor(
-    readonly code: 'not_draft' | 'publish_blocked' | 'program_in_use' | 'already_resolved' | 'duplicate',
+    readonly code: 'not_draft' | 'publish_blocked' | 'program_in_use' | 'already_resolved' | 'not_resolved' | 'duplicate',
     message: string,
   ) {
     super(message);

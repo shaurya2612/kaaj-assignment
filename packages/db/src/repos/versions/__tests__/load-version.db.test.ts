@@ -31,6 +31,7 @@ describe('toPortablePolicy', () => {
     const policy = toPortablePolicy(view);
     expect(policy.lender).toEqual({ slug: 'acme', name: 'Acme' });
     expect('id' in policy.rules[0]!).toBe(false);
+    expect('original' in policy.rules[0]!).toBe(false);
     expect(Object.keys(policy.unmapped[0]!)).not.toContain('resolution');
   });
 });

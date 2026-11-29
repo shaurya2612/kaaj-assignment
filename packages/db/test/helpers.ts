@@ -1,5 +1,5 @@
 /** Shared helpers for database tests: a client on the test database, a reset, and small factories. */
-import { Policy, type Embedder } from '@lender-match/core';
+import { FieldDefinition, Policy, type Embedder } from '@lender-match/core';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeEach } from 'vitest';
 import { createDb } from '../src/client';
@@ -8,6 +8,7 @@ import { saveDraftVersion } from '../src/repos/save-draft-version';
 import { testDatabaseUrl } from './test-db';
 import { decodeHalfVector } from '../src/embeddings/half-float';
 import { readSeedEmbeddings } from '../src/seed/seed-embeddings';
+import { createCatalogRepo } from '../src/repos/catalog-repo';
 
 export const UNIQUE = '23505';
 export const FOREIGN_KEY = '23503';
@@ -92,4 +93,12 @@ export async function saveTestDraft(db: TestDb, overrides: Record<string, unknow
   });
   const saved = await saveDraftVersion(db, { policy, documentId: doc!.id, extractionRunId: run!.id });
   return { ...saved, documentId: doc!.id, extractionRunId: run!.id };
+}
+
+/** A draft with one provisional question, "Owns home", added during its review (D-056). */
+export async function draftWithProvisionalField(db: TestDb) {
+  const { policyVersionId } = await saveTestDraft(db);
+  const field = FieldDefinition.parse({ key: 'guarantor.owns_home', label: 'Owns home', question: 'Own a home?', inputType: 'boolean', tier: 'extended', scope: 'profile' });
+  await createCatalogRepo(db).createField(field, policyVersionId);
+  return { policyVersionId, key: field.key };
 }

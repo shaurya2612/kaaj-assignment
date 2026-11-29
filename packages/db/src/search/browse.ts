@@ -21,10 +21,11 @@ export async function browseTaxonomy(db: Database, kind: TaxonomyKind, parent: s
 }
 
 /** Every field whose key starts with `group.`, core first, then by label. */
+/** Active fields only: a draft's provisional questions aren't offered to other extractions (D-056). */
 export async function listFields(db: Database, group: FieldGroup): Promise<FieldSummary[]> {
   const rows = await db.execute<FieldSummary>(sql`
     SELECT key, label, question, tier, input_type AS "inputType" FROM ${fieldDefinitions}
-    WHERE key LIKE ${`${group}.%`}
+    WHERE key LIKE ${`${group}.%`} AND status = 'active'
     ORDER BY CASE tier WHEN 'core' THEN 0 WHEN 'derived' THEN 1 ELSE 2 END, label`);
   return [...rows];
 }
