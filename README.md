@@ -66,6 +66,7 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 | `pnpm db:seed` | Load the field catalog, taxonomies and committed search vectors from `packages/db/seed-data/` (no OpenAI key needed) |
 | `pnpm seed:embed` | Regenerate `packages/db/seed-data/embeddings.json` after changing seed labels, descriptions, synonyms or questions (needs `OPENAI_API_KEY`; a test fails until it's run) |
 | `pnpm extract <file.pdf> [--expected key.json]` | Extract one policy end to end, outside Hatchet: store the PDF, run the model with lookup tools, check the result, save it under `.data/extractions/`, and score it against an answer key if given. Options: `--lender`, `--model`, `--effort` |
+| `pnpm ingest <file.pdf> [--fail-once step]` | Upload a PDF and run the `ingest-policy` workflow on the running worker, printing each status until the draft is saved. `--fail-once extract-text\|llm-extract\|read-back` makes that step fail once, to show a retry in the dashboard |
 | `pnpm review:text` | Store the sample PDFs and compare their extracted page text with `.data/lender_guidelines/` (local only; needs `.data/`) |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `tsc` in every package |

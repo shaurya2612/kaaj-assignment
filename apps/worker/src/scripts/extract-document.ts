@@ -42,12 +42,9 @@ try {
     },
     { doc: { filename: basename(file), pdf: bytes, pages, lenderName: values.lender ?? null }, fields },
   );
-  const catalog = {
-    coreFields: fields.filter((f) => f.tier === 'core').map((f) => f.key),
-    derivedFrom: Object.fromEntries(fields.filter((f) => f.derivedFrom).map((f) => [f.key, f.derivedFrom!.fields])),
-  };
-  const { policy, issues } = toPolicy(result.output, catalog);
-  const checked = policy ? await checkAndPrint(client, policy, await loadCatalogContext(db), result.model, pages) : null;
+  const ctx = await loadCatalogContext(db);
+  const { policy, issues } = toPolicy(result.output, ctx.checklist);
+  const checked = policy ? await checkAndPrint(client, policy, ctx, result.model, pages) : null;
   const outDir = resolve(import.meta.dirname, '../../../../.data/extractions');
   mkdirSync(outDir, { recursive: true });
   const outFile = `${outDir}/${basename(file, '.pdf')}.${new Date().toISOString().replace(/[:.]/g, '-')}.json`;

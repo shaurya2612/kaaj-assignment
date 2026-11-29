@@ -1,6 +1,6 @@
 # Hatchet: how we use it
 
-Verified on 2026-11-28 against `@hatchet-dev/typescript-sdk` **1.49.1** and Hatchet Lite **v0.120.24**, by running the test workflow in `packages/workflows/src/spike/`. Design rationale is in DECISIONS.md D-004.
+Verified on 2026-11-28 against `@hatchet-dev/typescript-sdk` **1.49.1** and Hatchet Lite **v0.120.24**, first with a throwaway test workflow and then with `ingest-policy`. Design rationale is in DECISIONS.md D-004 and D-049.
 
 ## Running it locally
 
@@ -8,7 +8,7 @@ Verified on 2026-11-28 against `@hatchet-dev/typescript-sdk` **1.49.1** and Hatc
 pnpm infra:up          # Postgres + Hatchet Lite
 pnpm hatchet:token     # writes HATCHET_CLIENT_TOKEN into .env
 pnpm worker            # starts the worker (tsx watch, reloads on code changes)
-pnpm spike:run happy   # or: bad-input | broken-child
+pnpm ingest packages/ingestion/test/fixtures/cedar-medical/policy.pdf --fail-once llm-extract
 ```
 
 Dashboard: http://localhost:8888. The worker reads `HATCHET_CLIENT_TOKEN`, `HATCHET_CLIENT_HOST_PORT` and `HATCHET_CLIENT_TLS_STRATEGY=none` from `.env`.
@@ -41,15 +41,18 @@ Dashboard: http://localhost:8888. The worker reads `HATCHET_CLIENT_TOKEN`, `HATC
 ## Gotchas found while testing
 
 1. **`ref.output` resolves even for a cancelled run.** Never treat "output arrived" as success: check `hatchet.runs.get(runId)` or, in the app, our own status table.
-2. **A failed child rejects with a JSON string** `{"message": ..., "stack": ...}`, not an `Error` with a clean message. Parse it before storing or showing it (`errorMessage()` in the spike).
+2. **A failed child rejects with a JSON string** `{"message": ..., "stack": ...}`, not an `Error` with a clean message. Parse it before storing or showing it (`errorMessage()` in `packages/workflows`).
 3. **The workflow's output is an object keyed by task name**, for example `{ validate: ..., "fan-out": ..., summarize: ... }`. It also includes `"on-failure-task": { skipped: true }` on successful runs, and the dashboard shows that handler as `COMPLETED`.
 4. **A worker started with `pnpm --filter @lender-match/worker start` doesn't reload.** Use `pnpm worker` (watch mode) during development, or restart after changing workflow code.
 5. **Backoff gaps measured:** with `factor: 2, maxSeconds: 4`, the three attempts started at about +0s, +3s and +8s. Retries add real latency, so keep `maxSeconds` low for anything a user is waiting on.
 6. **The SDK depends on Zod 4.** Use Zod 4 in our packages too, so only one copy is installed.
 7. **Tokens belong to one tenant.** Workers and runs only appear under the tenant whose token the worker uses. `pnpm hatchet:token` uses Hatchet Lite's built-in "Default" tenant, which belongs to the `admin@example.com` login. If you sign up your own dashboard account and create a tenant, run `pnpm hatchet:token <tenant-id>` (the id is in the dashboard URL) and restart the worker.
-8. **Triggering from the dashboard:** open Workflows → `spike-fanout` → **Trigger Workflow**, paste JSON input such as `{"key": "demo", "items": 5, "flakyItem": 2, "brokenItem": 4}`, then Submit.
+8. **Triggering from the dashboard:** open Workflows → `ingest-policy` → **Trigger Workflow**, paste JSON input such as `{"extractionRunId": "…", "documentId": "…", "failOnce": "llm-extract"}` (IDs of an existing run), then Submit. Normally runs start from `pnpm ingest` or the API.
+9. **Never return `{ skipped: true }` from a task.** Hatchet reads that output as "this task was skipped" and skips every task after it, while the run still shows `COMPLETED`. Name the field something else (`reusedSavedOutput`).
 
 ## Observed timings (local)
+
+The first four rows are from the throwaway test workflow (since deleted); the rest are `ingest-policy`.
 
 | Scenario | Result |
 |---|---|
@@ -57,5 +60,8 @@ Dashboard: http://localhost:8888. The worker reads `HATCHET_CLIENT_TOKEN`, `HATC
 | `bad-input`: `NonRetryableError` in the first task | `FAILED` in about 110 ms, no retries; on-failure handler ran; later tasks `CANCELLED` |
 | `broken-child`: 1 child always throws | Parent `COMPLETED` in about 8 s; the broken child ran 3 times, the other 4 succeeded |
 | Two `happy` runs with the same key, 1 s apart | First run `CANCELLED`, second `COMPLETED` |
+| `ingest-policy` on a 2-page PDF, `--fail-once llm-extract` | `COMPLETED` in 68 s; `llm-extract` shows `attempts: 2` (57 s including the retry); read-back 6 s; the other steps under 0.2 s |
+| The same run started again | `COMPLETED` in 7 s; the saved model output and verdicts are reused and the existing draft returned |
+| A run whose document doesn't exist | `extract-text` runs 3 times, then the run is `FAILED` in 7.6 s and the on-failure task marks our extraction run failed with the reason |
 
 Starting a run (`runNoWait`) returns in 35–60 ms.

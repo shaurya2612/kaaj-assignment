@@ -16,13 +16,13 @@
     "infra:down": "docker compose down",
     "hatchet:token": "sh scripts/hatchet-token.sh",
     "worker": "pnpm --filter @lender-match/worker dev",
-    "spike:run": "pnpm --filter @lender-match/workflows spike:run",
     "db:generate": "pnpm --filter @lender-match/db db:generate",
     "db:migrate": "pnpm --filter @lender-match/db db:migrate",
     "db:seed": "pnpm --filter @lender-match/db db:seed",
     "seed:embed": "pnpm --filter @lender-match/worker seed:embed",
     "review:text": "pnpm --filter @lender-match/worker review:text",
-    "extract": "pnpm --filter @lender-match/worker extract"
+    "extract": "pnpm --filter @lender-match/worker extract",
+    "ingest": "pnpm --filter @lender-match/worker ingest"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
