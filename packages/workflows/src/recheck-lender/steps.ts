@@ -4,6 +4,12 @@ import { classifyRecheckApps } from './classify-recheck';
 import { buildCarriedRow, evaluateRecheckApp } from './recheck-helpers';
 import type { RecheckBatchInput, RecheckDeps, RecheckLenderInput } from './types';
 
+/** Marks a claimed re-check run done, counting its one lender only once across retries. */
+async function finishRecheckRun(deps: RecheckDeps, run: { id: string; completedLenders: number }) {
+  if (run.completedLenders < 1) await deps.runs.incrementCompleted(run.id, 1);
+  await deps.runs.setStatus(run.id, 'completed');
+}
+
 /** Classifies open submitted apps, writes carried-over results immediately, and returns IDs to re-evaluate. */
 export async function planRecheckStep(deps: RecheckDeps, input: RecheckLenderInput) {
   const [newPolicy, previousPolicy, matching, apps, latestByApp] = await Promise.all([
@@ -34,16 +40,11 @@ export async function planRecheckStep(deps: RecheckDeps, input: RecheckLenderInp
       decision === 'carry_over_info'
         ? evaluateRecheckApp(deps, input.lenderId, input.versionId, newPolicy, app.answers, now, matching).match.alsoAsks
         : undefined;
-    const run = await deps.runs.create({
-      applicationId: app.id,
-      kind: 'recheck',
-      scopedLenderIds: [input.lenderId],
-      totalLenders: 1,
-      asOf: now,
-    });
-    await deps.results.upsertBatch(run.id, [buildCarriedRow(prev, input.versionId, alsoAsks)]);
-    await deps.runs.incrementCompleted(run.id, 1);
-    await deps.runs.setStatus(run.id, 'completed');
+    const claim = await deps.runs.claimRecheckRun({ applicationId: app.id, lenderId: input.lenderId, versionId: input.versionId, asOf: now });
+    if (claim.run.status !== 'completed') {
+      await deps.results.upsertBatch(claim.run.id, [buildCarriedRow(prev, input.versionId, alsoAsks)]);
+      await finishRecheckRun(deps, claim.run);
+    }
     carriedOver += 1;
   }
   return { toRecheck, carriedOver };
@@ -62,18 +63,14 @@ export async function recheckBatchStep(deps: RecheckDeps, input: RecheckBatchInp
   for (const appId of input.applicationIds) {
     const app = byId.get(appId);
     if (!app) continue;
-    const { features, match } = evaluateRecheckApp(deps, input.lenderId, input.versionId, policy, app.answers, now, matching);
-    const run = await deps.runs.create({
-      applicationId: app.id,
-      kind: 'recheck',
-      scopedLenderIds: [input.lenderId],
-      totalLenders: 1,
-      asOf: now,
-    });
-    await deps.runs.saveFeatures(run.id, features, now, 1);
-    await deps.results.upsertBatch(run.id, [matchToResultRow(match)]);
-    await deps.runs.incrementCompleted(run.id, 1);
-    await deps.runs.setStatus(run.id, 'completed');
+    // A retried batch finds the runs it already finished and skips them, so history isn't duplicated (D-086).
+    const claim = await deps.runs.claimRecheckRun({ applicationId: app.id, lenderId: input.lenderId, versionId: input.versionId, asOf: now });
+    if (claim.run.status !== 'completed') {
+      const { features, match } = evaluateRecheckApp(deps, input.lenderId, input.versionId, policy, app.answers, claim.run.asOf, matching);
+      await deps.runs.saveFeatures(claim.run.id, features, claim.run.asOf, 1);
+      await deps.results.upsertBatch(claim.run.id, [matchToResultRow(match)]);
+      await finishRecheckRun(deps, claim.run);
+    }
     rechecked += 1;
   }
   return { rechecked };
