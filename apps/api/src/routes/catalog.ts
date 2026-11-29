@@ -12,8 +12,15 @@ export const catalogRoutes = (deps: ApiDeps): FastifyPluginAsyncZod => async (ap
 
   app.get(
     '/field-definitions',
-    { schema: { tags: ['catalog'], summary: 'Every field a rule can read', response: { 200: z.array(Json) } } },
-    async () => catalog.listFields(),
+    {
+      schema: {
+        tags: ['catalog'],
+        summary: "Every active field; with versionId, also that draft's provisional questions (D-056)",
+        querystring: z.object({ versionId: z.uuid().optional() }),
+        response: { 200: z.array(Json) },
+      },
+    },
+    async (request) => catalog.listFields(request.query.versionId),
   );
 
   app.post(
@@ -29,7 +36,7 @@ export const catalogRoutes = (deps: ApiDeps): FastifyPluginAsyncZod => async (ap
     async (request, reply) => {
       const parsed = FieldDefinition.safeParse(request.body);
       if (!parsed.success) throw ValidationError.fromZod(parsed.error);
-      const existing = await catalog.listFields();
+      const existing = await catalog.allFields();
       const problems = checkFieldCatalog([...existing, parsed.data]).filter((p) => p.includes(`"${parsed.data.key}"`));
       if (problems.length) throw new ValidationError(problems.map((message) => ({ path: 'body', message })));
       return reply.status(201).send(await catalog.createField(parsed.data));

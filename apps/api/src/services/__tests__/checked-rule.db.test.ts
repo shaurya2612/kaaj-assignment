@@ -1,6 +1,6 @@
 import { createDocumentRepo } from '@lender-match/db';
 import { describe, expect, it } from 'vitest';
-import { saveDraft, useApi } from '../../../test/helpers';
+import { fakeFieldReviewer, saveDraft, useApi } from '../../../test/helpers';
 import type { ApiDeps } from '../../deps';
 import { checkedRule, parseRule, versionView } from '../checked-rule';
 
@@ -13,7 +13,7 @@ describe('parseRule', () => {
 
 describe('checkedRule', () => {
   const api = useApi();
-  const deps = (): ApiDeps => ({ db: api.db, documents: { repo: createDocumentRepo(api.db), storage: api.storage }, trigger: async () => '' });
+  const deps = (): ApiDeps => ({ db: api.db, documents: { repo: createDocumentRepo(api.db), storage: api.storage }, trigger: async () => '', fieldReviewer: fakeFieldReviewer().reviewer });
 
   it("re-checks an edited rule against the version's page text (D-050)", async () => {
     const view = await versionView(deps(), await saveDraft(api.db));

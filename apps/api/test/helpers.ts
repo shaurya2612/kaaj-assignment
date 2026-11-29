@@ -6,6 +6,22 @@ import { useTestDb } from '../../../packages/db/test/helpers';
 import { memoryStorage } from '../../../packages/ingestion/test/helpers';
 import { buildApp, type App } from '../src/app';
 import type { IngestInput } from '@lender-match/workflows';
+import type { FieldReview } from '@lender-match/ingestion';
+import type { FieldReviewer } from '../src/services/field-reviewer';
+
+/** A field reviewer that answers `next` (ok by default) and records what it was asked. */
+export function fakeFieldReviewer() {
+  const ctx = {
+    asked: [] as Parameters<FieldReviewer['review']>[0][],
+    saved: 0,
+    next: { verdict: 'ok', reason: '', duplicateOf: null, suggestion: null } as FieldReview,
+  };
+  const reviewer: FieldReviewer = {
+    review: async (input) => (ctx.asked.push(input), ctx.next),
+    saved: async () => void ctx.saved++,
+  };
+  return { ctx, reviewer };
+}
 
 export const PAGE_TEXT = 'Gold Silver\nMinimum FICO 720 680\nMaximum amount $250,000\nHomeowners only.';
 
@@ -27,7 +43,8 @@ export const draftPolicy = (): PolicyInput => ({
 export function useApi() {
   const db = useTestDb();
   const started: IngestInput[] = [];
-  const ctx = { db, started, app: undefined as unknown as App, storage: memoryStorage() };
+  const fields = fakeFieldReviewer();
+  const ctx = { db, started, app: undefined as unknown as App, storage: memoryStorage(), fieldReview: fields.ctx };
   beforeAll(async () => {
     ctx.app = await buildApp({
       db,
@@ -36,11 +53,13 @@ export function useApi() {
         started.push(input);
         return `hatchet-${started.length}`;
       },
+      fieldReviewer: fields.reviewer,
     });
   });
   afterAll(() => ctx.app.close());
   beforeEach(async () => {
     started.length = 0;
+    Object.assign(fields.ctx, fakeFieldReviewer().ctx);
     await seedStartingData(db, loadStartingData());
   });
   return ctx;

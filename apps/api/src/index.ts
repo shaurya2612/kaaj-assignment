@@ -3,9 +3,10 @@
  * the OpenAPI docs at /docs. Port from API_PORT (default 3001).
  */
 import { createDb, createDocumentRepo } from '@lender-match/db';
-import { createLocalStorage, storageDirFromEnv } from '@lender-match/ingestion';
+import { createLocalStorage, createOpenAIClient, storageDirFromEnv } from '@lender-match/ingestion';
 import { ingestPolicy } from '@lender-match/workflows';
 import { buildApp } from './app';
+import { createFieldReviewer } from './services/field-reviewer';
 
 const { db, close } = createDb();
 const app = await buildApp(
@@ -13,6 +14,7 @@ const app = await buildApp(
     db,
     documents: { repo: createDocumentRepo(db), storage: createLocalStorage(storageDirFromEnv()) },
     trigger: async (input) => (await ingestPolicy.runNoWait(input)).getWorkflowRunId(),
+    fieldReviewer: createFieldReviewer(db, createOpenAIClient()),
   },
   { logger: true },
 );

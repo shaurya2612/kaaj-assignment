@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { memoryRepo, memoryStorage } from '../../../../packages/ingestion/test/helpers';
 import { buildApp } from '../app';
+import { fakeFieldReviewer } from '../../test/helpers';
 
-const app = () => buildApp({ db: {} as never, documents: { repo: memoryRepo(), storage: memoryStorage() }, trigger: async () => 'h' });
+const app = () => buildApp({ db: {} as never, documents: { repo: memoryRepo(), storage: memoryStorage() }, trigger: async () => 'h', fieldReviewer: fakeFieldReviewer().reviewer });
 
 describe('buildApp', () => {
   it('serves OpenAPI docs listing every route (D-050)', async () => {

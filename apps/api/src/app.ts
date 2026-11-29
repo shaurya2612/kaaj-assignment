@@ -11,8 +11,10 @@ import { jsonSchemaTransform, serializerCompiler, validatorCompiler, type ZodTyp
 import type { ApiDeps } from './deps';
 import { errorHandler, notFoundHandler } from './errors';
 import { catalogRoutes } from './routes/catalog';
+import { documentFileRoutes } from './routes/document-file';
 import { documentRoutes } from './routes/documents';
 import { lenderRoutes } from './routes/lenders';
+import { newFieldRoutes } from './routes/new-field';
 import { programRoutes } from './routes/programs';
 import { ruleRoutes } from './routes/rules';
 import { unmappedRoutes } from './routes/unmapped';
@@ -47,7 +49,7 @@ export async function buildApp(deps: ApiDeps, options: { logger?: boolean } = {}
   await app.register(swaggerUi, { routePrefix: '/docs' });
 
   app.get('/health', { schema: { hide: true } }, async () => ({ ok: true }));
-  for (const routes of [documentRoutes, versionRoutes, ruleRoutes, programRoutes, unmappedRoutes, lenderRoutes, catalogRoutes]) {
+  for (const routes of [documentRoutes, documentFileRoutes, versionRoutes, ruleRoutes, programRoutes, unmappedRoutes, newFieldRoutes, lenderRoutes, catalogRoutes]) {
     await app.register(routes(deps));
   }
   return app;
