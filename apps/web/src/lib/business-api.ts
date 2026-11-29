@@ -5,9 +5,11 @@ import type {
   ApplicationResults,
   ApplicationSummary,
   BusinessDetail,
+  BusinessQuestions,
   BusinessSummary,
   LenderFollowUpResponse,
   RankedFormField,
+  SavedBusinessAnswers,
   UnderwritingRun,
 } from './business-api-types';
 
@@ -51,4 +53,7 @@ export const businessApi = {
       `/applications/${applicationId}/answers`,
       json('POST', { answers }),
     ),
+  getBusinessQuestions: (businessId: string) => request<BusinessQuestions>(`/businesses/${businessId}/questions`),
+  saveBusinessAnswers: (businessId: string, answers: Record<string, unknown>) =>
+    request<SavedBusinessAnswers>(`/businesses/${businessId}/answers`, json('POST', { answers })),
 };

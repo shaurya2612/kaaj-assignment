@@ -1,5 +1,6 @@
 /** Small pieces of a requirement on the review screen: its review status and its flags, in words. */
 import type { RuleFlag } from '@lender-match/core';
+import { CONTRADICTS } from '@lender-match/core/browser';
 import { AlertTriangle, Info } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -68,5 +69,9 @@ export function FlagList({ flags, catalog }: { flags: RuleFlag[]; catalog: Catal
 /** A flag that a check raised, as opposed to a note from the reading. */
 export const hasProblem = (flags: RuleFlag[]) => flags.some((f) => f.code !== 'model_note');
 
-/** Flagged and not yet reviewed: once approved, changed or rejected, the reviewer has dealt with it. */
-export const needsLook = (rule: { flags: RuleFlag[]; reviewStatus: string }) => rule.reviewStatus === 'pending' && hasProblem(rule.flags);
+/** Contradicts another rule: stays to look at until one of them is fixed or rejected, even once approved (D-097). */
+export const contradicts = (rule: { flags: RuleFlag[] }) => rule.flags.some((f) => f.code === CONTRADICTS);
+
+/** Flagged and not yet reviewed (once approved, changed or rejected, the reviewer has dealt with it), or contradicting another rule. */
+export const needsLook = (rule: { flags: RuleFlag[]; reviewStatus: string }) =>
+  (rule.reviewStatus === 'pending' && hasProblem(rule.flags)) || (rule.reviewStatus !== 'rejected' && contradicts(rule));

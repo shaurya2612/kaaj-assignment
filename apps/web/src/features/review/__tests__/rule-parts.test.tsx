@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { buildCatalog } from '@/lib/catalog';
 import { FIELDS, TAXONOMY } from '../../../../test/catalog';
-import { FlagList, hasProblem, needsLook, ReviewBadge, STATUS_LABEL } from '../rule-parts';
+import { contradicts, FlagList, hasProblem, needsLook, ReviewBadge, STATUS_LABEL } from '../rule-parts';
 
 const catalog = buildCatalog(FIELDS, TAXONOMY);
 
@@ -66,5 +66,19 @@ describe('needsLook', () => {
     expect(needsLook({ flags, reviewStatus: 'pending' })).toBe(true);
     expect(needsLook({ flags, reviewStatus: 'approved' })).toBe(false);
     expect(needsLook({ flags: [], reviewStatus: 'pending' })).toBe(false);
+  });
+
+  it('keeps a contradiction to look at even once approved, until the rule is rejected', () => {
+    const flags = [{ code: 'contradicts', message: 'No deal can meet both this and “…”.' }];
+    expect(needsLook({ flags, reviewStatus: 'approved' })).toBe(true);
+    expect(needsLook({ flags, reviewStatus: 'edited' })).toBe(true);
+    expect(needsLook({ flags, reviewStatus: 'rejected' })).toBe(false);
+  });
+});
+
+describe('contradicts', () => {
+  it('spots the contradiction flag', () => {
+    expect(contradicts({ flags: [{ code: 'contradicts', message: '' }] })).toBe(true);
+    expect(contradicts({ flags: [{ code: 'out_of_range', message: '' }] })).toBe(false);
   });
 });

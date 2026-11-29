@@ -12,6 +12,8 @@ export const lenderPaths = {
   detailPattern: '/lenders/:id',
   review: (versionId: string) => `/lenders/versions/${versionId}`,
   reviewPattern: '/lenders/versions/:id',
+  publish: (versionId: string) => `/lenders/versions/${versionId}/publish`,
+  publishPattern: '/lenders/versions/:id/publish',
 } as const;
 
 type EditOptions = { missing?: readonly string[]; from?: string; check?: string };

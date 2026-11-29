@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { policyOf, rule, seedValidationOf } from '../../../../test/policies';
-import { conflictFlags, rangeCheck, valueFlags } from '../range-check';
-
-const programs = [{ key: 'gold', name: 'Gold', rank: 1 }, { key: 'silver', name: 'Silver', rank: 2 }];
+import { rangeCheck, valueFlags } from '../range-check';
 
 describe('valueFlags', () => {
   it("flags a value outside its field's range, using the field definitions (FICO 300–850)", () => {
@@ -27,36 +25,9 @@ describe('valueFlags', () => {
   });
 });
 
-describe('conflictFlags', () => {
-  it('flags a minimum above a maximum for the same deals, including a lender-wide one', () => {
-    const { rules } = policyOf(
-      [
-        rule({ program: 'gold', operator: 'min', field: 'loan.amount', value: 50000 }),
-        rule({ operator: 'max', field: 'loan.amount', value: 25000 }),
-      ],
-      { programs },
-    );
-    expect(conflictFlags(rules[0]!, rules)[0]?.code).toBe('min_above_max');
-  });
-
-  it('allows it across programs, under different conditions, or for soft rules', () => {
-    const when = { '==': [{ var: 'credit.paynet' }, null] };
-    const { rules } = policyOf(
-      [
-        rule({ program: 'gold', operator: 'min', field: 'loan.amount', value: 50000 }),
-        rule({ program: 'silver', operator: 'max', field: 'loan.amount', value: 25000 }),
-        rule({ program: 'gold', operator: 'max', field: 'loan.amount', value: 25000, appliesWhen: when }),
-        rule({ program: 'gold', operator: 'max', field: 'loan.amount', value: 25000, severity: 'soft' }),
-      ],
-      { programs },
-    );
-    expect(conflictFlags(rules[0]!, rules)).toEqual([]);
-  });
-});
-
 describe('rangeCheck', () => {
   it('returns both kinds of flag per rule (D-007)', () => {
     const policy = policyOf([rule({ operator: 'min', field: 'guarantor.fico', value: 900 }), rule({ operator: 'max', field: 'guarantor.fico', value: 850 })]);
-    expect(rangeCheck(policy, seedValidationOf).map((f) => f.map((x) => x.code))).toEqual([['out_of_range', 'min_above_max'], []]);
+    expect(rangeCheck(policy, seedValidationOf).map((f) => f.map((x) => x.code))).toEqual([['out_of_range'], []]);
   });
 });

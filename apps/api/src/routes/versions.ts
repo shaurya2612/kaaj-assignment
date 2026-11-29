@@ -5,6 +5,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { ApiDeps } from '../deps';
 import { errors, IdParams, Json, VersionBody } from '../schemas';
+import { versionWithContradictions } from '../services/version-flags';
 
 export const versionRoutes = (deps: ApiDeps): FastifyPluginAsyncZod => async (app) => {
   app.get(
@@ -17,7 +18,7 @@ export const versionRoutes = (deps: ApiDeps): FastifyPluginAsyncZod => async (ap
         response: { 200: VersionBody, ...errors(404) },
       },
     },
-    async (request) => loadVersion(deps.db, request.params.id),
+    async (request) => versionWithContradictions(deps.db, request.params.id),
   );
 
   app.get(

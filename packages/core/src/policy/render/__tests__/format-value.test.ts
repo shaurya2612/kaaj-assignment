@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatNumber, formatValue, joinList } from '../format-value';
+import { formatBare, formatNumber, formatValue, joinList } from '../format-value';
 import { vocabularyFrom } from '../vocabulary';
 
 describe('formatNumber', () => {
@@ -12,8 +12,19 @@ describe('formatNumber', () => {
   });
 });
 
+describe('formatBare', () => {
+  it('never groups a calendar year, and drops the unit otherwise', () => {
+    expect(formatBare(2015, 'equipment.year')).toBe('2015');
+    expect(formatBare(10, 'equipment.age_years')).toBe('10');
+  });
+});
+
 describe('formatValue', () => {
   const vocab = vocabularyFrom({}, { otr_trucking: 'Long-haul (OTR) trucking' });
+
+  it('writes a model year without a thousands separator', () => {
+    expect(formatValue(2024, 'equipment.year', vocab)).toBe('2024');
+  });
 
   it('shows code labels, yes/no, and unknown codes as written', () => {
     expect(formatValue('otr_trucking', 'business.industry', vocab)).toBe('Long-haul (OTR) trucking');

@@ -1,34 +1,28 @@
 /**
  * Reviewing a draft policy: the lender's PDF on the left, at the page being discussed; on the right,
- * the requirements, the sentences that need a decision, the reviewer's own decisions (D-054) and the
- * core checklist, then Publish.
- * A draft also shows what it changes since the published version (D-048). Published and archived
- * versions open read-only, with the way into a new draft (D-060).
+ * the review tabs, or, at `/publish`, "Review and publish": what needs a look, the policy with its
+ * changes, and Publish (D-096). Published and archived versions open read-only, with the way into a
+ * new draft (D-060).
  */
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Send } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, Navigate, useParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { api } from '@/lib/api';
 import { friendlyError } from '@/lib/friendly-error';
 import { lenderPaths } from '@/lib/paths';
-import { ChangesTab } from './changes-tab';
-import { ChecklistPanel } from './checklist-panel';
-import { ClauseList } from './clause-list';
-import { decisionsOf } from './decisions';
-import { DecisionsPanel } from './decisions-panel';
-import { PdfPageProvider, PdfPane } from './pdf-pane';
-import { PublishButton } from './publish-button';
-import { RuleList } from './rule-list';
-import { useCatalog } from './use-review';
 import { LenderActions } from './lender-actions';
+import { PdfPageProvider, PdfPane } from './pdf-pane';
+import { PublishReview } from './publish/publish-review';
+import { ReviewTabs } from './review-tabs';
+import { useCatalog } from './use-review';
 
 const STATUS_WORD = { draft: 'Draft', published: 'Published', archived: 'Replaced by a newer version' } as const;
 
-export function ReviewPage() {
+export function ReviewPage({ publishing = false }: { publishing?: boolean }) {
   const { id = '' } = useParams();
   const version = useQuery({ queryKey: ['version', id], queryFn: () => api.version(id) });
   const { catalog, isError } = useCatalog(id);
@@ -39,9 +33,12 @@ export function ReviewPage() {
   if (!version.data || !catalog) return <Skeleton className="h-10 w-80" />;
   const v = version.data;
   const readOnly = v.status !== 'draft';
+  // Only a draft can be published; a published or replaced version opens its review page.
+  if (publishing && readOnly) return <Navigate to={lenderPaths.review(v.id)} replace />;
   const openClauses = v.unmapped.filter((c) => c.category === 'unmapped' && !c.resolution).length;
-  const shared = { catalog, versionId: v.id, readOnly, programs: v.programs };
-  const decided = decisionsOf(v).count;
+  const back = publishing
+    ? { to: lenderPaths.review(v.id), label: `Back to reviewing draft ${v.versionNo}` }
+    : { to: lenderPaths.detail(v.lenderId), label: `All versions of ${v.lender.name}` };
 
   return (
     <PdfPageProvider value={pdf}>
@@ -50,44 +47,35 @@ export function ReviewPage() {
           <PdfPane documentId={v.sourceDocumentId} page={page} />
         </div>
         <div className="min-w-0 space-y-6">
-          <Link to={lenderPaths.detail(v.lenderId)} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <Link to={back.to} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="size-4" />
-            All versions of {v.lender.name}
+            {back.label}
           </Link>
           <header className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-semibold tracking-tight text-balance">{v.lender.name}</h1>
+              <h1 className="text-3xl font-semibold tracking-tight text-balance">{publishing ? `Review and publish ${v.lender.name}` : v.lender.name}</h1>
               <p className="mt-1 flex items-center gap-2 text-muted-foreground">
                 Version {v.versionNo}
                 <Badge variant="secondary">{STATUS_WORD[v.status]}</Badge>
               </p>
             </div>
-            {readOnly ? <LenderActions lenderId={v.lenderId} /> : <PublishButton version={v} openClauses={openClauses} />}
+            {readOnly ? (
+              <LenderActions lenderId={v.lenderId} />
+            ) : (
+              !publishing && (
+                <div className="flex flex-col items-end gap-1">
+                  <Button asChild>
+                    <Link to={lenderPaths.publish(v.id)}>
+                      <Send className="size-4" />
+                      Review and publish
+                    </Link>
+                  </Button>
+                  {openClauses > 0 && <p className="text-xs text-muted-foreground">Decide on {openClauses} {openClauses === 1 ? 'sentence' : 'sentences'} first</p>}
+                </div>
+              )
+            )}
           </header>
-          <Tabs defaultValue={openClauses ? 'decisions' : 'requirements'}>
-            <TabsList>
-              <TabsTrigger value="requirements">Policy rules {v.rules.length}</TabsTrigger>
-              <TabsTrigger value="decisions">
-                Sentences without a rule {openClauses > 0 && <span className="ml-1 rounded-full bg-flag-soft px-1.5 text-flag">{openClauses}</span>}
-              </TabsTrigger>
-              <TabsTrigger value="mine">Your decisions {decided > 0 && decided}</TabsTrigger>
-              <TabsTrigger value="checklist">Checklist</TabsTrigger>
-              {!readOnly && <ChangesTab.Trigger versionId={v.id} />}
-            </TabsList>
-            <TabsContent value="requirements" className="mt-4">
-              <RuleList rules={v.rules} documentId={v.sourceDocumentId} {...shared} />
-            </TabsContent>
-            <TabsContent value="decisions" className="mt-4">
-              <ClauseList clauses={v.unmapped} documentId={v.sourceDocumentId} {...shared} />
-            </TabsContent>
-            <TabsContent value="mine" className="mt-4">
-              <DecisionsPanel version={v} catalog={catalog} readOnly={readOnly} />
-            </TabsContent>
-            <TabsContent value="checklist" className="mt-4">
-              <ChecklistPanel items={v.coreChecklist} catalog={catalog} />
-            </TabsContent>
-            {!readOnly && <ChangesTab.Content versionId={v.id} programs={v.programs} catalog={catalog} />}
-          </Tabs>
+          {publishing ? <PublishReview version={v} catalog={catalog} openClauses={openClauses} /> : <ReviewTabs version={v} catalog={catalog} openClauses={openClauses} />}
         </div>
       </div>
     </PdfPageProvider>

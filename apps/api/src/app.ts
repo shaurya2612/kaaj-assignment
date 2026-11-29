@@ -11,6 +11,7 @@ import { jsonSchemaTransform, serializerCompiler, validatorCompiler, type ZodTyp
 import type { ApiDeps } from './deps';
 import { errorHandler, notFoundHandler } from './errors';
 import { applicationRoutes } from './routes/applications';
+import { businessQuestionRoutes } from './routes/business-questions';
 import { businessRoutes } from './routes/businesses';
 import { catalogRoutes } from './routes/catalog';
 import { documentFileRoutes } from './routes/document-file';
@@ -66,6 +67,7 @@ export async function buildApp(deps: ApiDeps, options: { logger?: boolean } = {}
     lenderRoutes,
     catalogRoutes,
     businessRoutes,
+    businessQuestionRoutes,
     applicationRoutes,
     underwritingRoutes,
   ]) {

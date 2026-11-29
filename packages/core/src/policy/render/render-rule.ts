@@ -5,7 +5,7 @@
 import type { Severity } from '../../enums';
 import type { LookupTable } from '../lookup-table';
 import type { Rule } from '../rule';
-import { fieldLabel, formatNumber, formatValue, joinList } from './format-value';
+import { fieldLabel, formatBare, formatValue, joinList } from './format-value';
 import { renderCondition } from './render-condition';
 import type { RenderVocabulary } from './vocabulary';
 
@@ -21,7 +21,7 @@ function lookupBody(field: string, table: LookupTable, vocab: RenderVocabulary):
   const range = (m: LookupTable['rows'][number]['when'][number], dim: string) => {
     if ('eq' in m) return `${fieldLabel(dim, vocab)} ${formatValue(m.eq, dim, vocab)}`;
     const [lo, hi] = m.between;
-    if (lo !== null && hi !== null) return `${fieldLabel(dim, vocab)} ${formatNumber(lo, undefined)}–${formatValue(hi, dim, vocab)}`;
+    if (lo !== null && hi !== null) return `${fieldLabel(dim, vocab)} ${formatBare(lo, dim)}–${formatValue(hi, dim, vocab)}`;
     return `${fieldLabel(dim, vocab)} ${lo !== null ? `${formatValue(lo, dim, vocab)} or more` : `up to ${formatValue(hi, dim, vocab)}`}`;
   };
   const rows = table.rows.map((row) => {

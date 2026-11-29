@@ -70,7 +70,7 @@ export function BusinessDetailPage() {
         </CardContent>
       </Card>
 
-      <BusinessMoreQuestions businessId={biz.id} answers={biz.answers} hasOpenRequests={biz.applications.some((a) => a.status === 'submitted')} taxonomy={taxonomy.data} />
+      <BusinessMoreQuestions businessId={biz.id} answers={biz.answers} taxonomy={taxonomy.data} />
 
       <Card className="shadow-none">
         <CardHeader>

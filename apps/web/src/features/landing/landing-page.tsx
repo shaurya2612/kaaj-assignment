@@ -1,7 +1,7 @@
 /** Public landing page with a slim header, workflow summary, feature grid, and both portal links (D-073). */
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { BrandMark } from '@/components/app-shell';
+import { BrandMark } from '@/components/brand-mark';
 import { BackToTop } from '@/components/back-to-top';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';

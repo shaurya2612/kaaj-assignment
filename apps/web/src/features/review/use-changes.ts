@@ -18,6 +18,7 @@ export function useChanges(versionId: string, programs: Program[]) {
     diff: diff.data?.diff,
     hasPublished: !!publishedId,
     publishedNo: published.data?.versionNo ?? null,
+    publishedPrograms: published.data?.programs ?? [],
     isLoading: diff.isLoading || (!!diff.data?.diff && published.isLoading),
     isError: diff.isError || published.isError,
     programName: (key: string | null) => (key === null ? null : (names.get(key) ?? null)),

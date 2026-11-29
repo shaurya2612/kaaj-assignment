@@ -115,6 +115,156 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-097 — Contradicting policy rules are found on every read and kept under "Flagged by checks"  (2026-11-29)
+- **Area:** policy-model / ui
+- **Decision:**
+  - **What counts as a contradiction** (`findContradictions` in `packages/core/src/policy/contradictions.ts`): two **required** rules on the same field that no deal could pass together:
+    - ranges that don't overlap (`min`, `max`, `between`);
+    - two "is one of" lists with nothing in common;
+    - an "is one of" list wholly inside an "is not one of";
+    - "must be Yes" beside "must be No".
+  - **When two rules count together:** they must apply to the same deals. That means the same program or one of them lender-wide, and the same condition or one with no condition. Rules under two different conditions may never meet, so they're left alone rather than guessed at.
+  - **Rules left out:** preferred rules, which never rule a deal out, and rejected rules, which publishing deletes.
+  - **The flag on each rule** (`contradicts`) names the other rule: "No deal can meet both this and "Gold — Required: Loan amount at least $300,000"."
+  - **Where it's found:**
+    - at extraction, in the code checks;
+    - when a rule is added or edited;
+    - **every time a version is read** (`GET /versions/:id`). Stored flags describe a rule as it was saved, so editing one rule into a clash would otherwise leave the other looking fine, and fixing one would leave a stale flag on the other.
+  - **On screen:**
+    - A contradicting rule stays in **Flagged by checks** even after it's approved or edited, until one of the pair is fixed or rejected.
+    - **Review and publish** leads with an amber card: "2 rules contradict each other", with "Look at them", which opens the flagged rules.
+    - Publishing isn't blocked. A reviewer may know better, such as a program the lender closed.
+  - **Replaces** the narrower "minimum above maximum, same condition" check (`min_above_max`). Stored flags from that check are dropped when a version is read.
+- **Alternatives considered:**
+  - blocking publishing;
+  - checking only the rule being edited;
+  - treating parent and child taxonomy codes as overlapping (left out: an "is one of" with a child of an excluded parent isn't caught yet);
+  - comparing rules under different conditions by solving the conditions.
+- **Why:** user direction: a rule added or edited by hand, or read from a PDF, can contradict another and silently make every deal ineligible for a program. The reviewer should see it where they already look.
+- **Consequences:** None of the 5 reviewed seed policies has a contradiction (a test checks this). Three-way contradictions, where every pair overlaps but all three don't, aren't found.
+- **Source:** user direction
+
+### D-096 — "Review and publish": a screen that says what needs a look, then the policy with its changes  (2026-11-29)
+- **Area:** ui
+- **Decision:**
+  - **A draft's Publish button becomes "Review and publish".** It opens `/lenders/versions/:id/publish`, a screen of its own with the PDF still beside it. It replaces the publish dialog and the Final review tab (D-092). From top to bottom:
+    1. **"Before you publish"** has four cards:
+       - the number of changes since the version used for matching ("First version" when nothing is published);
+       - unclear checklist items;
+       - rules not reviewed yet (they go in as read);
+       - sentences still to decide.
+       Each card says where to look: "Read the changes", "Show the checklist", or "Review them" and "Decide on them", which open the review page's tab (`?tab=`). Amber marks only unclear checklist items and open sentences; done items get a ✓.
+    2. **The policy as it will be published,** as **one document**. That's "For every deal", then each program, with who it's for and how the program changed, and its rules under Required, Preferred and "The lender will also ask for". Every rule is a plain sentence (D-092), and a table rule shows its table (D-093).
+       - When a version is used for matching, a switch offers **Changes** (the default), where each run of unchanged rules folds into "··· N unchanged rules" and opens in place like the context in a git diff, and **Whole policy**, which shows every rule with the changes still marked.
+       - Changes are marked + (added, green tint), − (removed, struck through) and old-above-new with the changed words highlighted. A first version is simply the whole policy.
+    3. **A program outline** beside the document on wide screens, with each section's number of changes. It jumps to that section.
+    4. **A Publish bar** that stays at the bottom, saying what will happen ("52 policy rules will be published · 3 go in as read") or what's blocking it. Publishing opens the now-published version.
+  - **The review page's tabs** are Policy rules, Sentences without a rule and Your decisions. The policy in plain sentences and the checklist are read on Review and publish, so a published or replaced version shows neither.
+  - **Dropped:** the "Just changes" cards (D-060). The Changes view covers the same changes in the same words, so the policy isn't shown three ways.
+- **Alternatives considered:**
+  - keeping the Final review tab and reordering it;
+  - a dialog before publishing;
+  - side-by-side old and new documents.
+- **Why:** user direction: the Final review "isn't feeling intuitive". It printed the whole policy twice, put what changed below a long document, and didn't say what needed doing. Publishing is now one step with one place to read the policy, and the reviewer sees at a glance whether the draft is ready.
+- **Consequences:**
+  - Supersedes D-092's tab layout and its "Just changes" view, and D-060's "What changed" cards.
+  - Opening `/publish` for a version that isn't a draft goes back to its review page.
+- **Source:** user direction
+
+### D-095 — A portal switch beside the logo, a new logo, and search on a draft's policy rules  (2026-11-29)
+- **Area:** ui
+- **Decision:**
+  - **Navbar:** right after the logo, a two-part switch, **Lender portal | Business portal**, with the current portal filled in. It replaces the small portal label and the "Switch to the … portal" link at the far right. The portal's own pages follow it, and the theme control stays at the right.
+  - **Logo:** two overlapping circles, a business and a lender, with the overlap filled in: the match. It's also the browser-tab icon (`apps/web/public/favicon.svg`), with its own light and dark colours.
+  - **Search on the Policy rules tab:** a rule matches when every word typed appears in what the reviewer reads about it:
+    - its wording and its plain sentence (D-092);
+    - the sentence from the policy;
+    - where a reviewer-added rule comes from;
+    - its question's label and wording;
+    - its program's name.
+
+    The search works together with the quick tabs and the Filters dialog. Escape or the × empties it. "No policy rules match …" offers "Clear the search".
+- **Alternatives considered:**
+  - a dropdown menu for switching portals;
+  - keeping the switch at the far right;
+  - searching only the PDF sentences;
+  - a search across every lender's policies.
+- **Why:** user direction. Which portal you're in should be the first thing in the bar. The old mark (a folded page) said "document", not "match". A long draft (Citizens has 52 rules) needs a quick way to find "the dump truck table" or "bankruptcy".
+- **Consequences:** The landing page uses the same logo. The search runs in the browser over the loaded draft, with no API change.
+- **Source:** user direction
+
+### D-094 — The business page offers questions while they can still change a lender's answer, and re-checks when they're answered  (2026-11-29)
+- **Area:** ui / api / matching
+- **Decision:**
+  - **`GET /businesses/:id/questions`** works out the useful profile questions across the business's open (submitted) loan requests. For each request it takes the `nextQuestions` of D-080 (the fields that could change a lender's answer, leaving out lenders that are already not eligible and questions not in play). Then it keeps the profile questions, adds each one's score and lenders up across the requests, and sorts them by score.
+    - The reason reads "Could change 2 lenders' answers across 2 loan requests".
+    - It also says how many requests have results (`checkedRequests`) and whether a check is running (`checking`).
+  - **`POST /businesses/:id/answers`** saves the profile answers (source `follow_up`). On every open request it then starts a check scoped to the lenders whose rules read those answers (D-086). A request whose check is still running is skipped, and shows that its answers changed since that check.
+  - **On screen:**
+    - Once a loan request has results, the business page's "Answer more questions" offers only those useful questions, with their reasons.
+    - The panel refreshes while the re-checks run. As they finish, answered questions drop out and newly useful ones appear: answering PayNet can confirm a tier, which then asks for something else.
+    - When nothing could help any more, the panel goes away. While checks run, it says "more useful questions may appear".
+    - A business with no checked request still sees the questions most lenders ask (D-031).
+- **Alternatives considered:**
+  - always the whole impact ranking, including trucking and medical questions for a landscaper (the earlier behaviour, D-088);
+  - re-checking only when a request page is opened;
+  - one combined check across requests.
+- **Why:** user direction: "the extra questions should keep coming on the business page if they are going to be beneficial". The ranking already knew which questions could change an outcome; the business page just didn't use it, and its answers never started a check.
+- **Consequences:**
+  - Supersedes D-088's "the business page doesn't re-check open requests".
+  - With many open requests, one answer starts one scoped check per request. Each is cheap (D-083).
+- **Source:** user direction; `packages/core/src/matching/next-questions.ts`
+
+### D-093 — Table rules are shown as tables, laid out like the lender's term tables  (2026-11-29)
+- **Area:** ui
+- **Decision:**
+  - **A `lookup` rule is shown as a table:** on rule cards (and so in "Just changes"), in the Final review's policy text, and in its full-text diff. One long sentence ("at most 60 months for …; at most 48 months for …; not offered for …") is hard to read.
+  - **Layout** (`lookupGrid` in `packages/core/src/policy/render/`):
+    - When a table has two columns, and one holds 2 to 5 exact values (an equipment type, for example) with each pair of values on one line only, those values become the column headers and the other column (model year) becomes the rows. That's how the lenders print them (Citizens, `citizens_bank.md` p1).
+    - Otherwise there's one row per line of the rule, with a "Most allowed" column.
+    - Each cell is the most allowed ("60 months") or "Not offered". A pair the table has no line for shows "—": the matcher can't tell for it, so it asks an underwriter.
+  - **The sentence above the table** says what it's for: "Term: the most allowed, by Equipment type and Model year."
+  - **When a table rule changed,** the full-text diff shows the old table, then the new one with the changed cells highlighted. The highlighting only appears when both tables have the same shape.
+- **Alternatives considered:**
+  - one row per line of the rule always;
+  - a sentence per line;
+  - collapsing long tables behind "Show table".
+- **Why:** user direction: the sentence was unreadable for Citizens' dump-truck term table. The column layout matches the PDF beside it, so the reviewer can check cell by cell.
+- **Consequences:** The text used to check what the model extracted (`renderRule`, D-044) still writes tables as one sentence. Only the screens show tables.
+- **Source:** user direction; `citizens_bank.md` p1 term tables
+
+### D-092 — A Final review tab: the policy in words by program, what changed as full text or cards, and the checklist  (2026-11-29)
+- **Area:** ui
+- **Decision:**
+  - **One "Final review" tab** on the review page replaces the "Checklist" and "What changed" tabs. It has three parts:
+    1. **The policy as it will be published** (for a published or replaced version, "The policy in words"):
+       - "For every deal" comes first, then each program in rank order, opening with who it's for ("For deals where Years in business is at least 3 years.") and its rate note.
+       - Inside each section are three groups: **Required**, **Preferred** (missing these lowers the fit score) and **The lender will also ask for** (documents, pricing, underwriter checks).
+       - Each rule is a full sentence (`ruleSentence` in `packages/core/src/policy/render/`), such as "Guarantor credit score must be at least 700.", "Past bankruptcy: not allowed." and "Term can be at most 60 months for Model year 2020–2026; not offered for …". Required rules use "must" and preferred ones "should".
+       - Rejected rules are left out, as publishing leaves them out (D-050). Each sentence links to its page in the PDF.
+    2. **What changed** (drafts only), against the version used for matching, with two views:
+       - **Full text** (the default): the whole policy written out in the same sections, git-diff style. An added sentence has a **+** and a green tint. A removed one has a **−** and is struck through. A changed rule shows its old sentence above its new one, with the changed words highlighted.
+       - Section headings say "New program", "Program changed" or "Program removed". A removed program keeps its heading and struck-through rules.
+       - Removed rules are placed by program *name*, because program keys can differ between versions.
+       - **Just changes:** the cards from D-060, unchanged.
+       - Both views come from the same D-048 comparison, so they always agree.
+    3. **Checklist:** the core-field checklist (D-013), as before.
+  - **Publish is repeated at the end** of a draft's Final review, so a reviewer can publish after reading.
+  - **Model years read as years:** a calendar-year field (a key ending `.year`) is never written with a thousands separator ("2024", not "2,024"). That applies to rule wording everywhere.
+- **Alternatives considered:**
+  - keeping separate Checklist and What changed tabs;
+  - a separate page before publishing;
+  - a side-by-side diff;
+  - red for removed lines (red stays for failures only, D-052).
+- **Why:**
+  - **User direction:** a publisher should read the final rules as natural text, program by program, see a new version's changes like a git diff, and still have the cards and the checklist.
+  - **Reading in sentences** catches what rule cards hide: an inverted yes/no ("Repossessions: required"), a condition on the wrong program, or a gap between tiers.
+- **Consequences:**
+  - Supersedes D-060's "What changed" tab: the comparison now lives in the Final review, and its cards are its "Just changes" view.
+  - Reading isn't enforced before publishing; only open sentences block it (D-050).
+  - The full-text view shows the whole policy, so a long policy makes a long page.
+- **Source:** user direction
+
 ### D-091 — Three demo businesses, checked by the real `underwrite` steps run in-process  (2026-11-29)
 - **Area:** data / workflow / process
 - **Decision:**

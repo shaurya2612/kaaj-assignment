@@ -6,6 +6,7 @@ import { businessApi } from '@/lib/business-api';
 export const businessKeys = {
   all: ['businesses'] as const,
   detail: (id: string) => ['businesses', id] as const,
+  questions: (id: string) => ['businesses', id, 'questions'] as const,
   application: (id: string) => ['applications', id] as const,
   results: (id: string) => ['applications', id, 'results'] as const,
   run: (id: string) => ['runs', id] as const,
@@ -48,5 +49,15 @@ export function useUnderwritingRun(runId: string | null) {
     queryFn: () => businessApi.getRun(runId!),
     enabled: !!runId,
     refetchInterval: (query) => (query.state.data && ACTIVE_RUN.has(query.state.data.status) ? 1500 : false),
+  });
+}
+
+/** The business page's useful questions; refreshes while a re-check it started is still running (D-094). */
+export function useBusinessQuestions(id: string) {
+  return useQuery({
+    queryKey: businessKeys.questions(id),
+    queryFn: () => businessApi.getBusinessQuestions(id),
+    enabled: !!id,
+    refetchInterval: (query) => (query.state.data?.checking ? 1500 : false),
   });
 }

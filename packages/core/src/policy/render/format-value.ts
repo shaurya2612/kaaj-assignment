@@ -14,12 +14,18 @@ export function formatNumber(value: number, field: FieldInfo | undefined): strin
   return grouped(value);
 }
 
+/** A calendar year (a field ending in `.year`) is never grouped: 2024, not 2,024. */
+const isYearField = (fieldKey: string | null) => !!fieldKey && fieldKey.endsWith('.year');
+
+/** A number without its unit, for the low end of a range ("2015–2024", "10–20 years"). */
+export const formatBare = (value: number, fieldKey: string): string => (isYearField(fieldKey) ? String(value) : formatNumber(value, undefined));
+
 /** One value of a field: numbers with units, yes/no, or a code's label. */
 export function formatValue(value: unknown, fieldKey: string | null, vocab: RenderVocabulary): string {
   const field = fieldKey ? vocab.field(fieldKey) : undefined;
   if (value === null || value === undefined) return 'nothing';
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  if (typeof value === 'number') return formatNumber(value, field);
+  if (typeof value === 'number') return isYearField(fieldKey) ? String(value) : formatNumber(value, field);
   if (typeof value === 'string') return (fieldKey && vocab.codeLabel(fieldKey, value)) || value;
   return JSON.stringify(value);
 }
