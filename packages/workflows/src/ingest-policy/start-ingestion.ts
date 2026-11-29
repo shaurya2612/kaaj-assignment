@@ -18,11 +18,22 @@ export type Started = { documentId: string; extractionRunId: string; hatchetRunI
 
 export async function startIngestion(deps: StartDeps, upload: Upload, options: { failOnce?: RetriedStep | null } = {}): Promise<Started> {
   const { document, duplicate } = await storeDocument(deps.documents, upload);
-  const run = await deps.runs.create(document.id);
+  return { documentId: document.id, ...(await startRun(deps, document.id, options.failOnce ?? null)), duplicateDocument: duplicate };
+}
+
+/** Reads a stored document again as a new run, e.g. after one didn't finish (D-051). */
+export async function restartIngestion(deps: StartDeps, documentId: string): Promise<Started> {
+  const document = await deps.documents.repo.findById(documentId);
+  if (!document) throw new Error(`document ${documentId} not found`);
+  return { documentId, ...(await startRun(deps, documentId, null)), duplicateDocument: true };
+}
+
+async function startRun(deps: StartDeps, documentId: string, failOnce: RetriedStep | null) {
+  const run = await deps.runs.create(documentId);
   try {
-    const hatchetRunId = await deps.trigger({ extractionRunId: run.id, documentId: document.id, failOnce: options.failOnce ?? null });
+    const hatchetRunId = await deps.trigger({ extractionRunId: run.id, documentId, failOnce });
     await deps.runs.setHatchetRunId(run.id, hatchetRunId);
-    return { documentId: document.id, extractionRunId: run.id, hatchetRunId, duplicateDocument: duplicate };
+    return { extractionRunId: run.id, hatchetRunId };
   } catch (err) {
     // A run that never started must not sit in "queued" forever.
     await deps.runs.fail(run.id, `could not start the workflow: ${(err as Error).message}`);

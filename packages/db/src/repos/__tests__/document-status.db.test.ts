@@ -22,3 +22,12 @@ describe('documentStatus', () => {
     await expect(documentStatus(db, '00000000-0000-4000-8000-000000000000')).rejects.toMatchObject({ name: 'NotFoundError' });
   });
 });
+
+describe('documentStatus lender', () => {
+  const db = useTestDb();
+
+  it("includes the lender's name once the document is filed", async () => {
+    const { documentId } = await saveTestDraft(db);
+    expect((await documentStatus(db, documentId)).lenderName).toBe('Acme');
+  });
+});

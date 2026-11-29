@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { makePdf, memoryRepo, memoryStorage } from '../../../../ingestion/test/helpers';
-import { startIngestion, type StartDeps } from '../start-ingestion';
+import { restartIngestion, startIngestion, type StartDeps } from '../start-ingestion';
 
 async function setup(trigger: StartDeps['trigger']) {
   const runs = { create: vi.fn(async (documentId: string) => ({ id: `run-${documentId}` }) as never), setHatchetRunId: vi.fn(), fail: vi.fn() };
@@ -34,5 +34,16 @@ describe('startIngestion', () => {
     });
     await expect(startIngestion(deps, upload)).rejects.toThrow('engine down');
     expect(runs.fail).toHaveBeenCalledWith(expect.any(String), 'could not start the workflow: engine down');
+  });
+});
+
+describe('restartIngestion', () => {
+  it('starts a new run on a stored document without uploading it again', async () => {
+    const { deps, upload } = await setup(async () => 'h-2');
+    const first = await startIngestion(deps, upload);
+    const again = await restartIngestion(deps, first.documentId);
+    expect(again).toMatchObject({ documentId: first.documentId, hatchetRunId: 'h-2', duplicateDocument: true });
+    expect(deps.trigger).toHaveBeenLastCalledWith({ extractionRunId: again.extractionRunId, documentId: first.documentId, failOnce: null });
+    await expect(restartIngestion(deps, 'missing')).rejects.toThrow('document missing not found');
   });
 });

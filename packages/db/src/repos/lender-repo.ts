@@ -1,7 +1,7 @@
 /** Lenders and their versions, for the lenders page. */
 import { and, desc, eq } from 'drizzle-orm';
 import type { Database } from '../client';
-import { lenders, policyVersions } from '../schema';
+import { lenders, policyDocuments, policyVersions } from '../schema';
 import { ConflictError, NotFoundError } from './versions/errors';
 
 export type VersionSummary = Pick<
@@ -44,9 +44,16 @@ export function createLenderRepo(db: Database) {
     },
     /** The lender with this slug, created with this name if there is none (D-051). */
     async ensure(input: { slug: string; name: string }) {
-      await db.insert(lenders).values(input).onConflictDoNothing({ target: lenders.slug });
+      const [created] = await db.insert(lenders).values(input).onConflictDoNothing({ target: lenders.slug }).returning();
+      if (created) return { ...created, created: true };
       const [row] = await db.select().from(lenders).where(eq(lenders.slug, input.slug));
-      return row!;
+      return { ...row!, created: false };
+    },
+    /** Deletes a lender that has no documents or versions, e.g. one made for an upload that was refused. */
+    async removeIfUnused(lenderId: string) {
+      const used = (await db.$count(policyDocuments, eq(policyDocuments.lenderId, lenderId))) + (await db.$count(policyVersions, eq(policyVersions.lenderId, lenderId)));
+      if (!used) await db.delete(lenders).where(eq(lenders.id, lenderId));
+      return !used;
     },
     async versions(lenderId: string): Promise<VersionSummary[]> {
       const [lender] = await db.select({ id: lenders.id }).from(lenders).where(eq(lenders.id, lenderId));
