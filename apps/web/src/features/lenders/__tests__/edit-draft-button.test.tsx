@@ -8,7 +8,7 @@ import { EditDraftButton } from '../edit-draft-button';
 describe('EditDraftButton', () => {
   it('opens the draft already in review instead of starting another (D-060)', () => {
     renderApp(<EditDraftButton lender={LENDERS[1]!} />);
-    expect(screen.getByRole('link', { name: 'Continue draft 3' })).toHaveAttribute('href', '/versions/h3');
+    expect(screen.getByRole('link', { name: 'Continue draft 3' })).toHaveAttribute('href', '/lenders/versions/h3');
   });
 
   it('copies the published version into a new draft', async () => {

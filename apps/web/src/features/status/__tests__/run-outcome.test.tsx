@@ -22,7 +22,7 @@ describe('DraftSummary', () => {
     expect(value('policy rules found')).toHaveTextContent('3');
     expect(value('flagged by checks')).toHaveTextContent('1');
     expect(value('sentence without a rule')).toHaveTextContent('1');
-    expect(screen.getByRole('link', { name: 'Review the draft' })).toHaveAttribute('href', '/versions/v1');
+    expect(screen.getByRole('link', { name: 'Review the draft' })).toHaveAttribute('href', '/lenders/versions/v1');
   });
 
   it('says when the version has already been published', async () => {

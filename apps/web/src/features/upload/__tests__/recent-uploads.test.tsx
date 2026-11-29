@@ -12,7 +12,7 @@ describe('RecentUploads', () => {
       ],
     });
     renderApp(<RecentUploads />);
-    expect(await screen.findByRole('link', { name: /Harbor Point Leasing/ })).toHaveAttribute('href', '/documents/d1');
+    expect(await screen.findByRole('link', { name: /Harbor Point Leasing/ })).toHaveAttribute('href', '/lenders/uploads/d1');
     expect(screen.getByRole('link', { name: /rates.pdf/ })).toHaveTextContent('Didn’t finish');
   });
 

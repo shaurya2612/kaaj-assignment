@@ -18,7 +18,7 @@ describe('LendersPage', () => {
   it('points to the upload page when there are no lenders', async () => {
     stubApi({ 'GET /lenders': [] });
     renderApp(<LendersPage />);
-    expect(await screen.findByRole('link', { name: 'Upload a policy' })).toHaveAttribute('href', '/');
+    expect(await screen.findByRole('link', { name: 'Upload a policy' })).toHaveAttribute('href', '/lenders/upload');
   });
 
   it('says so when the lenders can’t be loaded', async () => {

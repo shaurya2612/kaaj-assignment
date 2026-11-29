@@ -83,6 +83,26 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-073 — Three areas in the web app: landing page, lender portal and business portal  (2026-11-29)
+- **Area:** ui
+- **Decision:** The web app is split into three areas, with every browser route centralized in `apps/web/src/lib/paths.ts`:
+  - **`/` (landing page):** slim header (`Lender Match` home link, portal links, theme toggle), hero with a static example match preview, a three-step "How it works" section, eight feature cards in plain words, and direct links to both portals.
+  - **`/lenders/*` (lender portal, `LenderShell`):** holds all policy management screens moved from the root: `/lenders` (list), `/lenders/upload` (was `/`), `/lenders/uploads/:id` (was `/documents/:id`), `/lenders/:id`, and `/lenders/versions/:id` (was `/versions/:id`, keeping the wide split-pane review layout). Nav: `Lenders` and `Upload a policy`, with a `Switch to the business portal` link in the header.
+  - **`/businesses/*` (business portal, `BusinessShell`):** starts with `/businesses` and `/businesses/new` placeholders while the matching engine and business flows are built. Nav: `Businesses` and `Add a business`, with a `Switch to the lender portal` link in the header.
+  - Unknown paths (`*`) redirect to `/`. API routes (`/api/documents`, `/api/versions`, `/api/lenders`) stay unchanged.
+- **Alternatives considered:**
+  - keeping policy upload at `/` and adding a Businesses nav tab alongside Upload and Lenders;
+  - keeping `/documents/:id` and `/versions/:id` at the top level outside `/lenders/*`;
+  - showing businesses' loan applications inside the lender portal.
+- **Why:**
+  - **User direction:** policy management and business underwriting serve different workflows, and lenders do not see businesses' applications.
+  - **Clear entry point:** a dedicated landing page explains how the platform turns PDFs into approved rules and matches applications before asking the user to pick a portal.
+  - **Centralized paths:** defining `lenderPaths` and `businessPaths` in one file prevents route drift as more business and application pages are added.
+- **Consequences:**
+  - Old top-level bookmarks (`/documents/:id`, `/versions/:id`) redirect to `/` rather than being aliased.
+  - Any new web screen adds its route and link helper to `apps/web/src/lib/paths.ts`.
+- **Source:** user direction
+
 ### D-072 — The app starts and reviews without an OpenAI key  (2026-11-29)
 - **Area:** architecture / api
 - **Decision:** The API creates its model client only when the one action that needs it first runs: checking a reviewer's new question (D-055). Without `OPENAI_API_KEY`, that request answers **503** `model_unavailable`, and the app tells the reviewer to pick an existing question. Everything else works: the lenders, review, publishing and seeding. The worker already builds its client on its first task. A PDF read without a key fails with a plain message saying the server isn't connected to the reading service.

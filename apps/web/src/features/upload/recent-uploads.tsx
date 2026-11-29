@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { StatusBadge } from '@/components/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api';
+import { lenderPaths } from '@/lib/paths';
 import { isFinished, timeAgo } from '@/lib/run-stage';
 
 export function RecentUploads() {
@@ -38,7 +39,7 @@ export function RecentUploads() {
           {docs.data.map((d) => (
             <li key={d.id}>
               <Link
-                to={`/documents/${d.id}`}
+                to={lenderPaths.uploadStatus(d.id)}
                 className="-mx-2 flex items-center gap-3 rounded-md px-2 py-3 transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <FileText className="size-4 shrink-0 text-muted-foreground" />

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { api, type LenderChoice } from '@/lib/api';
 import { friendlyError } from '@/lib/friendly-error';
+import { lenderPaths } from '@/lib/paths';
 import { FileDrop } from './file-drop';
 import { LenderPicker } from './lender-picker';
 
@@ -27,7 +28,7 @@ export function UploadForm() {
       void queryClient.invalidateQueries({ queryKey: ['documents'] });
       void queryClient.invalidateQueries({ queryKey: ['lenders'] });
       toast.success(started.duplicateDocument ? 'Reading this policy again' : 'Upload received. Reading the policy now.');
-      navigate(`/documents/${started.documentId}`);
+      navigate(lenderPaths.uploadStatus(started.documentId));
     },
   });
   const error = upload.error ? friendlyError(upload.error) : null;

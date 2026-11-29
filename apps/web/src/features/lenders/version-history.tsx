@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { VersionSummary } from '@/lib/api-types';
+import { lenderPaths } from '@/lib/paths';
 import { cn } from '@/lib/utils';
 import { type DraftState, versionStatusWord } from './draft-state';
 
@@ -38,7 +39,7 @@ export function VersionHistory({ versions, state }: { versions: VersionSummary[]
             <TableCell className="text-muted-foreground">{v.changeNote ?? '—'}</TableCell>
             <TableCell className="text-muted-foreground">{v.publishedAt ? `Published ${day(v.publishedAt)}` : `Started ${day(v.createdAt)}`}</TableCell>
             <TableCell className="text-right">
-              <Link to={`/versions/${v.id}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline" aria-label={`Open version ${v.versionNo}`}>
+              <Link to={lenderPaths.review(v.id)} className="text-sm font-medium text-primary underline-offset-4 hover:underline" aria-label={`Open version ${v.versionNo}`}>
                 {v.status === 'draft' ? 'Review' : 'View'}
               </Link>
             </TableCell>
