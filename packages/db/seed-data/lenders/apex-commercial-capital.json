@@ -1,0 +1,1936 @@
+{
+  "guidelineFile": "apex_commercial_capital.md",
+  "policy": {
+    "lender": {
+      "slug": "apex-commercial-capital",
+      "name": "Apex Commercial Capital"
+    },
+    "programs": [
+      {
+        "key": "a_plus",
+        "name": "A+",
+        "rank": 1,
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "deal.has_guarantor"
+            },
+            true
+          ]
+        },
+        "description": "A+ pricing guidelines with personal guarantee.",
+        "rateNote": "24–60 months: 6.75% for $10,000–$49,999; 6.50% for $50,000–$500,000.",
+        "source": {
+          "page": 2,
+          "quote": "A+ PRICING GUIDELINES WITH PERSONAL GUARANTEE"
+        }
+      },
+      {
+        "key": "corp_only",
+        "name": "Corp. Only",
+        "rank": 2,
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "deal.has_guarantor"
+            },
+            false
+          ]
+        },
+        "description": "Corporate-only guidelines.",
+        "rateNote": "7.00% buy rate.",
+        "source": {
+          "page": 1,
+          "quote": "Corp. Only Guidelines 7.00% Buy Rate"
+        }
+      },
+      {
+        "key": "medical_a",
+        "name": "Medical A",
+        "rank": 2,
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "in": [
+                {
+                  "var": "business.industry"
+                },
+                [
+                  "healthcare"
+                ]
+              ]
+            }
+          ]
+        },
+        "description": "Medical pricing guidelines with personal guarantee; A Rate Guidelines.",
+        "rateNote": "24–60 months: 7.25% for $10,000–$49,999; 7.00% for $50,000–$500,000.",
+        "source": {
+          "page": 2,
+          "quote": "MEDICAL PRICING GUIDELINES WITH PERSONAL GUARANTEE"
+        }
+      },
+      {
+        "key": "standard_a",
+        "name": "Standard A",
+        "rank": 2,
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "deal.has_guarantor"
+            },
+            true
+          ]
+        },
+        "description": "Standard pricing guidelines with personal guarantee; A Rate Guidelines.",
+        "rateNote": "24–60 months: 7.75% for $10,000–$49,999; 7.25% for $50,000–$500,000.",
+        "source": {
+          "page": 1,
+          "quote": "A Rates 24-60 months"
+        }
+      },
+      {
+        "key": "medical_b",
+        "name": "Medical B",
+        "rank": 3,
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "in": [
+                {
+                  "var": "business.industry"
+                },
+                [
+                  "healthcare"
+                ]
+              ]
+            }
+          ]
+        },
+        "description": "Medical pricing guidelines with personal guarantee; B Rate Guidelines.",
+        "rateNote": "24–60 months: 8.00% for $10,000–$49,999; 7.50% for $50,000–$250,000.",
+        "source": {
+          "page": 2,
+          "quote": "MEDICAL PRICING GUIDELINES WITH PERSONAL GUARANTEE"
+        }
+      },
+      {
+        "key": "standard_b",
+        "name": "Standard B",
+        "rank": 3,
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "deal.has_guarantor"
+            },
+            true
+          ]
+        },
+        "description": "Standard pricing guidelines with personal guarantee; B Rate Guidelines.",
+        "rateNote": "24–60 months: 8.75% for $10,000–$49,999; 8.25% for $50,000–$250,000.",
+        "source": {
+          "page": 1,
+          "quote": "B Rates 24-60 months"
+        }
+      },
+      {
+        "key": "standard_c",
+        "name": "Standard C",
+        "rank": 4,
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "deal.has_guarantor"
+            },
+            true
+          ]
+        },
+        "description": "Standard pricing guidelines with personal guarantee; C Rate Guidelines.",
+        "rateNote": "24–60 months: 12.00% for $10,000–$49,999; 11.00% for $50,000–$100,000.",
+        "source": {
+          "page": 1,
+          "quote": "C Rates 24-60 months"
+        }
+      }
+    ],
+    "rules": [
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Provide a signed credit application dated within 30 days.",
+        "source": {
+          "page": 1,
+          "quote": "Signed credit application (dated within 30 days)"
+        },
+        "reviewStatus": "approved",
+        "confidence": 98,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "Signed credit application dated within 30 days"
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Copy of equipment quote/invoice is preferred.",
+        "source": {
+          "page": 1,
+          "quote": "Copy of equipment quote/invoice (preferred)"
+        },
+        "reviewStatus": "approved",
+        "confidence": 95,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Preference, not an unconditional document requirement."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "and": [
+            {
+              ">=": [
+                {
+                  "var": "loan.amount"
+                },
+                50000
+              ]
+            },
+            {
+              "<=": [
+                {
+                  "var": "loan.amount"
+                },
+                100000
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Comparable business borrowing required for requests\n$50,000 - $100,000 (50% of amount being requested)"
+        },
+        "reviewStatus": "approved",
+        "confidence": 91,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Interprets the comparable borrowing amount as a minimum ratio to the requested amount."
+          }
+        ],
+        "operator": "min",
+        "field": "credit.comparable_credit_ratio",
+        "value": 0.5
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          ">": [
+            {
+              "var": "loan.amount"
+            },
+            100000
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Comparable business borrowing required for requests over\n$100,000 (75% of amount being requested)"
+        },
+        "reviewStatus": "approved",
+        "confidence": 91,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Interprets the comparable borrowing amount as a minimum ratio to the requested amount."
+          }
+        ],
+        "operator": "min",
+        "field": "credit.comparable_credit_ratio",
+        "value": 0.75
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "pricing",
+        "message": "Pricing may increase by 0.50% to 1.00% for weaker collateral; the document does not define a field or threshold for weaker collateral.",
+        "source": {
+          "page": 1,
+          "quote": "Pricing increase of +.50% to 1.00% for weaker collateral"
+        },
+        "reviewStatus": "approved",
+        "confidence": 79,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The collateral condition cannot be represented with available fields; reviewer interpretation is needed."
+          }
+        ],
+        "operator": "rate_adjustment",
+        "field": null,
+        "value": {
+          "minPct": 0.5,
+          "maxPct": 1
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Apex does not lend in: CA, NV, ND, VT"
+        },
+        "reviewStatus": "approved",
+        "confidence": 99,
+        "terms": [],
+        "flags": [],
+        "operator": "not_in",
+        "field": "business.state",
+        "value": [
+          "CA",
+          "NV",
+          "ND",
+          "VT"
+        ]
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Excluded Industry/Equipment List"
+        },
+        "reviewStatus": "approved",
+        "confidence": 91,
+        "terms": [
+          {
+            "term": "Aircrafts/Boats",
+            "codes": [
+              "aircraft",
+              "boat"
+            ],
+            "confidence": 90
+          },
+          {
+            "term": "ATMs",
+            "codes": [
+              "atm"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Audio/Visual",
+            "codes": [
+              "audio_visual"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Copiers",
+            "codes": [
+              "copier"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Electric Vehicles",
+            "codes": [
+              "electric_vehicle"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Fad Medical",
+            "codes": [
+              "fad_medical"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Furniture",
+            "codes": [
+              "furniture"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Kiosks",
+            "codes": [
+              "kiosk"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Leasehold Improvements",
+            "codes": [
+              "leasehold_improvements"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Logging Equipment",
+            "codes": [
+              "logging_equipment"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Signage",
+            "codes": [
+              "signage"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Tanning Beds",
+            "codes": [
+              "tanning_bed"
+            ],
+            "confidence": 99
+          }
+        ],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Terms are consolidated by equipment field. Industry exclusions are in a separate rule."
+          },
+          {
+            "code": "reads_differently",
+            "message": "The quote only gives the heading “Excluded Industry/Equipment List”; it does not specify the equipment types listed in the rule."
+          }
+        ],
+        "operator": "not_in",
+        "field": "equipment.type",
+        "value": [
+          "aircraft",
+          "boat",
+          "atm",
+          "audio_visual",
+          "copier",
+          "electric_vehicle",
+          "fad_medical",
+          "furniture",
+          "kiosk",
+          "leasehold_improvements",
+          "logging_equipment",
+          "signage",
+          "tanning_bed"
+        ]
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Excluded Industry/Equipment List"
+        },
+        "reviewStatus": "approved",
+        "confidence": 91,
+        "terms": [
+          {
+            "term": "Cannabis",
+            "codes": [
+              "cannabis"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Casino/Gambling",
+            "codes": [
+              "gambling"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Churches/Non-profits",
+            "codes": [
+              "nonprofit"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Nail Salons",
+            "codes": [
+              "nail_salon"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Petroleum Industry (Oil/Gas)",
+            "codes": [
+              "oil_gas"
+            ],
+            "confidence": 99
+          },
+          {
+            "term": "Trucking (Local & Long Haul)",
+            "codes": [
+              "trucking"
+            ],
+            "confidence": 99
+          }
+        ],
+        "flags": [
+          {
+            "code": "reads_differently",
+            "message": "The quote only gives the heading “Excluded Industry/Equipment List”; it does not specify the industries listed in the rule."
+          }
+        ],
+        "operator": "not_in",
+        "field": "business.industry",
+        "value": [
+          "cannabis",
+          "gambling",
+          "nonprofit",
+          "nail_salon",
+          "oil_gas",
+          "trucking"
+        ]
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Equipment over 15 years old"
+        },
+        "reviewStatus": "approved",
+        "confidence": 93,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The exclusion says over 15 years old; equipment exactly 15 years old is not excluded by this wording."
+          }
+        ],
+        "operator": "max",
+        "field": "equipment.age_years",
+        "value": 15
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Private Party Sales"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "is_false",
+        "field": "equipment.is_private_party",
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Sale-Leasebacks"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "is_false",
+        "field": "loan.is_sale_leaseback",
+        "value": null
+      },
+      {
+        "program": "standard_a",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "5 years time in business"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 5
+      },
+      {
+        "program": "standard_a",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "660+ PayNet, 700+ FICO, 50% revolving available"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 660
+      },
+      {
+        "program": "standard_a",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "660+ PayNet, 700+ FICO, 50% revolving available"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 700
+      },
+      {
+        "program": "standard_b",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "3 years time in business"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 3
+      },
+      {
+        "program": "standard_b",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "650+ PayNet, 670+ FICO, 50% revolving available"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 650
+      },
+      {
+        "program": "standard_b",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "650+ PayNet, 670+ FICO, 50% revolving available"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 670
+      },
+      {
+        "program": "standard_c",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "2 years time in business"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 2
+      },
+      {
+        "program": "standard_c",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "640+ PayNet, 640+ FICO"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 640
+      },
+      {
+        "program": "standard_c",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "640+ PayNet, 640+ FICO"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 640
+      },
+      {
+        "program": "corp_only",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Must be in business a minimum of 5 years"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 5
+      },
+      {
+        "program": "corp_only",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Annual sales must be at least $3MM"
+        },
+        "reviewStatus": "approved",
+        "confidence": 98,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.annual_revenue",
+        "value": 3000000
+      },
+      {
+        "program": "corp_only",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Comparable business credit (75% of amount being\nrequested) reporting on business credit reports as paid as\nagreed"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The requested percentage is represented as a minimum comparable-credit ratio; the paid-as-agreed reporting condition is not captured by this numeric rule."
+          },
+          {
+            "code": "reads_differently",
+            "message": "The quote also requires comparable business credit to report as paid as agreed; the rule omits that condition."
+          }
+        ],
+        "operator": "min",
+        "field": "credit.comparable_credit_ratio",
+        "value": 0.75
+      },
+      {
+        "program": "corp_only",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Provide 2 years of business tax returns or accountant-prepared financials, and the last 3 months of full business bank statements.",
+        "source": {
+          "page": 1,
+          "quote": "Provide 2 years business tax returns or accountant\nprepared financials"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The bank-statement requirement is stated in a separate bullet under the same Corp. Only Guidelines section."
+          },
+          {
+            "code": "reads_differently",
+            "message": "The rule adds a requirement for the last 3 months of full business bank statements, which is not in the quote."
+          }
+        ],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "2 years of business tax returns or accountant-prepared financials",
+            "Last 3 months of full business bank statements"
+          ]
+        }
+      },
+      {
+        "program": "medical_a",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "700+ FICO, 50% revolving available"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 700
+      },
+      {
+        "program": "medical_b",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "670+ FICO, 50% revolving available"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 670
+      },
+      {
+        "program": "a_plus",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "5 years time in business"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 5
+      },
+      {
+        "program": "a_plus",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "670+ PayNet, 720+ FICO, 50% revolving available"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 670
+      },
+      {
+        "program": "a_plus",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "670+ PayNet, 720+ FICO, 50% revolving available"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 720
+      },
+      {
+        "program": "a_plus",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "Max Age of Collateral = 5 years"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "max",
+        "field": "equipment.age_years",
+        "value": 5
+      },
+      {
+        "program": "a_plus",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "No Private Party Sales"
+        },
+        "reviewStatus": "approved",
+        "confidence": 98,
+        "terms": [],
+        "flags": [],
+        "operator": "is_false",
+        "field": "equipment.is_private_party",
+        "value": null
+      },
+      {
+        "program": "a_plus",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": "A+ is for these industries or equipment: arbor/landscaping, automotive repair, construction/trade contractors, commercial/industrial cleaning, medical/dental/veterinarian, waste management, forklifts, industrial machinery, machine tools, vocational trucks.",
+        "source": {
+          "page": 2,
+          "quote": "Eligible Industries/Equipment Types"
+        },
+        "reviewStatus": "edited",
+        "confidence": 88,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The eligible list combines industries and equipment types; equipment eligibility is represented in a separate rule."
+          }
+        ],
+        "operator": "expression",
+        "field": null,
+        "value": {
+          "or": [
+            {
+              "in": [
+                {
+                  "var": "business.industry"
+                },
+                [
+                  "landscaping",
+                  "automotive_repair",
+                  "construction",
+                  "cleaning_services",
+                  "healthcare",
+                  "waste_management"
+                ]
+              ]
+            },
+            {
+              "in": [
+                {
+                  "var": "equipment.type"
+                },
+                [
+                  "forklift",
+                  "industrial_machinery",
+                  "machine_tools",
+                  "vocational_truck"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "program": "medical_a",
+        "appliesWhen": {
+          ">": [
+            {
+              "var": "loan.amount"
+            },
+            200000
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "For requests over $200,000, provide 2 years of tax returns or accountant-prepared financials and 3 months of bank statements.",
+        "source": {
+          "page": 2,
+          "quote": "2 years of Tax Returns or Accountant Prepared Financials\nand 3 Months of Bank Statements required over $200,000"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "2 years of tax returns or accountant-prepared financials",
+            "3 months of bank statements"
+          ]
+        }
+      },
+      {
+        "program": "medical_b",
+        "appliesWhen": {
+          ">": [
+            {
+              "var": "loan.amount"
+            },
+            100000
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "For requests over $100,000, provide 2 years of tax returns or accountant-prepared financials and 3 months of bank statements.",
+        "source": {
+          "page": 2,
+          "quote": "2 years of Tax Returns or Accountant Prepared Financials\nand 3 Months of Bank Statements required over $100,000"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "2 years of tax returns or accountant-prepared financials",
+            "3 months of bank statements"
+          ]
+        }
+      },
+      {
+        "program": "a_plus",
+        "appliesWhen": {
+          ">": [
+            {
+              "var": "loan.amount"
+            },
+            200000
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "For requests over $200,000, provide 2 years of tax returns or accountant-prepared financials and 3 months of bank statements.",
+        "source": {
+          "page": 2,
+          "quote": "2 years of Tax Returns or Accountant Prepared Financials\nand 3 Months of Bank Statements required over $200,000"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "2 years of tax returns or accountant-prepared financials",
+            "3 months of bank statements"
+          ]
+        }
+      },
+      {
+        "program": "corp_only",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Review whether financial statements show profitability, acceptable leverage, and adequate cash flow.",
+        "source": {
+          "page": 1,
+          "quote": "Financial statements must show profitability, acceptable\nleverage, and adequate cash flow"
+        },
+        "reviewStatus": "approved",
+        "confidence": 95,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "No available field captures these qualitative financial-statement standards."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "corp_only",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Confirm comparable business credit is reporting on business credit reports as paid as agreed.",
+        "source": {
+          "page": 1,
+          "quote": "reporting on business credit reports as paid as\nagreed"
+        },
+        "reviewStatus": "approved",
+        "confidence": 95,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "No available field captures this specific business-credit-report condition."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "medical_a",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Verify that healthcare license(s) are active and in good standing, with no significant or recent disciplinary actions.",
+        "source": {
+          "page": 2,
+          "quote": "Healthcare license(s) active and in good standing with no significant or recent disciplinary actions"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "No available field represents healthcare-license status or disciplinary history."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "medical_a",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Verify that the practice is owned by a licensed MD, DO, DMD, DDS, OD, DPM, DVM, VMD, or verifiable specialist.",
+        "source": {
+          "page": 2,
+          "quote": "The practice must be owned by a licensed MD, DO, DMD, DDS, OD, DPM, DVM, VMD or verifiable specialist."
+        },
+        "reviewStatus": "approved",
+        "confidence": 94,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "No available field represents this professional-license and ownership requirement."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "medical_b",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Verify that the practice is owned by a licensed MD, DO, DMD, DDS, OD, DPM, DVM, VMD, or verifiable specialist.",
+        "source": {
+          "page": 2,
+          "quote": "The practice must be owned by a licensed MD, DO, DMD, DDS, OD, DPM, DVM, VMD or verifiable specialist."
+        },
+        "reviewStatus": "approved",
+        "confidence": 94,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The requirement is within shared Medical Program Requirements."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "medical_a",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Verify that the equipment is essential-use equipment for the practice.",
+        "source": {
+          "page": 2,
+          "quote": "Essential use equipment for the practice."
+        },
+        "reviewStatus": "approved",
+        "confidence": 94,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "No available field represents whether the equipment is essential to the practice."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "medical_b",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Verify that the equipment is essential-use equipment for the practice.",
+        "source": {
+          "page": 2,
+          "quote": "Essential use equipment for the practice."
+        },
+        "reviewStatus": "approved",
+        "confidence": 94,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The requirement is within shared Medical Program Requirements."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "a_plus",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Confirm that any waste-management equipment is not bins or containers.",
+        "source": {
+          "page": 2,
+          "quote": "Waste Management (no bins/containers)"
+        },
+        "reviewStatus": "approved",
+        "confidence": 91,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The industry code can represent waste management, but the equipment-specific bins/containers exclusion is not captured by that industry code."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "a_plus",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "For medical/dental/veterinarian eligibility, verify that the practice has been established for at least 5 years.",
+        "source": {
+          "page": 2,
+          "quote": "Medical/Dental/Veterinarian (5+ years established practice)"
+        },
+        "reviewStatus": "approved",
+        "confidence": 78,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Practice establishment duration is not necessarily the same as business.years_in_business; verify the appropriate measure."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "standard_a",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "$50,000 - $500,000"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "number_not_in_quote",
+            "message": "10000 isn't in the quote."
+          }
+        ],
+        "operator": "between",
+        "field": "loan.amount",
+        "value": [
+          10000,
+          500000
+        ]
+      },
+      {
+        "program": "standard_b",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "$50,000 - $250,000"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "number_not_in_quote",
+            "message": "10000 isn't in the quote."
+          }
+        ],
+        "operator": "between",
+        "field": "loan.amount",
+        "value": [
+          10000,
+          250000
+        ]
+      },
+      {
+        "program": "standard_c",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "$50,000 - $100,000 11.00%"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "number_not_in_quote",
+            "message": "10000 isn't in the quote."
+          }
+        ],
+        "operator": "between",
+        "field": "loan.amount",
+        "value": [
+          10000,
+          100000
+        ]
+      },
+      {
+        "program": "medical_a",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "$50,000 - $500,000 7.00%"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "number_not_in_quote",
+            "message": "10000 isn't in the quote."
+          }
+        ],
+        "operator": "between",
+        "field": "loan.amount",
+        "value": [
+          10000,
+          500000
+        ]
+      },
+      {
+        "program": "medical_b",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "$50,000 - $250,000 7.50%"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "number_not_in_quote",
+            "message": "10000 isn't in the quote."
+          }
+        ],
+        "operator": "between",
+        "field": "loan.amount",
+        "value": [
+          10000,
+          250000
+        ]
+      },
+      {
+        "program": "a_plus",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "$50,000 - $500,000 6.50%"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "number_not_in_quote",
+            "message": "10000 isn't in the quote."
+          }
+        ],
+        "operator": "between",
+        "field": "loan.amount",
+        "value": [
+          10000,
+          500000
+        ]
+      },
+      {
+        "program": "standard_a",
+        "appliesWhen": {
+          ">": [
+            {
+              "var": "loan.amount"
+            },
+            200000
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Over $200,000 (the A app-only limit), provide 2 years of tax returns or accountant-prepared financials and 3 months of bank statements.",
+        "source": {
+          "page": 1,
+          "quote": "and 3 Months of Bank Statements required over $200,000"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "2 years of tax returns or accountant-prepared financials",
+            "3 months of bank statements"
+          ]
+        }
+      },
+      {
+        "program": "standard_b",
+        "appliesWhen": {
+          ">": [
+            {
+              "var": "loan.amount"
+            },
+            100000
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Over $100,000 (the B app-only limit), provide 2 years of tax returns or accountant-prepared financials and 3 months of bank statements.",
+        "source": {
+          "page": 1,
+          "quote": "and 3 Months of Bank Statements required over $100,000"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "2 years of tax returns or accountant-prepared financials",
+            "3 months of bank statements"
+          ]
+        }
+      },
+      {
+        "program": "standard_c",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Provide 3 months of bank statements with the submission.",
+        "source": {
+          "page": 1,
+          "quote": "3 months bank statements required with submission"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "3 months of bank statements"
+          ]
+        }
+      },
+      {
+        "program": "medical_a",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• 5 years time licensed"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "min",
+        "field": "guarantor.years_licensed",
+        "value": 5
+      },
+      {
+        "program": "medical_b",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• 2 years time licensed"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "min",
+        "field": "guarantor.years_licensed",
+        "value": 2
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "A, B, Medical and A+ rates: 50% of revolving credit must be available.",
+        "source": {
+          "page": 1,
+          "quote": "50% revolving available"
+        },
+        "reviewStatus": "approved",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Soft costs can be at most 25% of the deal.",
+        "source": {
+          "page": 1,
+          "quote": "25% Max soft costs"
+        },
+        "reviewStatus": "approved",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      }
+    ],
+    "unmapped": [
+      {
+        "source": {
+          "page": 1,
+          "quote": "50% revolving available"
+        },
+        "reason": "No available field measures the proportion of revolving credit that remains available.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "50% revolving available",
+        "candidatesConsidered": [
+          "credit.comparable_credit_ratio",
+          "credit.largest_comparable_credit"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "25% Max soft costs"
+        },
+        "reason": "No available field measures soft costs as a share of the transaction; the policy does not specify the calculation base.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "soft costs",
+        "candidatesConsidered": [
+          "loan.amount",
+          "equipment.type"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "Max Commission*:"
+        },
+        "reason": "Commission and points are broker compensation terms, not applicant requirements.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "max commission",
+        "candidatesConsidered": [],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "• 5 years time licensed"
+        },
+        "reason": "No field captures the professional's time licensed. Years of business or industry experience are not the same measure.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "time licensed",
+        "candidatesConsidered": [
+          "business.years_in_business",
+          "guarantor.industry_experience_years"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "• 2 years time licensed"
+        },
+        "reason": "No field captures the professional's time licensed. Years of business or industry experience are not the same measure.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "time licensed",
+        "candidatesConsidered": [
+          "business.years_in_business",
+          "guarantor.industry_experience_years"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "Comparable business credit (75% of amount being\nrequested) reporting on business credit reports as paid as\nagreed"
+        },
+        "reason": "No available field captures whether comparable business credit is reporting as paid as agreed.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "reporting on business credit reports as paid as agreed",
+        "candidatesConsidered": [
+          "credit.largest_comparable_credit",
+          "credit.comparable_credit_ratio",
+          "guarantor.has_collections_last_3y"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "6 points on deals $200,000+"
+        },
+        "reason": "This is broker compensation, not an applicant requirement.",
+        "category": "unmapped",
+        "kind": "other",
+        "term": "commission points",
+        "candidatesConsidered": [],
+        "fairLendingConcern": null
+      }
+    ],
+    "coreChecklist": [
+      {
+        "field": "business.state",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_bankruptcy",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_tax_liens",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_collections_last_3y",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.is_us_citizen",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "business.industry",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "business.annual_revenue",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "deal.has_guarantor",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.fico",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "guarantor.bankruptcy_discharge_date",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_judgments",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_foreclosures",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_repossessions",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "credit.paynet",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "credit.recent_contract_count",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "business.start_date",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "credit.largest_comparable_credit",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "loan.amount",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "loan.term_months",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "loan.is_sale_leaseback",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "equipment.type",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "equipment.year",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "equipment.is_private_party",
+        "status": "covered",
+        "note": null
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "clause": 0,
+      "resolution": "manual_check",
+      "note": "A, B, Medical and A+ rates: 50% of revolving credit must be available.",
+      "rule": 55
+    },
+    {
+      "clause": 1,
+      "resolution": "manual_check",
+      "note": "Soft costs can be at most 25% of the deal.",
+      "rule": 56
+    },
+    {
+      "clause": 2,
+      "resolution": "dismissed",
+      "note": "Broker commission terms, not about the applicant.",
+      "rule": null
+    },
+    {
+      "clause": 3,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 53
+    },
+    {
+      "clause": 4,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 54
+    },
+    {
+      "clause": 5,
+      "resolution": "dismissed",
+      "note": "Covered by the underwriter review rule on comparable credit reported as paid as agreed.",
+      "rule": null
+    },
+    {
+      "clause": 6,
+      "resolution": "dismissed",
+      "note": "Broker commission terms, not about the applicant.",
+      "rule": null
+    }
+  ],
+  "reviewerSources": [],
+  "fields": [
+    {
+      "key": "guarantor.years_licensed",
+      "label": "Years licensed",
+      "question": "How many years has the practice owner held their professional license?",
+      "helpText": null,
+      "inputType": "number",
+      "unit": "years",
+      "optionsSource": null,
+      "options": null,
+      "validation": null,
+      "tier": "extended",
+      "scope": "profile",
+      "enrichableFrom": [],
+      "derivedFrom": null,
+      "askWhen": null,
+      "createdFromDocumentId": null
+    }
+  ]
+}
