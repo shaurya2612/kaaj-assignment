@@ -1,9 +1,10 @@
 /**
  * Turns the model's output into a core Policy (D-043): model notes become reviewer flags, text that
- * isn't a requirement becomes a clause with its category, and empty optional values take their
- * defaults. Then the core schemas check it, so problems surface as a list, not a crash.
+ * isn't a requirement becomes a clause with its category, a yes/no rule written as a list is
+ * repaired (D-064), and empty optional values take their defaults. Then the core schemas check it, so problems surface as a list, not a crash.
  */
 import { Policy, type PolicyInput } from '@lender-match/core';
+import { booleanListRule } from './boolean-list';
 import { buildChecklist, type ChecklistCatalog } from './checklist';
 
 type ModelRule = Record<string, unknown> & { modelNotes?: string[] };
@@ -34,7 +35,7 @@ export function toPolicy(raw: unknown, catalog?: ChecklistCatalog): { policy: Po
     lender: { slug: lenderSlug(out.lender?.name ?? ''), name: out.lender?.name },
     programs: out.programs,
     rules: (out.rules ?? []).map(({ modelNotes = [], ...rule }) => ({
-      ...rule,
+      ...booleanListRule(rule),
       flags: modelNotes.map(noteFlag),
     })),
     unmapped: [
