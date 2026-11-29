@@ -6,3 +6,5 @@ export { inPlayStatus, isFieldAsked, type InPlayStatus } from './matching/in-pla
 export { answerProblem, numberRange } from './applications/answer-rules';
 export { formProblems, isRequired, REQUIRED_MESSAGE } from './applications/form-problems';
 export { checkCompleteness, type MissingRequiredField } from './matching/completeness';
+export { stableJson } from './policy/stable-json';
+export { CONTRADICTS } from './policy/contradictions';
