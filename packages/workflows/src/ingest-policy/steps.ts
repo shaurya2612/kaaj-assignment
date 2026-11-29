@@ -37,13 +37,14 @@ export async function llmExtractStep(deps: IngestDeps, input: IngestInput) {
   if (run.rawOutput != null) return { reusedSavedOutput: true, model: run.model };
   const document = await deps.documents.repo.findById(input.documentId);
   if (!document) throw new Error(`document ${input.documentId} not found`);
-  const [pdf, pages, fields, lenderName] = await Promise.all([
+  const [pdf, pages, fields, lenderName, existingPrograms] = await Promise.all([
     deps.documents.storage.read(document.storagePath),
     deps.documents.repo.findPages(document.id),
     deps.promptFields(),
     document.lenderId ? deps.lenderName(document.lenderId) : null,
+    document.lenderId ? deps.publishedProgramNames(document.lenderId) : [],
   ]);
-  const result = await deps.extract({ doc: { filename: document.filename, pdf, pages: pages ?? [], lenderName }, fields });
+  const result = await deps.extract({ doc: { filename: document.filename, pdf, pages: pages ?? [], lenderName, existingPrograms }, fields });
   await deps.runs.saveExtraction(run.id, { model: result.model, promptVersion: result.promptVersion, rawOutput: result.output });
   return { reusedSavedOutput: false, model: result.model, rounds: result.rounds.length, seconds: Math.round(result.totalMs / 1000) };
 }

@@ -26,18 +26,32 @@ export function buildInstructions(fields: readonly PromptField[]): string {
   ].join('\n\n');
 }
 
-export type ExtractionDocument = { filename: string; pdf: Uint8Array; pages: { page: number; text: string }[]; lenderName: string | null };
+export type ExtractionDocument = {
+  filename: string;
+  pdf: Uint8Array;
+  pages: { page: number; text: string }[];
+  lenderName: string | null;
+  /** Published program names for this lender, so re-uploads reuse them instead of renaming tiers (D-098). */
+  existingPrograms?: readonly string[];
+};
 
 /** The per-PDF part: the file itself (page images and text) and our page text for quoting. */
 export function buildInput(doc: ExtractionDocument) {
   const pageText = doc.pages.map((p) => `---- Page ${p.page} ----\n${p.text}`).join('\n\n');
-  const lender = doc.lenderName ? `Lender: ${doc.lenderName}\n\n` : '';
+  const header = [
+    doc.lenderName ? `Lender: ${doc.lenderName}` : null,
+    doc.existingPrograms?.length
+      ? `Existing published programs for this lender (reuse these exact names where the PDF refers to the same program; only add a new name for a genuinely new program, and omit any program no longer in this PDF): ${doc.existingPrograms.join(', ')}`
+      : null,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
   return [
     {
       role: 'user' as const,
       content: [
         { type: 'input_file' as const, filename: doc.filename, file_data: `data:application/pdf;base64,${Buffer.from(doc.pdf).toString('base64')}` },
-        { type: 'input_text' as const, text: `${lender}Page text (copy quotes from here):\n\n${pageText}` },
+        { type: 'input_text' as const, text: `${header ? `${header}\n\n` : ''}Page text (copy quotes from here):\n\n${pageText}` },
       ],
     },
   ];
