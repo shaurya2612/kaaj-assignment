@@ -5,11 +5,12 @@ import { renderApp, stubApi } from '../../../../test/render';
 import { DraftSummary, FailurePanel } from '../run-outcome';
 
 describe('DraftSummary', () => {
-  it('counts requirements, ones to look at, and sentences waiting for a decision', async () => {
+  it('counts policy rules, ones flagged by checks, and sentences without a rule', async () => {
     stubApi({
       'GET /versions/v1': {
         id: 'v1',
         versionNo: 2,
+        status: 'draft',
         programs: [{}, {}],
         rules: [{ flags: [] }, { flags: [{}] }, { flags: [] }],
         unmapped: [{ category: 'unmapped', resolution: null }, { category: 'unmapped', resolution: 'dismissed' }, { category: 'uncovered', resolution: null }],
@@ -18,9 +19,17 @@ describe('DraftSummary', () => {
     renderApp(<DraftSummary versionId="v1" />);
     expect(await screen.findByText('Draft 2 is ready, with 2 programs.')).toBeInTheDocument();
     const value = (term: string) => screen.getByText(term).nextElementSibling;
-    expect(value('requirements found')).toHaveTextContent('3');
-    expect(value('needs a closer look')).toHaveTextContent('1');
-    expect(value('sentence needs your decision')).toHaveTextContent('1');
+    expect(value('policy rules found')).toHaveTextContent('3');
+    expect(value('flagged by checks')).toHaveTextContent('1');
+    expect(value('sentence without a rule')).toHaveTextContent('1');
+    expect(screen.getByRole('link', { name: 'Review the draft' })).toHaveAttribute('href', '/versions/v1');
+  });
+
+  it('says when the version has already been published', async () => {
+    stubApi({ 'GET /versions/v1': { id: 'v1', versionNo: 2, status: 'published', programs: [], rules: [], unmapped: [] } });
+    renderApp(<DraftSummary versionId="v1" />);
+    expect(await screen.findByText('Version 2 is published.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open the policy' })).toBeInTheDocument();
   });
 });
 

@@ -18,4 +18,5 @@ export const fieldRow = (f: FieldDefinition): typeof fieldDefinitions.$inferInse
   enrichableFrom: f.enrichableFrom,
   derivedFrom: f.derivedFrom,
   askWhen: f.askWhen,
+  createdFromDocumentId: f.createdFromDocumentId,
 });

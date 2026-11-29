@@ -1,5 +1,5 @@
 /** Policy rules (D-009, D-026, D-029, D-043). */
-import type { JsonLogic, RuleFlag, RuleTerm } from '@lender-match/core';
+import type { JsonLogic, Rule, RuleFlag, RuleTerm } from '@lender-match/core';
 import { sql } from 'drizzle-orm';
 import { check, foreignKey, index, integer, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, updatedAt } from './columns';
@@ -34,6 +34,10 @@ export const rules = pgTable(
     confidence: integer(),
     /** Lender wording behind each code in the value (D-043). */
     terms: jsonb().$type<RuleTerm[]>().notNull().default([]),
+    /** The rule as read from the policy, saved on the reviewer's first change so it can be shown and put back (D-054). */
+    originalRule: jsonb().$type<Rule>(),
+    /** For a rule a reviewer added without a sentence from the PDF: where it comes from, in their words (D-059). */
+    reviewerSource: text(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

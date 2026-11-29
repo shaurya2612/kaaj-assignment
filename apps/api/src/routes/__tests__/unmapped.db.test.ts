@@ -50,4 +50,17 @@ describe('unmappedRoutes', () => {
     const { clause } = await setup();
     expect((await resolve(clause.id, { resolution: 'ignore' })).statusCode).toBe(422);
   });
+
+  it('undoes a decision, removing the rule it added, and 409s when there is none (D-054)', async () => {
+    const { id, clause } = await setup();
+    const { resolvedRuleId } = (await resolve(clause.id, { resolution: 'manual_check' })).json();
+    const reopen = () => api.app.inject({ method: 'POST', url: `/unmapped/${clause.id}/reopen` });
+    expect((await reopen()).json()).toEqual({ id: clause.id, resolution: null });
+    const after = await version(id);
+    expect(after.unmapped[0]).toMatchObject({ resolution: null, resolvedRuleId: null });
+    expect(after.rules.some((r: { id: string }) => r.id === resolvedRuleId)).toBe(false);
+    const again = await reopen();
+    expect(again.statusCode).toBe(409);
+    expect(again.json().error.code).toBe('not_resolved');
+  });
 });

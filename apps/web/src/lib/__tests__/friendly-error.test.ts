@@ -9,12 +9,17 @@ describe('friendlyError', () => {
     expect(friendlyError(new ApiError(500, { code: 'internal', message: 'stack…' }))).toBe('Something went wrong. Try again in a moment.');
     expect(friendlyError(new TypeError('Failed to fetch'))).toMatch(/Couldn’t connect/);
   });
+
+  it('explains review conflicts: a published version, and sentences still open', () => {
+    expect(friendlyError(new ApiError(409, { code: 'not_draft', message: 'version 1 is published' }))).toMatch(/already published/);
+    expect(friendlyError(new ApiError(409, { code: 'publish_blocked', message: '4 unmapped' }))).toMatch(/have no rule/);
+  });
 });
 
 describe('friendlyFailure', () => {
   it('explains a run that did not finish in plain words', () => {
     expect(friendlyFailure('llm-extract: 429 rate limit')).toMatch(/busy/);
-    expect(friendlyFailure("validate-draft: the model's output isn't a valid policy: rules.0")).toMatch(/couldn’t be turned into requirements/);
+    expect(friendlyFailure("validate-draft: the model's output isn't a valid policy: rules.0")).toMatch(/couldn’t be turned into policy rules/);
     expect(friendlyFailure(null)).toBe('Something went wrong while reading this policy. Try again.');
   });
 });

@@ -41,6 +41,7 @@ export function cloneVersion(db: Database, versionId: string): Promise<{ policyV
           id: ruleIds.set(id, randomUUID()).get(id)!,
           policyVersionId,
           programId: r.programId ? programIds.get(r.programId)! : null,
+          originalRule: null, // a new draft starts from the rules as they stand (D-054)
         })),
       );
     }

@@ -2,11 +2,13 @@
  * What rendering and checking rules need from the catalog (D-044): each field's label, input type and
  * unit; each code's label; each field's valid options (US states, a taxonomy, or enum options); and
  * each field's valid range; and which fields the core checklist covers.
- * Loaded once per extraction or review screen.
+ * Loaded once per extraction or review screen. A draft's own provisional fields are included only
+ * when its version id is given (D-056).
  */
 import { US_STATES, type FieldInfo, type FieldValidation, type InputType, type RenderVocabulary } from '@lender-match/core';
 import type { Database } from '../client';
 import { equipmentTypes, fieldDefinitions, industries } from '../schema';
+import { visibleFields } from './field-visibility';
 
 export type CatalogContext = {
   vocabulary: RenderVocabulary;
@@ -18,9 +20,9 @@ export type CatalogContext = {
   checklist: { coreFields: string[]; derivedFrom: Record<string, string[]> };
 };
 
-export async function loadCatalogContext(db: Database): Promise<CatalogContext> {
+export async function loadCatalogContext(db: Database, versionId?: string | null): Promise<CatalogContext> {
   const [fields, inds, equip] = await Promise.all([
-    db.select().from(fieldDefinitions),
+    db.select().from(fieldDefinitions).where(visibleFields(versionId)),
     db.select({ code: industries.code, label: industries.label }).from(industries),
     db.select({ code: equipmentTypes.code, label: equipmentTypes.label }).from(equipmentTypes),
   ]);

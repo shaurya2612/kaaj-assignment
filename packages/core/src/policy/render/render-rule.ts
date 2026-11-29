@@ -65,8 +65,15 @@ function body(rule: Rule, vocab: RenderVocabulary): string {
   }
 }
 
+/** A rule's phrase in parts, so a screen can show the strictness as a label of its own (D-057). */
+export type RuleParts = { lead: string; body: string; when: string | null };
+
+export function ruleParts(rule: Rule, vocab: RenderVocabulary): RuleParts {
+  return { lead: LEAD[rule.severity], body: body(rule, vocab), when: rule.appliesWhen === null ? null : renderCondition(rule.appliesWhen, vocab) };
+}
+
 /** "Gold — Required: Guarantor credit score at least 720, when PayNet MasterScore is provided". */
 export function renderRule(rule: Rule, vocab: RenderVocabulary, programName?: string | null): string {
-  const when = rule.appliesWhen === null ? '' : `, when ${renderCondition(rule.appliesWhen, vocab)}`;
-  return `${programName ? `${programName} — ` : ''}${LEAD[rule.severity]}: ${body(rule, vocab)}${when}`;
+  const { lead, body: text, when } = ruleParts(rule, vocab);
+  return `${programName ? `${programName} — ` : ''}${lead}: ${text}${when ? `, when ${when}` : ''}`;
 }

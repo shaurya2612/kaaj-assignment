@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useTestDb } from '../../../test/helpers';
+import { draftWithProvisionalField, useTestDb } from '../../../test/helpers';
 import { loadStartingData, seedStartingData } from '../../seed';
 import { loadCatalogContext } from '../catalog-context';
 
@@ -13,6 +13,12 @@ describe('loadCatalogContext', () => {
     const { vocabulary } = await loadCatalogContext(db);
     expect(vocabulary.field('credit.comparable_credit_ratio')).toEqual({ label: 'Comparable credit ratio', inputType: 'number', unit: 'ratio' });
     expect(vocabulary.field('nope.missing')).toBeUndefined();
+  });
+
+  it('includes a draft’s provisional questions only for that draft (D-056)', async () => {
+    const { policyVersionId, key } = await draftWithProvisionalField(db);
+    expect((await loadCatalogContext(db)).vocabulary.field(key)).toBeUndefined();
+    expect((await loadCatalogContext(db, policyVersionId)).vocabulary.field(key)).toMatchObject({ label: 'Owns home' });
   });
 
   it('labels codes using the taxonomy the field draws from', async () => {

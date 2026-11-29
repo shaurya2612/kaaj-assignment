@@ -10,4 +10,9 @@ describe('AppShell', () => {
     expect(screen.getByRole('link', { name: 'Policies' })).toBeInTheDocument();
     expect(screen.getByRole('radiogroup', { name: 'Colour theme' })).toBeInTheDocument();
   });
+
+  it('widens the page for reviewing, where the policy sits beside the requirements', () => {
+    renderApp(<AppShell />, { path: '/versions/:id', route: '/versions/v1' });
+    expect(screen.getByRole('main')).toHaveClass('max-w-[96rem]');
+  });
 });

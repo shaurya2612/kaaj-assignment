@@ -5,6 +5,7 @@ export * from './fields/field-definition';
 export * from './fields/catalog';
 export * from './fields/taxonomy';
 export * from './fields/us-states';
+export * from './fields/protected-terms';
 export * from './policy/rule';
 export * from './policy/policy';
 export * from './policy/check-catalog';

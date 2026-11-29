@@ -1,7 +1,8 @@
 /**
  * Candidate fields for a lender requirement (D-036, D-037). The model searches with the lender's own
  * words and its own description written with the PDF in view; the two rankings are merged. An exact
- * label match always comes first. Core, extended and derived fields are all searchable.
+ * label match always comes first. Core, extended and derived fields are all searchable; a draft's
+ * provisional questions are not (D-056).
  */
 import { normalizeTerm, type Embedder, type FieldTier, type InputType } from '@lender-match/core';
 import { sql } from 'drizzle-orm';
@@ -27,7 +28,7 @@ async function nearest(db: Database, vector: number[], limit: number): Promise<F
   const v = halfvecParam(vector);
   const rows = await db.execute<FieldMatch>(sql`
     SELECT ${COLUMNS}, false AS exact, 1 - (embedding <=> ${v}) AS score
-    FROM ${fieldDefinitions} WHERE embedding IS NOT NULL ORDER BY embedding <=> ${v} LIMIT ${limit}`);
+    FROM ${fieldDefinitions} WHERE embedding IS NOT NULL AND status = 'active' ORDER BY embedding <=> ${v} LIMIT ${limit}`);
   return rows.map((r) => ({ ...r, score: Math.round(Number(r.score) * 1000) / 1000 }));
 }
 
@@ -44,7 +45,7 @@ export async function searchFields(
   const [vectors, exact] = await Promise.all([
     embedder.embed(texts),
     db.execute<FieldMatch & { label_normalized: string }>(
-      sql`SELECT ${COLUMNS}, true AS exact, 1 AS score, label_normalized FROM ${fieldDefinitions} WHERE ${inList(sql`label_normalized`, labels)}`,
+      sql`SELECT ${COLUMNS}, true AS exact, 1 AS score, label_normalized FROM ${fieldDefinitions} WHERE status = 'active' AND ${inList(sql`label_normalized`, labels)}`,
     ),
   ]);
   let next = 0;

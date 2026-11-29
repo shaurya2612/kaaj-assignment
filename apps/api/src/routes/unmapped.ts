@@ -2,8 +2,9 @@
  * Resolve a clause in a draft (D-038, D-050): `dismissed` with a reason, `manual_check` (becomes an
  * underwriter-review rule), or `new_field` with a rule on an existing field (add the field first
  * with POST /field-definitions if it's new). Unresolved unmapped requirements block publishing.
+ * A decision can be undone while the version is a draft (D-054).
  */
-import { loadVersion, resolveClause, versionOfClause } from '@lender-match/db';
+import { loadVersion, reopenClause, resolveClause, versionOfClause } from '@lender-match/db';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { ApiDeps } from '../deps';
@@ -35,9 +36,25 @@ export const unmappedRoutes = (deps: ApiDeps): FastifyPluginAsyncZod => async (a
         return { id: request.params.id, resolution: body.resolution, resolvedRuleId };
       }
       const view = await loadVersion(deps.db, await versionOfClause(deps.db, request.params.id));
-      const rule = await checkedRule(deps, view, parseRule({ reviewStatus: 'edited', ...body.rule }, 'body.rule'), null, 'body.rule');
+      const rule = await checkedRule(deps, view, parseRule({ reviewStatus: 'edited', ...body.rule }, 'body.rule'), null, { prefix: 'body.rule' });
       const { resolvedRuleId } = await resolveClause(deps.db, request.params.id, { resolution: 'new_field', rule, note: body.note ?? null });
       return { id: request.params.id, resolution: body.resolution, resolvedRuleId };
+    },
+  );
+
+  app.post(
+    '/unmapped/:id/reopen',
+    {
+      schema: {
+        tags: ['unmapped'],
+        summary: 'Undo the decision on a clause; removes the rule it added. 409 if there is none',
+        params: IdParams,
+        response: { 200: z.object({ id: z.uuid(), resolution: z.null() }), ...errors(404, 409) },
+      },
+    },
+    async (request) => {
+      await reopenClause(deps.db, request.params.id);
+      return { id: request.params.id, resolution: null };
     },
   );
 };

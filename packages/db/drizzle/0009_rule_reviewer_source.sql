@@ -1,0 +1,1 @@
+ALTER TABLE "rules" ADD COLUMN "reviewer_source" text;

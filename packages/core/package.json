@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Policy schema and the pure matching engine. No I/O.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./browser": "./src/browser.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

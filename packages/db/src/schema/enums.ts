@@ -5,6 +5,7 @@ import {
   ENRICHMENT_SOURCES,
   EXTRACTION_STATUSES,
   FIELD_SCOPES,
+  FIELD_STATUSES,
   FIELD_TIERS,
   INPUT_TYPES,
   OPERATORS,
@@ -26,6 +27,7 @@ export const policyVersionStatusEnum = pgEnum('policy_version_status', POLICY_VE
 export const extractionStatusEnum = pgEnum('extraction_status', EXTRACTION_STATUSES);
 export const unmappedResolutionEnum = pgEnum('unmapped_resolution', UNMAPPED_RESOLUTIONS);
 export const fieldTierEnum = pgEnum('field_tier', FIELD_TIERS);
+export const fieldStatusEnum = pgEnum('field_status', FIELD_STATUSES);
 export const fieldScopeEnum = pgEnum('field_scope', FIELD_SCOPES);
 export const inputTypeEnum = pgEnum('input_type', INPUT_TYPES);
 export const enrichmentSourceEnum = pgEnum('enrichment_source', ENRICHMENT_SOURCES);

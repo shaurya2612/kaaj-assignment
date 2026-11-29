@@ -3,7 +3,8 @@
  * didn't finish, what went wrong, a way to try again, and the technical detail tucked away.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, RotateCw } from 'lucide-react';
+import { ArrowRight, Loader2, RotateCw } from 'lucide-react';
+import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -22,15 +23,16 @@ export function DraftSummary({ versionId }: { versionId: string }) {
   const flagged = v.rules.filter((r) => r.flags.length).length;
   const open = v.unmapped.filter((c) => c.category === 'unmapped' && !c.resolution).length;
   const facts = [
-    { value: v.rules.length, text: v.rules.length === 1 ? 'requirement found' : 'requirements found' },
-    { value: flagged, text: flagged === 1 ? 'needs a closer look' : 'need a closer look', tone: flagged ? 'text-flag' : '' },
-    { value: open, text: open === 1 ? 'sentence needs your decision' : 'sentences need your decision', tone: open ? 'text-flag' : '' },
+    { value: v.rules.length, text: v.rules.length === 1 ? 'policy rule found' : 'policy rules found' },
+    { value: flagged, text: 'flagged by checks', tone: flagged ? 'text-flag' : '' },
+    { value: open, text: open === 1 ? 'sentence without a rule' : 'sentences without a rule', tone: open ? 'text-flag' : '' },
   ];
   return (
     <Card className="gap-4 bg-success-soft/50 shadow-none">
       <CardHeader>
         <CardTitle>
-          Draft {v.versionNo} is ready{v.programs.length ? `, with ${plural(v.programs.length, 'program', 'programs')}` : ''}.
+          {v.status === 'draft' ? `Draft ${v.versionNo} is ready` : `Version ${v.versionNo} is ${v.status === 'published' ? 'published' : 'replaced by a newer one'}`}
+          {v.programs.length ? `, with ${plural(v.programs.length, 'program', 'programs')}` : ''}.
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -43,6 +45,12 @@ export function DraftSummary({ versionId }: { versionId: string }) {
             </div>
           ))}
         </dl>
+        <Button asChild className="mt-6">
+          <Link to={`/versions/${versionId}`}>
+            {v.status === 'draft' ? 'Review the draft' : 'Open the policy'}
+            <ArrowRight className="size-4" />
+          </Link>
+        </Button>
       </CardContent>
     </Card>
   );
