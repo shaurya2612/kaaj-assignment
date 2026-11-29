@@ -4,6 +4,7 @@
  * reviewer can select what's shown and act on it at once (D-061), or add a rule of their own (D-059).
  */
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { Program, ReviewRule } from '@/lib/api-types';
@@ -15,6 +16,8 @@ import { RuleFilterDialog } from './rule-filter-dialog';
 import { filterCount, matchesFilters, NO_FILTERS, type RuleFilters } from './rule-filters';
 import { RuleGroups } from './rule-groups';
 import { needsLook } from './rule-parts';
+import { matchesSearch } from './rule-search';
+import { RuleSearchBox } from './rule-search-box';
 import { useBulkReview } from './use-bulk-review';
 
 type Tab = 'all' | 'flagged' | 'pending';
@@ -27,15 +30,18 @@ const TABS: Record<Tab, (r: ReviewRule) => boolean> = {
 type Props = { rules: ReviewRule[]; programs: Program[]; catalog: Catalog; versionId: string; documentId: string | null; readOnly: boolean };
 
 export function RuleList({ rules, programs, catalog, versionId, documentId, readOnly }: Props) {
-  const [tab, setTab] = useState<Tab>('all');
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(params.get('show') === 'flagged' ? 'flagged' : 'all');
   const [filters, setFilters] = useState<RuleFilters>(NO_FILTERS);
+  const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const bulk = useBulkReview(versionId);
-  const filtered = rules.filter((r) => matchesFilters(r, filters));
+  const programName = (key: string | null) => programs.find((p) => p.key === key)?.name ?? null;
+  const filtered = rules.filter((r) => matchesFilters(r, filters) && matchesSearch(r, query, catalog, programName(r.program)));
   const shown = filtered.filter(TABS[tab]).sort((a, b) => Number(needsLook(b)) - Number(needsLook(a)));
   // Only what's shown stays selected, so a bulk action never touches a rule the reviewer can't see.
   const chosen = shown.filter((r) => selected.has(r.id));
-  const narrowed = tab !== 'all' || filterCount(filters) > 0;
+  const narrowed = tab !== 'all' || filterCount(filters) > 0 || query.trim() !== '';
   const select = (id: string, on: boolean) => setSelected((s) => new Set(on ? [...s, id] : [...s].filter((x) => x !== id)));
 
   return (
@@ -45,6 +51,7 @@ export function RuleList({ rules, programs, catalog, versionId, documentId, read
         rule) and act on them together. <strong className="font-medium text-foreground">Flagged by checks</strong> shows rules the automatic checks think may
         not match their sentence.
       </TabIntro>
+      <RuleSearchBox value={query} onChange={setQuery} />
       <div className="flex flex-wrap items-center gap-3">
         <ToggleGroup type="single" variant="outline" size="sm" value={tab} onValueChange={(v) => v && setTab(v as Tab)} aria-label="Show">
           <ToggleGroupItem value="all">All {filtered.length}</ToggleGroupItem>
@@ -69,7 +76,14 @@ export function RuleList({ rules, programs, catalog, versionId, documentId, read
       )}
       <RuleGroups rules={shown} programs={programs} catalog={catalog} versionId={versionId} readOnly={readOnly} showEmpty={!narrowed} selected={selected} onSelect={select} />
       {!shown.length &&
-        (filterCount(filters) ? (
+        (query.trim() ? (
+          <p className="text-sm text-muted-foreground">
+            No policy rules match “{query.trim()}”.{' '}
+            <Button variant="link" className="h-auto p-0" onClick={() => setQuery('')}>
+              Clear the search
+            </Button>
+          </p>
+        ) : filterCount(filters) ? (
           <p className="text-sm text-muted-foreground">
             No policy rules match these filters.{' '}
             <Button variant="link" className="h-auto p-0" onClick={() => setFilters(NO_FILTERS)}>

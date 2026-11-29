@@ -73,6 +73,31 @@ describe('RuleList', () => {
     expect(screen.getByText('1 of 1 selected')).toBeInTheDocument();
   });
 
+  it('searches the rules by their words, program or PDF sentence, and says when nothing matches', async () => {
+    list();
+    const search = screen.getByRole('searchbox', { name: 'Search policy rules' });
+    await userEvent.type(search, 'credit score');
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(screen.getByRole('radio', { name: 'All 1' })).toBeInTheDocument();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'established');
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+    await userEvent.clear(search);
+    await userEvent.type(search, 'boats');
+    expect(screen.getByText('No policy rules match “boats”.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear the search' }));
+    expect(screen.getAllByRole('article')).toHaveLength(3);
+  });
+
+  it('opens on the flagged rules when the address asks for them', () => {
+    renderApp(<RuleList rules={VERSION.rules} programs={VERSION.programs} catalog={catalog} versionId="v1" documentId="d1" readOnly={false} />, {
+      path: '/lenders/versions/:id',
+      route: '/lenders/versions/v1?show=flagged',
+    });
+    expect(screen.getByRole('radio', { name: 'Flagged by checks 1', checked: true })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+  });
+
   it('says when the filters match nothing, and clears them', async () => {
     list();
     await userEvent.click(screen.getByRole('button', { name: 'Filters' }));

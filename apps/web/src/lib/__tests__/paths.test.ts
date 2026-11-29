@@ -16,6 +16,8 @@ describe('paths', () => {
     expect(lenderPaths.detailPattern).toBe('/lenders/:id');
     expect(lenderPaths.review('v1')).toBe('/lenders/versions/v1');
     expect(lenderPaths.reviewPattern).toBe('/lenders/versions/:id');
+    expect(lenderPaths.publish('v1')).toBe('/lenders/versions/v1/publish');
+    expect(lenderPaths.publishPattern).toBe('/lenders/versions/:id/publish');
   });
 
   it('builds business portal routes and patterns', () => {

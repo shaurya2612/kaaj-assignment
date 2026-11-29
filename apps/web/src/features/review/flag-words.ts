@@ -22,7 +22,7 @@ const TITLES: Record<string, string> = {
   number_not_in_quote: 'A number isn’t in the quote',
   out_of_range: 'A value looks out of range',
   not_whole_number: 'A value should be a whole number',
-  min_above_max: 'Two policy rules contradict each other',
+  contradicts: 'Contradicts another policy rule',
   invalid_option: 'An option isn’t recognised',
   reads_differently: 'May not match the policy’s wording',
   wording_soft: 'The policy may mean this as a preference',

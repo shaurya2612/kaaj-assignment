@@ -1,12 +1,5 @@
 /** How a change since the published version is said to a reviewer (D-048, D-060). */
-import type { PolicyDiff, ProgramField, RuleField } from '@lender-match/core';
-
-export const RULE_FIELD_WORD: Record<RuleField, string> = {
-  value: 'the limit or list',
-  severity: 'how strict it is',
-  whenMissing: 'what happens when the answer is missing',
-  message: 'the note shown with it',
-};
+import type { PolicyDiff, ProgramField } from '@lender-match/core';
 
 export const PROGRAM_FIELD_WORD: Record<ProgramField, string> = {
   rank: 'its order',

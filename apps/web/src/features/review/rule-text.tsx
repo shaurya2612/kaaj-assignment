@@ -2,13 +2,14 @@
  * A policy rule as reviewers read it (D-044, D-057): its strictness as a pill (Required, Preferred,
  * Documents, Pricing, Underwriter review) with what each means, then what it checks and when.
  */
-import { ruleParts } from '@lender-match/core/browser';
+import { lookupGrid, ruleParts } from '@lender-match/core/browser';
 import type { Rule } from '@lender-match/core';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { RenderVocabulary } from '@lender-match/core/browser';
 import { cn } from '@/lib/utils';
 import { HINTS, SectionLabel } from './labels';
+import { isLookup, LookupView } from './lookup-view';
 
 export const SEVERITY: Record<Rule['severity'], { label: string; meaning: string; tone: string }> = {
   hard: { label: 'Required', meaning: 'An application that doesn’t meet this isn’t eligible for this lender.', tone: 'bg-primary text-primary-foreground' },
@@ -38,9 +39,10 @@ export function SeverityPill({ severity }: { severity: Rule['severity'] }) {
 
 type Props = { rule: Rule; vocab: RenderVocabulary; programName?: string | null; muted?: boolean };
 
-/** Pill, then "Guarantor credit score at least 700", then "when …" on its own line. */
+/** Pill, then "Guarantor credit score at least 700", then "when …" on its own line; a table rule shows its table. */
 export function RuleText({ rule, vocab, programName, muted }: Props) {
-  const { body, when } = ruleParts(rule, vocab);
+  const { when } = ruleParts(rule, vocab);
+  const body = isLookup(rule) ? lookupGrid(rule.field, rule.value, vocab).title : ruleParts(rule, vocab).body;
   return (
     <div className={cn('space-y-1', muted && 'opacity-75')}>
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -49,6 +51,7 @@ export function RuleText({ rule, vocab, programName, muted }: Props) {
         <span className="font-medium text-pretty">{body}</span>
       </p>
       {when && <p className="text-sm text-muted-foreground">when {when}</p>}
+      {isLookup(rule) && <LookupView rule={rule} vocab={vocab} className="mt-2" />}
     </div>
   );
 }

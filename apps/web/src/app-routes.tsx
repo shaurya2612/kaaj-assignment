@@ -24,6 +24,7 @@ export function AppRoutes() {
         <Route path="upload" element={<UploadPage />} />
         <Route path="uploads/:id" element={<DocumentPage />} />
         <Route path="versions/:id" element={<ReviewPage />} />
+        <Route path="versions/:id/publish" element={<ReviewPage publishing />} />
         <Route path=":id" element={<LenderPage />} />
       </Route>
       <Route path="businesses" element={<BusinessShell />}>
