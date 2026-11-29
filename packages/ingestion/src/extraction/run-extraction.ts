@@ -26,7 +26,7 @@ export class ExtractionError extends Error {
   override name = 'ExtractionError';
 }
 
-export const DEFAULT_OPTIONS: ExtractionOptions = { model: process.env.OPENAI_MODEL ?? 'gpt-6-luna', reasoningEffort: 'medium', maxRounds: 5 };
+export const DEFAULT_OPTIONS: ExtractionOptions = { model: process.env.OPENAI_MODEL ?? 'gpt-6-luna', reasoningEffort: 'medium', maxRounds: 2 };
 
 export async function runExtraction(
   deps: { client: ExtractionClient; tools: ExtractionTools; options?: Partial<ExtractionOptions> },

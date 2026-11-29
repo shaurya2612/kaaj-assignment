@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newLender, newVersion, useTestDb } from '../../../test/helpers';
+import { programs } from '../../schema';
 import { createLenderRepo } from '../lender-repo';
 
 describe('createLenderRepo', () => {
@@ -42,5 +43,18 @@ describe('createLenderRepo', () => {
   it('404s for an unknown lender, and has no published version for a new one', async () => {
     await expect(repo.versions('00000000-0000-4000-8000-000000000000')).rejects.toMatchObject({ name: 'NotFoundError' });
     expect(await repo.publishedVersionId((await newLender(db, 'new')).id)).toBeNull();
+  });
+
+  it('returns program names from the published version in rank order, ignoring drafts (D-056, D-098)', async () => {
+    const lender = await newLender(db, 'tiered');
+    const pub = await newVersion(db, lender.id, 1, 'published');
+    const draft = await newVersion(db, lender.id, 2, 'draft');
+    await db.insert(programs).values([
+      { policyVersionId: pub.id, key: 'tier_2', name: 'Tier 2', rank: 2 },
+      { policyVersionId: pub.id, key: 'tier_1', name: 'Tier 1', rank: 1 },
+      { policyVersionId: draft.id, key: 'draft_only', name: 'Draft Only', rank: 1 },
+    ]);
+    expect(await repo.publishedProgramNames(lender.id)).toEqual(['Tier 1', 'Tier 2']);
+    expect(await repo.publishedProgramNames((await newLender(db, 'unpublished')).id)).toEqual([]);
   });
 });

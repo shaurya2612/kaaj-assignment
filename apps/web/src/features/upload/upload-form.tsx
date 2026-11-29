@@ -2,9 +2,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { useLenders } from '@/features/lenders/use-lenders';
 import { api, type LenderChoice } from '@/lib/api';
 import { friendlyError } from '@/lib/friendly-error';
 import { lenderPaths } from '@/lib/paths';
@@ -18,7 +19,11 @@ function lenderHint(lender: LenderChoice | null): string {
 }
 
 export function UploadForm() {
-  const [lender, setLender] = useState<LenderChoice | null>(null);
+  const [params] = useSearchParams();
+  const presetId = params.get('lender');
+  const preset = useLenders().data?.find((l) => l.id === presetId);
+  const [picked, setPicked] = useState<LenderChoice | null | undefined>(undefined);
+  const lender: LenderChoice | null = picked !== undefined ? picked : preset ? { kind: 'existing', id: preset.id, name: preset.name } : null;
   const [file, setFile] = useState<File | null>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -45,7 +50,7 @@ export function UploadForm() {
         <label htmlFor="lender" className="text-sm font-medium">
           Lender
         </label>
-        <LenderPicker id="lender" value={lender} onChange={setLender} />
+        <LenderPicker id="lender" value={lender} onChange={setPicked} />
         <p className="text-sm text-muted-foreground">{lenderHint(lender)}</p>
       </div>
       <div className="space-y-2">

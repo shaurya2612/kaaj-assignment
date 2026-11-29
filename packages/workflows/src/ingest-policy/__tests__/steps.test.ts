@@ -35,6 +35,7 @@ async function setup(run: Partial<ExtractionRun> = {}) {
     promptFields: vi.fn(async () => []),
     catalog: vi.fn(async () => catalog),
     lenderName: vi.fn(async (id: string) => (id === 'acme' ? 'Acme Capital' : null)),
+    publishedProgramNames: vi.fn(async (id: string) => (id === 'acme' ? ['Tier 1', 'Tier 2'] : [])),
     extract: vi.fn<IngestDeps['extract']>(async () => ({ output: example, model: 'luna', promptVersion: 'v2', rounds: [], toolCalls: [], totalMs: 1000 })),
     verify: vi.fn<IngestDeps['verify']>(async () => [{ index: 0, agrees: false, reason: 'reads as 680' }]),
     saveDraft: vi.fn<IngestDeps['saveDraft']>(async () => ({ policyVersionId: 'v1', lenderId: 'l1', versionNo: 1, created: true })),
@@ -60,12 +61,13 @@ describe('llmExtractStep', () => {
     expect(state.rawOutput).toBe(example);
   });
 
-  it("gives the model the name of the lender the document is filed under (D-051)", async () => {
+  it("gives the model the name and published program names of the lender the document is filed under (D-051, D-098)", async () => {
     const { deps, input } = await setup();
     await extractTextStep(deps, input);
     deps.documents.repo.docs[0]!.lenderId = 'acme';
     await llmExtractStep(deps, input);
     expect(deps.extract.mock.calls[0]![0].doc.lenderName).toBe('Acme Capital');
+    expect(deps.extract.mock.calls[0]![0].doc.existingPrograms).toEqual(['Tier 1', 'Tier 2']);
   });
 
   it('reuses saved output instead of calling the model again (D-049)', async () => {

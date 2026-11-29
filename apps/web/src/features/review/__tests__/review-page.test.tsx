@@ -35,6 +35,7 @@ describe('ReviewPage', () => {
     stubApi({ ...reviewApi(), ...diffApi() });
     open();
     expect(await screen.findByRole('link', { name: 'All versions of Cedar Medical Finance' })).toHaveAttribute('href', '/lenders/l1');
+    expect(screen.getByRole('link', { name: 'Upload PDF' })).toHaveAttribute('href', '/lenders/upload?lender=l1');
     expect(screen.getByRole('link', { name: 'Review and publish' })).toHaveAttribute('href', '/lenders/versions/v1/publish');
     cleanup();
     renderApp(<ReviewPage publishing />, { path: '/lenders/versions/:id/publish', route: '/lenders/versions/v1/publish' });
@@ -66,6 +67,7 @@ describe('ReviewPage', () => {
     expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Review and publish' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Upload PDF' })).not.toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Continue draft 3' })).toBeInTheDocument();
   });
 

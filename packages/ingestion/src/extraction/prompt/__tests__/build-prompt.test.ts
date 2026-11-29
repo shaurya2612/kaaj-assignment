@@ -36,4 +36,18 @@ describe('buildInput', () => {
     expect(text).toMatchObject({ type: 'input_text' });
     expect((text as { text: string }).text).toBe('Lender: Acme\n\nPage text (copy quotes from here):\n\n---- Page 1 ----\nFICO 700\n\n---- Page 2 ----\nFAQ');
   });
+
+  it('lists existing published program names when re-uploading for an existing lender (D-098)', () => {
+    const [msg] = buildInput({
+      filename: 'a.pdf',
+      pdf: new Uint8Array([37, 80, 68, 70]),
+      pages: [{ page: 1, text: 'FICO 700' }],
+      lenderName: 'Acme',
+      existingPrograms: ['Tier 1', 'Tier 2'],
+    });
+    const text = (msg!.content[1] as { text: string }).text;
+    expect(text).toContain('Lender: Acme');
+    expect(text).toContain('Existing published programs for this lender');
+    expect(text).toContain('Tier 1, Tier 2');
+  });
 });

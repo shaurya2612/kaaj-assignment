@@ -1,7 +1,7 @@
 /** Lenders and their versions, for the lenders page. */
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import type { Database } from '../client';
-import { lenders, policyDocuments, policyVersions } from '../schema';
+import { lenders, policyDocuments, policyVersions, programs } from '../schema';
 import { ConflictError, NotFoundError } from './versions/errors';
 
 export type VersionSummary = Pick<
@@ -67,6 +67,16 @@ export function createLenderRepo(db: Database) {
         .from(policyVersions)
         .where(and(eq(policyVersions.lenderId, lenderId), eq(policyVersions.status, 'published')));
       return row?.id ?? null;
+    },
+    /** Program names on the lender's published version (never drafts, D-056), in rank order (D-098). */
+    async publishedProgramNames(lenderId: string): Promise<string[]> {
+      const rows = await db
+        .select({ name: programs.name })
+        .from(programs)
+        .innerJoin(policyVersions, eq(programs.policyVersionId, policyVersions.id))
+        .where(and(eq(policyVersions.lenderId, lenderId), eq(policyVersions.status, 'published')))
+        .orderBy(asc(programs.rank), asc(programs.name));
+      return rows.map((r) => r.name);
     },
   };
 }

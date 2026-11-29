@@ -4,12 +4,10 @@
  */
 import { type FieldTier, type InputType } from '@lender-match/core';
 import {
-  browseTaxonomy,
   createDocumentRepo,
   createExtractionRunRepo,
   createLenderRepo,
   fieldDefinitions,
-  listFields,
   loadCatalogContext,
   refreshEmbeddings,
   saveDraftVersion,
@@ -33,14 +31,13 @@ export function createIngestDeps(db: Database, client: OpenAI = new OpenAI()): I
     },
     catalog: () => loadCatalogContext(db),
     lenderName: async (id) => (await createLenderRepo(db).get(id).catch(() => null))?.name ?? null,
+    publishedProgramNames: (id) => createLenderRepo(db).publishedProgramNames(id),
     async extract(input) {
       // New codes or fields since the last run need vectors before the tools can find them (D-037).
       await refreshEmbeddings(db, embedder);
       const tools = {
         searchTaxonomy: (q: Parameters<typeof searchTaxonomy>[2]) => searchTaxonomy(db, embedder, q),
-        browseTaxonomy: (kind: Parameters<typeof browseTaxonomy>[1], parent: Parameters<typeof browseTaxonomy>[2]) => browseTaxonomy(db, kind, parent),
         searchFields: (q: Parameters<typeof searchFields>[2]) => searchFields(db, embedder, q),
-        listFields: (group: Parameters<typeof listFields>[1]) => listFields(db, group),
       };
       return runExtraction({ client, tools }, input);
     },

@@ -16,9 +16,7 @@ function scriptedClient(responses: object[]) {
 }
 const tools: ExtractionTools = {
   searchTaxonomy: async () => [{ code: 'cannabis' }],
-  browseTaxonomy: async () => [],
   searchFields: async () => [],
-  listFields: async () => [],
 };
 
 describe('runExtraction', () => {
@@ -38,7 +36,7 @@ describe('runExtraction', () => {
 
   it('switches tools off on the last allowed round so the model has to answer', async () => {
     const { client, requests } = scriptedClient([
-      { id: 'r1', model: 'm', output: [toolCall('list_fields', { group: 'credit' })], usage },
+      { id: 'r1', model: 'm', output: [toolCall('search_fields', { queries: [{ phrase: 'PayNet', description: null }] })], usage },
       answer('{}'),
     ]);
     await runExtraction({ client, tools, options: { maxRounds: 2 } }, { doc, fields });

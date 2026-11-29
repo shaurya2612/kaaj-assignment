@@ -5,7 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { browseTaxonomy, createDocumentRepo, type Database, fieldDefinitions, listFields, refreshEmbeddings, searchFields, searchTaxonomy } from '@lender-match/db';
+import { createDocumentRepo, type Database, fieldDefinitions, refreshEmbeddings, searchFields, searchTaxonomy } from '@lender-match/db';
 import { createLocalStorage, createOpenAIEmbedder, extractDocumentText, runExtraction, storageDirFromEnv, storeDocument } from '@lender-match/ingestion';
 import OpenAI from 'openai';
 
@@ -26,9 +26,7 @@ export async function extractPdf(db: Database, file: string, opts: ExtractOption
       client,
       tools: {
         searchTaxonomy: (q) => searchTaxonomy(db, embedder, q),
-        browseTaxonomy: (kind, parent) => browseTaxonomy(db, kind, parent),
         searchFields: (q) => searchFields(db, embedder, q),
-        listFields: (group) => listFields(db, group),
       },
       options: { ...(opts.effort ? { reasoningEffort: opts.effort } : {}), ...(opts.model ? { model: opts.model } : {}) },
     },
