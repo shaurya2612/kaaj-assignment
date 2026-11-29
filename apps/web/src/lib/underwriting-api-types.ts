@@ -90,3 +90,18 @@ export type LenderFollowUpResponse = {
   lenderName: string;
   questions: { field: string; unlocksProgram: string; unlocksRank: number; hard: boolean; definition: Field | null }[];
 };
+
+/** The business page's questions worth answering, across its open loan requests (D-094). */
+export type BusinessQuestions = {
+  businessId: string;
+  checkedRequests: number;
+  checking: boolean;
+  questions: { field: string; score: number; lendersAffected: number; requests: number; reason: string; definition: Field | null }[];
+};
+
+export type SavedBusinessAnswers = {
+  savedKeys: string[];
+  affectedLenderIds: string[];
+  rechecked: { applicationId: string; runId: string }[];
+  skipped: string[];
+};
