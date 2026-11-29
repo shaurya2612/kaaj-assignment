@@ -6,41 +6,21 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { browseTaxonomy, createDb, createDocumentRepo, fieldDefinitions, listFields, loadCatalogContext, refreshEmbeddings, searchFields, searchTaxonomy } from '@lender-match/db';
-import { createLocalStorage, createOpenAIEmbedder, extractDocumentText, runExtraction, storageDirFromEnv, storeDocument, toPolicy } from '@lender-match/ingestion';
+import { createDb, loadCatalogContext } from '@lender-match/db';
+import { toPolicy } from '@lender-match/ingestion';
 import { checkAndPrint } from './check-extraction';
-import OpenAI from 'openai';
+import { extractPdf } from './extract-pdf';
 import { printScore } from './print-score';
 
 const { positionals, values } = parseArgs({ allowPositionals: true, options: { expected: { type: 'string' }, lender: { type: 'string' }, effort: { type: 'string' }, model: { type: 'string' } } });
 const file = resolve(process.env.INIT_CWD ?? process.cwd(), positionals[0] ?? '');
 const { db, close } = createDb();
 try {
-  const deps = { repo: createDocumentRepo(db), storage: createLocalStorage(storageDirFromEnv()) };
-  const bytes = new Uint8Array(readFileSync(file));
-  const { document } = await storeDocument(deps, { filename: basename(file), bytes });
-  const { pages } = await extractDocumentText(deps, document.id);
-  const embedder = createOpenAIEmbedder();
-  const client = new OpenAI();
-  const refreshed = await refreshEmbeddings(db, embedder);
-  const fields = await db.select().from(fieldDefinitions);
-  console.log(`${basename(file)}: ${pages.length} page(s); ${fields.length} fields; ${refreshed} vectors refreshed. Extracting…`);
-
-  const result = await runExtraction(
-    {
-      client,
-      tools: {
-        searchTaxonomy: (q) => searchTaxonomy(db, embedder, q),
-        browseTaxonomy: (kind, parent) => browseTaxonomy(db, kind, parent),
-        searchFields: (q) => searchFields(db, embedder, q),
-        listFields: (group) => listFields(db, group),
-      },
-      options: {
-        ...(values.effort ? { reasoningEffort: values.effort as 'low' | 'medium' | 'high' } : {}),
-        ...(values.model ? { model: values.model } : {}),
-      },
-    },
-    { doc: { filename: basename(file), pdf: bytes, pages, lenderName: values.lender ?? null }, fields },
+  const { result, pages, client } = await extractPdf(
+    db,
+    file,
+    { lender: values.lender ?? null, effort: values.effort as 'low' | 'medium' | 'high' | undefined, model: values.model },
+    console.log,
   );
   const ctx = await loadCatalogContext(db);
   const { policy, issues } = toPolicy(result.output, ctx.checklist);
