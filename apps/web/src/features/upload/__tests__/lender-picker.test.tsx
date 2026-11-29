@@ -2,11 +2,12 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { renderApp, stubApi } from '../../../../test/render';
+import { lender, version } from '../../../../test/lenders';
 import { LenderPicker } from '../lender-picker';
 
 const lenders = [
-  { id: 'l1', slug: 'harbor-point', name: 'Harbor Point Leasing', publishedVersion: { versionNo: 1 }, versions: [] },
-  { id: 'l2', slug: 'cedar', name: 'Cedar Medical Finance', publishedVersion: null, versions: [] },
+  lender({ id: 'l1', name: 'Harbor Point Leasing', versions: [version({ id: 'h1', versionNo: 1, status: 'published' })] }),
+  lender({ id: 'l2', name: 'Cedar Medical Finance' }),
 ];
 
 describe('LenderPicker', () => {

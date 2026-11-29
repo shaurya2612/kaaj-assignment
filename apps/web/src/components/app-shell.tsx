@@ -19,7 +19,10 @@ export function AppShell() {
           </Link>
           <nav className="flex items-center gap-1">
             <NavLink to="/" end className={navClass}>
-              Policies
+              Upload
+            </NavLink>
+            <NavLink to="/lenders" className={navClass}>
+              Lenders
             </NavLink>
           </nav>
           <div className="ml-auto">

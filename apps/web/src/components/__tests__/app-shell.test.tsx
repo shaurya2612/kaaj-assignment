@@ -7,7 +7,8 @@ describe('AppShell', () => {
   it('shows the product name, navigation and the theme control', () => {
     renderApp(<AppShell />);
     expect(screen.getByRole('link', { name: /Lender Match/ })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('link', { name: 'Policies' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Upload' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Lenders' })).toHaveAttribute('href', '/lenders');
     expect(screen.getByRole('radiogroup', { name: 'Colour theme' })).toBeInTheDocument();
   });
 
