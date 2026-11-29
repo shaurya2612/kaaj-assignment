@@ -84,6 +84,41 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-089 — Answers are checked before saving, and a check that stops on missing answers links to where they go  (2026-11-29)
+- **Area:** ui / api / data
+- **Decision:**
+  - **One set of answer rules** (`packages/core/src/applications/answer-rules.ts`), used by the forms in the browser and by the API (`validateFieldValues`), so both give the same plain message:
+    - **Credit score** stays within the **base FICO range, 300–850**, as `guarantor.fico` already set. Industry-specific FICO scores (Auto, Bankcard) run 250–900, but the lender policies quote base scores.
+    - **Numbers and amounts are never negative,** even on questions that set no minimum, such as years licensed and trucks operated.
+    - **Dates can't be in the future.** Every date we ask is a past event: when a business started, when a bankruptcy ended.
+    - **A model year can be up to next year,** through a new `validation.maxFromCurrentYear` (1 for `equipment.year`).
+    - **PayNet keeps only "0 or more".** Public sources disagree on its scale (500–800 is the most quoted), so no maximum is invented.
+    - **Messages** read like "Enter a number from 300 to 850.", "This date can't be in the future." and "Answer this question."
+  - **Required answers:**
+    - Core questions that apply are required, except PayNet and the bankruptcy discharge date, which are optional by design (D-080).
+    - The new-business form, the loan request form and both edit forms block saving and mark each problem. A count at the top says "N answers need attention. Nothing has been saved yet."
+    - Native browser validation is off, so the plain messages always show.
+  - **The loan request form asks for missing profile answers:** a "Still needed from the business profile" card holds any required profile answers the business lacks. They're saved to the business before the request, so the check can't stop on them.
+  - **When a check stops on missing answers:**
+    - The page says "Lenders weren't checked: N answers are missing" and gives a button for each page with missing answers: **Add business details** and **Add loan details**. The questions aren't listed in the notice.
+    - The button opens the edit page with those questions highlighted.
+    - If only business details were missing, saving them checks lenders and returns to the loan request.
+    - The run's own message is one sentence: "2 answers are missing: A and B. Answer them, then check lenders again."
+  - **Two new edit pages:** **Edit business details** (`/businesses/:id/edit`) and **Edit loan request** (`/businesses/:id/applications/:appId/edit`, which checks lenders again on save). They're linked from the business page and the loan request header. Only changed answers are sent, and a cleared answer is sent as a clear.
+- **Alternatives considered:**
+  - listing the missing questions in the failed-check notice and answering them there (tried; the user preferred a link to the page they belong on);
+  - per-field browser validation;
+  - accepting the industry FICO range of 250–900;
+  - a maximum PayNet score.
+- **Why:**
+  - **User direction:** a future start date and empty answers passed the forms, and a failed check showed a run-on sentence with no way forward.
+  - **Shared rules:** they keep the browser and the API from disagreeing.
+- **Consequences:**
+  - The API's validation messages changed from "must be at least 300" to plain sentences.
+  - Existing databases pick up the model-year limit on the next `pnpm db:seed`.
+  - A deal without a personal guarantor still asks the guarantor questions on the business profile form, which doesn't know the deal yet.
+- **Source:** user direction; FICO ranges: [Experian, credit score ranges](https://www.experian.com/blogs/ask-experian/credit-score-ranges/), [myFICO, FICO Score versions](https://www.myfico.com/legal/fico-score-versions); PayNet range: [Credit Strong](https://www.creditstrong.com/what-is-a-good-paynet-score/)
+
 ### D-088 — Follow-up questions on screen: ranked panels, a per-lender dialog, and Withdraw  (2026-11-29)
 - **Area:** ui / matching
 - **Decision:** Puts D-015, D-080 and D-084 on screen:
