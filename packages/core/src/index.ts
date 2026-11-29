@@ -15,3 +15,4 @@ export * from './policy/stable-json';
 export * from './policy/diff-policies';
 export * from './search';
 export * from './policy/render';
+export * from './matching';
