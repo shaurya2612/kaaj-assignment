@@ -84,6 +84,23 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-087 — The results page during a check, after edited answers, and after a lender's policy change  (2026-11-29)
+- **Area:** ui
+- **Decision:** Builds on D-085 and D-086. On the loan request page:
+  - **While a check runs:** a banner shows "Checking 5 lenders… 3 done". If earlier results exist, they stay on screen, and the banner says they're from the last finished check. A first check says results appear when every lender has been checked. There are no partial results.
+  - **Edited answers:** when answers changed after the results were worked out, an amber notice names them by label, counting any without a label instead of showing a field key. It offers **Check lenders again**.
+  - **Checking again:** a submitted request offers **Check lenders again** in its header while no check is running. The changed-answers notice carries the button instead, so it appears once. A withdrawn request offers nothing. After a failed check, the red banner explains it and no empty results box contradicts it.
+  - **A failed lender's card** shows its message once and no fit score.
+  - **A lender's policy change:** a card whose result changed after a policy re-check says "Updated after <lender> changed its policy on <date>." Each card lists its earlier results under a collapsed "Earlier results (N)", in plain words.
+  - **Failed checks:** the "Could not check" group tells the reviewer to check lenders again to retry.
+- **Alternatives considered:**
+  - streaming each lender's result in as it finishes;
+  - checking again automatically whenever an answer changes;
+  - a separate history page.
+- **Why:** Results must always come from one finished check, as D-086 requires. A reviewer who edits an answer needs to know the results no longer match it, and an amber notice is the colour this app uses for things needing attention (D-052).
+- **Consequences:** A failed lender is retried with a full new check. A per-lender retry is left out.
+- **Source:** implementation finding; user direction (re-checks and plain language)
+
 ### D-086 — Results come from finished checks only; a scoped check waits for a running one; demo failures are opt-in  (2026-11-29)
 - **Area:** matching / workflow / api
 - **Decision:** Fixes found when reviewing the underwriting work (D-083, D-084):
@@ -105,6 +122,19 @@ Newest first. Each entry uses this format:
   - **Shared servers:** anyone could make real checks fail on one.
 - **Consequences:** A newly submitted loan request shows no results until its first check finishes. The screen shows progress from `checking` instead. A follow-up answer sent during a check has to be sent again after it finishes.
 - **Source:** implementation finding (review of the underwriting work)
+
+### D-085 — Business portal screens: registry-driven forms, live run progress, and plain-language match cards  (2026-11-29)
+- **Area:** ui
+- **Decision:** Builds the `/businesses/*` portal screens from the active field catalog and shadcn/ui components using only `src/index.css` colour tokens:
+  - **`FieldInput` & `FieldFormList`:** renders one plain-language control per field type (number, currency, percent, date, yes/no toggle, searchable Command popover for US states / industry / equipment taxonomies / enums) and hides fields whose `askWhen` evaluates false via `isFieldAsked` from `@lender-match/core/browser`.
+  - **Intake flow:** `/businesses/new` asks only core `profile` questions grouped into Business details, Personal guarantor, and Business credit; `/businesses/:id/applications/new` asks only core `deal` questions and immediately submits underwriting (`Check lenders`).
+  - **Results page (`/businesses/:id/applications/:appId`):** polls `GET /runs/:id` while checking (`"Checking N lenders… M done"`), groups results into **Eligible**, **Needs more information** (amber `flag` token), **Not eligible** (red `destructive` token), and **Could not check**, shows a `0–100` fit-score meter (with `"Provisional"` badge when applicable), expandable plain-language criteria with quoted PDF sentences and page numbers, `"The lender will also ask for"`, `"Also noted by this lender"`, and a collapsed `"Details for support"` disclosure (D-052, D-057).
+- **Alternatives considered:**
+  - hand-coding static form inputs per field;
+  - showing one giant profile + deal form on every loan request.
+- **Why:** Registry-driven inputs stay automatically in sync as reviewers add new extended fields (D-055), and reusing business profiles keeps repeat loan requests short (D-030).
+- **Consequences:** Extended follow-up sections, per-lender confirmation dialogs, policy-update banners, and withdrawal plug directly into `BusinessDetailPage`, `ApplicationPage`, and `ResultGroups`.
+- **Source:** user direction; brief (loan application form, application detail view, matched/unmatched criteria with reasoning); D-052, D-057
 
 ### D-084 — Automated diff-scoped re-checking when a lender publishes a new policy version  (2026-11-29)
 - **Area:** workflow / matching
