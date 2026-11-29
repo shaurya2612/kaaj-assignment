@@ -61,4 +61,21 @@ describe('explainCriterion', () => {
       'Needs Guarantor credit score to check: Guarantor credit score at least 700.',
     );
   });
+
+  it('namespaces industry and equipment taxonomy labels by field optionsSource', () => {
+    const sharedCodeVocab = buildVocabulary(
+      [
+        f({ key: 'business.industry', label: 'Industry', inputType: 'select', optionsSource: 'taxonomy:industry' }),
+        f({ key: 'equipment.type', label: 'Equipment type', inputType: 'select', optionsSource: 'taxonomy:equipment', scope: 'deal' }),
+      ],
+      {
+        industries: [{ code: 'logging', label: 'Logging business', parent: null, synonyms: [], description: null }],
+        equipmentTypes: [
+          { code: 'logging', label: 'Logging machinery', parent: null, synonyms: [], description: null, isVehicle: false, isTitled: false, requiresCdl: false },
+        ],
+      },
+    );
+    expect(sharedCodeVocab.codeLabel?.('business.industry', 'logging')).toBe('Logging business');
+    expect(sharedCodeVocab.codeLabel?.('equipment.type', 'logging')).toBe('Logging machinery');
+  });
 });

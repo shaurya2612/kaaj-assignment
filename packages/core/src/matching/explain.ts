@@ -11,21 +11,24 @@ export function buildVocabulary(
   taxonomy: TaxonomyCatalog,
 ): RenderVocabulary {
   const fields = new Map<string, FieldInfo>();
-  const enumLabels = new Map<string, Map<string, string>>();
-  const taxLabels = new Map<string, string>();
-
-  for (const ind of taxonomy.industries) taxLabels.set(ind.code, ind.label);
-  for (const eq of taxonomy.equipmentTypes) taxLabels.set(eq.code, eq.label);
+  const sourceOf = new Map<string, string | null>();
+  const labelsBySource: Record<string, Map<string, string>> = {
+    'taxonomy:industry': new Map(taxonomy.industries.map((i) => [i.code, i.label])),
+    'taxonomy:equipment': new Map(taxonomy.equipmentTypes.map((e) => [e.code, e.label])),
+  };
   for (const f of catalog) {
     fields.set(f.key, { label: f.label, inputType: f.inputType, unit: f.unit });
-    if (f.options?.length) {
-      enumLabels.set(f.key, new Map(f.options.map((o) => [o.value, o.label])));
+    sourceOf.set(f.key, f.optionsSource);
+    if (f.optionsSource?.startsWith('enum:') && f.options?.length) {
+      labelsBySource[f.optionsSource] = new Map(f.options.map((o) => [o.value, o.label]));
     }
   }
-
   return {
     field: (key) => fields.get(key),
-    codeLabel: (fieldKey, code) => enumLabels.get(fieldKey)?.get(code) ?? taxLabels.get(code),
+    codeLabel: (fieldKey, code) => {
+      const source = sourceOf.get(fieldKey);
+      return source ? labelsBySource[source]?.get(code) : undefined;
+    },
   };
 }
 
