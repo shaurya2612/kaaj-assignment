@@ -2,7 +2,7 @@
 
 Turns equipment-finance lender credit policies (PDFs) into structured, editable rules, then matches loan applications against them. Design decisions are in [DECISIONS.md](DECISIONS.md).
 
-> Work in progress. Architecture and API sections are added as those parts are built.
+**What works today:** upload a lender's PDF, watch it being read, review the draft rules beside the PDF (fix them, decide on sentences that need a new question, approve in bulk), publish it as a version, and compare versions. The 5 sample lenders are reviewed and committed as seed data. **Next:** the application form and the matching engine, which read only published policies (D-056).
 
 ## Prerequisites
 
@@ -35,6 +35,56 @@ Reading PDFs needs `OPENAI_API_KEY` in `.env`.
 
 Stop everything with `pnpm infra:down`. Add `-v` to `docker compose down` to also delete the data volumes.
 
+## Architecture
+
+```
+  Web app (React)  ──/api──▶  API (Fastify)  ──▶  Postgres (policies, versions, fields, runs)
+                                   │  upload                      ▲
+                                   ▼                              │
+                         Hatchet: ingest-policy  ──▶  Worker  ────┘
+                         extract-text → llm-extract → validate → read-back → save-draft
+                                                  │
+                                                  └──▶ OpenAI (the only LLM calls; matching never uses one)
+```
+
+- **Policy model** (`packages/core`): a policy is ranked **programs** plus **rules**. Each rule is one typed check (`min`, `max`, `in`, `lookup`, `expression`…) on a field from the catalog, with a strictness (required, preferred, documents, pricing, underwriter review), an optional condition in JSONLogic, and the sentence it was read from (D-009, D-011, D-026, D-029).
+- **Reading a PDF** (`packages/ingestion`, run as the `ingest-policy` Hatchet workflow, D-049): page text is extracted, then one model call reads the whole PDF, using lookup tools to find field keys and taxonomy codes (D-036). Code then validates the result, runs checks on every rule (is its number in its quote? does its field exist?), and asks the model to read each rule back (D-044, D-047). Every step retries on its own and is safe to run twice.
+- **Review and publishing** (`apps/web`, `apps/api`): drafts are edited in place; publishing archives the previous version (D-010, D-050). Nothing in a draft changes what anyone else sees until it's published (D-056).
+- **Seed data** (`packages/db/seed-data/`): the field catalog, the industry and equipment taxonomies, and the 5 reviewed lender policies, so a fresh clone works without the PDFs or an OpenAI key (D-023, D-063).
+
+## API
+
+`pnpm api` serves the HTTP API on http://localhost:3001, with interactive OpenAPI docs at **http://localhost:3001/docs**. The routes, the error shape and a curl walk-through are in [docs/api.md](docs/api.md).
+
+## Environment variables
+
+Copy `.env.example` to `.env`. The defaults work with `pnpm infra:up`.
+
+| Variable | Needed for | Default / notes |
+|---|---|---|
+| `DATABASE_URL` | Everything | The compose Postgres. Tests use the same server's `lender_match_test` database, recreated on every run |
+| `HATCHET_CLIENT_TOKEN` | The worker and uploads | Filled in by `pnpm hatchet:token` |
+| `HATCHET_CLIENT_TLS_STRATEGY`, `HATCHET_CLIENT_HOST_PORT` | The worker and uploads | `none`, `localhost:7077` for Hatchet Lite |
+| `OPENAI_API_KEY` | Reading PDFs, checking new questions, `seed:embed`, `eval:extraction --live` | Not needed to seed, review or run the tests |
+| `OPENAI_MODEL` | Reading PDFs | Optional; defaults to `gpt-6-luna` |
+| `STORAGE_DIR` | Uploads | `./storage` (gitignored, D-021) |
+| `API_PORT` | The API | `3001` |
+
+## Extraction quality
+
+`pnpm eval:extraction` scores each lender's latest extraction against its reviewed seed policy, rule by rule (D-071). On the 5 sample lenders:
+
+| Lender | Reviewed rules | Extracted | Exact | Precision | Recall |
+|---|---|---|---|---|---|
+| Advantage+ Financing | 23 | 17 | 17 | 100% | 74% |
+| Apex Commercial Capital | 57 | 48 | 44 | 92% | 77% |
+| Citizens Bank | 52 | 31 | 26 | 84% | 50% |
+| Falcon Equipment Finance | 23 | 19 | 15 | 79% | 65% |
+| Stearns Bank | 30 | 27 | 23 | 85% | 77% |
+| **All lenders** | **185** | **142** | **125** | **88%** | **68%** |
+
+Most of the missing recall is rules the reviewer added: Citizens' seven term tables, which the model left out, and the new questions created while deciding on sentences. "Exact" means the same program, field, operator, value, condition and strictness.
+
 ## Repository layout
 
 ```
@@ -57,7 +107,8 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 
 ```
 .data/sample-pdfs/          the original PDFs
-.data/lender_guidelines/    text extracted from each PDF (used to check extraction results)
+.data/lender_guidelines/    a cleaned-up text of each PDF (used to check quotes and extraction results)
+.data/extracted/            the PDFs' own page text, kept for tables that the cleaned-up text rebuilt
 ```
 
 ## Scripts
@@ -73,6 +124,7 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 | `pnpm seed:embed` | Regenerate `packages/db/seed-data/embeddings.json` after changing seed labels, descriptions, synonyms or questions (needs `OPENAI_API_KEY`; a test fails until it's run) |
 | `pnpm extract <file.pdf> [--expected key.json]` | Extract one policy end to end, outside Hatchet: store the PDF, run the model with lookup tools, check the result, save it under `.data/extractions/`, and score it against an answer key if given. Options: `--lender`, `--model`, `--effort` |
 | `pnpm ingest <file.pdf> [--lender "Name"] [--fail-once step]` | Upload a PDF (filed under the named lender, created if new) and run the `ingest-policy` workflow on the running worker, printing each status until the draft is saved. `--fail-once extract-text\|llm-extract\|read-back` makes that step fail once, to show a retry in the dashboard |
+| `pnpm eval:extraction [--live]` | Per-rule precision and recall for each lender, against the reviewed seed policies. Scores each lender's latest stored run, with no model calls; `--live` reads the PDFs in `.data/sample-pdfs/` again (needs `OPENAI_API_KEY`) |
 | `pnpm review:text` | Store the sample PDFs and compare their extracted page text with `.data/lender_guidelines/` (local only; needs `.data/`) |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `tsc` in every package |
