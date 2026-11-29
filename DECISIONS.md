@@ -106,6 +106,19 @@ Newest first. Each entry uses this format:
 - **Consequences:** A newly submitted loan request shows no results until its first check finishes. The screen shows progress from `checking` instead. A follow-up answer sent during a check has to be sent again after it finishes.
 - **Source:** implementation finding (review of the underwriting work)
 
+### D-085 — Business portal screens: registry-driven forms, live run progress, and plain-language match cards  (2026-11-29)
+- **Area:** ui
+- **Decision:** Builds the `/businesses/*` portal screens from the active field catalog and shadcn/ui components using only `src/index.css` colour tokens:
+  - **`FieldInput` & `FieldFormList`:** renders one plain-language control per field type (number, currency, percent, date, yes/no toggle, searchable Command popover for US states / industry / equipment taxonomies / enums) and hides fields whose `askWhen` evaluates false via `isFieldAsked` from `@lender-match/core/browser`.
+  - **Intake flow:** `/businesses/new` asks only core `profile` questions grouped into Business details, Personal guarantor, and Business credit; `/businesses/:id/applications/new` asks only core `deal` questions and immediately submits underwriting (`Check lenders`).
+  - **Results page (`/businesses/:id/applications/:appId`):** polls `GET /runs/:id` while checking (`"Checking N lenders… M done"`), groups results into **Eligible**, **Needs more information** (amber `flag` token), **Not eligible** (red `destructive` token), and **Could not check**, shows a `0–100` fit-score meter (with `"Provisional"` badge when applicable), expandable plain-language criteria with quoted PDF sentences and page numbers, `"The lender will also ask for"`, `"Also noted by this lender"`, and a collapsed `"Details for support"` disclosure (D-052, D-057).
+- **Alternatives considered:**
+  - hand-coding static form inputs per field;
+  - showing one giant profile + deal form on every loan request.
+- **Why:** Registry-driven inputs stay automatically in sync as reviewers add new extended fields (D-055), and reusing business profiles keeps repeat loan requests short (D-030).
+- **Consequences:** Extended follow-up sections, per-lender confirmation dialogs, policy-update banners, and withdrawal plug directly into `BusinessDetailPage`, `ApplicationPage`, and `ResultGroups`.
+- **Source:** user direction; brief (loan application form, application detail view, matched/unmatched criteria with reasoning); D-052, D-057
+
 ### D-084 — Automated diff-scoped re-checking when a lender publishes a new policy version  (2026-11-29)
 - **Area:** workflow / matching
 - **Decision:** Publishing a policy version (`POST /versions/:id/publish`) triggers the `recheck-lender` Hatchet workflow with `{ lenderId, versionId, previousVersionId }`. For every open `submitted` application (skipping `draft` and `withdrawn`):
