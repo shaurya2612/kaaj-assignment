@@ -16,6 +16,7 @@ export {
   type StartUnderwritingOptions,
 } from './underwrite/start-underwriting';
 export { evaluateBatchStep } from './underwrite/evaluate-batch';
+export { runUnderwriteInline } from './underwrite/run-inline';
 export {
   deriveFeaturesStep,
   evaluateLendersStep,

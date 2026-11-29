@@ -12,6 +12,7 @@
     "dev": "tsx watch --env-file=../../.env src/index.ts",
     "start": "tsx --env-file=../../.env src/index.ts",
     "review:text": "tsx --env-file=../../.env src/scripts/review-sample-text.ts",
+    "seed:demo": "tsx --env-file=../../.env src/scripts/seed-demo.ts",
     "seed:embed": "tsx --env-file=../../.env src/scripts/embed-seed-data.ts",
     "extract": "tsx --env-file=../../.env src/scripts/extract-document.ts",
     "ingest": "tsx --env-file=../../.env src/scripts/ingest.ts",
