@@ -3,6 +3,8 @@ import { BusinessShell, LenderShell } from '@/components/app-shell';
 import { ApplicationPage } from '@/features/businesses/application-page';
 import { BusinessDetailPage } from '@/features/businesses/business-detail-page';
 import { BusinessesPage } from '@/features/businesses/businesses-page';
+import { EditApplicationPage } from '@/features/businesses/edit-application-page';
+import { EditBusinessPage } from '@/features/businesses/edit-business-page';
 import { NewApplicationPage } from '@/features/businesses/new-application-page';
 import { NewBusinessPage } from '@/features/businesses/new-business-page';
 import { LandingPage } from '@/features/landing/landing-page';
@@ -28,8 +30,10 @@ export function AppRoutes() {
         <Route index element={<BusinessesPage />} />
         <Route path="new" element={<NewBusinessPage />} />
         <Route path=":id" element={<BusinessDetailPage />} />
+        <Route path=":id/edit" element={<EditBusinessPage />} />
         <Route path=":id/applications/new" element={<NewApplicationPage />} />
         <Route path=":id/applications/:appId" element={<ApplicationPage />} />
+        <Route path=":id/applications/:appId/edit" element={<EditApplicationPage />} />
       </Route>
       <Route path="*" element={<Navigate to={HOME_PATH} replace />} />
     </Routes>

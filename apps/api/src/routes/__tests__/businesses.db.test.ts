@@ -14,7 +14,7 @@ describe('businessRoutes', () => {
     });
     expect(bad.statusCode).toBe(422);
     expect(bad.json().error.fields).toEqual([
-      { path: 'body.answers.guarantor.fico', message: 'must be at least 300' },
+      { path: 'body.answers.guarantor.fico', message: 'Enter a number from 300 to 850.' },
       { path: 'body.answers.loan.amount', message: 'expected a profile field, got deal' },
     ]);
 

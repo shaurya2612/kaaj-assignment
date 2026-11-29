@@ -22,7 +22,7 @@ describe('applicationRoutes', () => {
     expect(invalid.statusCode).toBe(422);
     expect(invalid.json().error.fields).toEqual([
       { path: 'body.answers.guarantor.fico', message: 'expected a deal field, got profile' },
-      { path: 'body.answers.equipment.year', message: 'must be at least 1900' },
+      { path: 'body.answers.equipment.year', message: expect.stringMatching(/^Enter a number from 1900 to \d{4}\.$/) },
     ]);
 
     const created = await api.app.inject({

@@ -21,6 +21,7 @@ export {
   evaluateLendersStep,
   IncompleteApplicationError,
   lendersPerChild,
+  missingAnswersMessage,
   rankAndPersistStep,
   validateApplicationStep,
 } from './underwrite/steps';

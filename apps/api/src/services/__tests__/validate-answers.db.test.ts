@@ -14,7 +14,7 @@ describe('validateAnswers', () => {
 
     await expect(validateAnswers(db, { 'guarantor.fico': 100 }, 'profile')).rejects.toMatchObject({
       name: 'ValidationError',
-      fields: [{ path: 'body.answers.guarantor.fico', message: 'must be at least 300' }],
+      fields: [{ path: 'body.answers.guarantor.fico', message: 'Enter a number from 300 to 850.' }],
     });
   });
 });

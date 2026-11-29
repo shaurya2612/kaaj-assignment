@@ -25,6 +25,8 @@ export const FieldValidation = z
     min: z.number().nullable(),
     max: z.number().nullable(),
     integer: z.boolean().nullable(),
+    /** Upper limit relative to the current year, e.g. 1 for a model year (next year's models are sold now). */
+    maxFromCurrentYear: z.number().int().nullable(),
   })
   .partial();
 export type FieldValidation = z.output<typeof FieldValidation>;

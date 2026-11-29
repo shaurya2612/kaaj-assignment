@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderApp, stubApi } from '../../../../test/render';
@@ -156,5 +156,26 @@ describe('ApplicationPage', () => {
     renderApp(<ApplicationPage />, ROUTE);
     expect(await screen.findByText('Checking 5 lenders… 3 done')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Answer 1 question to confirm' })).not.toBeInTheDocument();
+  });
+
+  it('links to the pages where missing answers go when a check stopped on them, without listing them', async () => {
+    const failed = run('failed', { error: '2 answers are missing: Recent equipment contracts and Sale-leaseback or cash-out. Answer them, then check lenders again.' });
+    stubApi({
+      'GET /applications/a1': application,
+      'GET /applications/a1/results': { applicationId: 'a1', businessId: 'b1', status: 'submitted', latestRun: failed, checking: null, answersChangedSinceCheck: [], results: [], nextQuestions: [] },
+      'GET /runs/r2': failed,
+      'GET /form-fields': [
+        { key: 'credit.recent_contract_count', label: 'Recent equipment contracts', question: 'How many?', inputType: 'number', tier: 'core', scope: 'profile', askWhen: null, validation: null },
+        { key: 'loan.is_sale_leaseback', label: 'Sale-leaseback or cash-out', question: 'Sale-leaseback?', inputType: 'boolean', tier: 'core', scope: 'deal', askWhen: null, validation: null },
+      ],
+      'GET /taxonomy': { industries: [], equipmentTypes: [] },
+    });
+    renderApp(<ApplicationPage />, ROUTE);
+    expect(await screen.findByText('Lenders weren’t checked: 2 answers are missing')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Add business details (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Add loan details (1)' })).toBeInTheDocument();
+    // The raw error stays only under the collapsed "Details for support".
+    const notice = screen.getByText('Lenders weren’t checked: 2 answers are missing').closest('[role="alert"]') as HTMLElement;
+    expect(within(notice).queryByText(/Recent equipment contracts/)).not.toBeInTheDocument();
   });
 });

@@ -41,9 +41,12 @@ export function BusinessDetailPage() {
           <h1 className="text-3xl font-semibold tracking-tight">{biz.name}</h1>
           <p className="text-muted-foreground">{subtitle}</p>
         </div>
-        <Button asChild>
-          <Link to={businessPaths.newApplication(biz.id)}><Plus className="size-4" />Start a loan request</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline"><Link to={businessPaths.edit(biz.id)}>Edit details</Link></Button>
+          <Button asChild>
+            <Link to={businessPaths.newApplication(biz.id)}><Plus className="size-4" />Start a loan request</Link>
+          </Button>
+        </div>
       </header>
 
       <Card className="shadow-none">

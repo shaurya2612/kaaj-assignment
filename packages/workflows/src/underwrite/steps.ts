@@ -13,6 +13,13 @@ export function lendersPerChild(): number {
   return Number.isInteger(raw) && raw >= 1 ? raw : 1;
 }
 
+/** One plain sentence naming every missing answer, e.g. "2 answers are missing: A and B. …" (D-089). */
+export function missingAnswersMessage(labels: readonly string[]): string {
+  const list = labels.length <= 1 ? labels.join('') : `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`;
+  const lead = labels.length === 1 ? '1 answer is missing' : `${labels.length} answers are missing`;
+  return `${lead}: ${list}. Answer ${labels.length === 1 ? 'it' : 'them'}, then check lenders again.`;
+}
+
 /** Step 1 (no retries): verifies required core fields in play are answered. */
 export async function validateApplicationStep(deps: UnderwriteDeps, input: UnderwriteInput) {
   await deps.runs.setStatus(input.runId, 'validating');
@@ -24,7 +31,7 @@ export async function validateApplicationStep(deps: UnderwriteDeps, input: Under
   if (!run) throw new Error(`underwriting run ${input.runId} not found`);
   const checked = checkCompleteness(app.answers, catalog, 'all', { taxonomy, asOf: run.asOf });
   if (!checked.complete) {
-    throw new IncompleteApplicationError(checked.missing.map((m) => m.message).join(' '));
+    throw new IncompleteApplicationError(missingAnswersMessage(checked.missing.map((m) => m.label)));
   }
   return { valid: true };
 }
