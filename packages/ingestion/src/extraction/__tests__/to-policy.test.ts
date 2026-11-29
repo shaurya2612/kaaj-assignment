@@ -24,6 +24,14 @@ describe('toPolicy', () => {
     ]);
   });
 
+  it('repairs a yes/no rule written as a list, which would otherwise fail validation (D-064)', () => {
+    const raw = example();
+    raw.rules.push({ ...raw.rules[0], operator: 'not_in', field: 'loan.is_sale_leaseback', value: [1], terms: [{ term: 'Sale-Leasebacks', codes: [], confidence: 96 }], severity: 'hard' });
+    const { policy, issues } = toPolicy(raw);
+    expect(issues).toEqual([]);
+    expect(policy!.rules.at(-1)).toMatchObject({ operator: 'is_false', field: 'loan.is_sale_leaseback', terms: [] });
+  });
+
   it('keeps a free-text model note as a note flag, not as a flag code', () => {
     const raw = example();
     raw.rules[0].modelNotes = ['The column header is ambiguous.'];

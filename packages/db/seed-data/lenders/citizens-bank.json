@@ -1,0 +1,2609 @@
+{
+  "guidelineFile": "citizens_bank.md",
+  "policy": {
+    "lender": {
+      "slug": "citizens-bank",
+      "name": "Citizens Bank"
+    },
+    "programs": [
+      {
+        "key": "tier1_general",
+        "name": "Tier 1 - General Program",
+        "rank": 1,
+        "appliesWhen": null,
+        "description": "Tier 1 application-only guidelines; $75,000 ALL IN (Total Relationship).",
+        "rateNote": null,
+        "source": {
+          "page": 2,
+          "quote": "Tier 1: $75,000 ALL IN (Total Relationship)\nGeneral Program"
+        }
+      },
+      {
+        "key": "tier2_startup",
+        "name": "Tier 2 - Start up Program",
+        "rank": 2,
+        "appliesWhen": null,
+        "description": "Tier 2 application-only guidelines; $50,000 ALL IN (Total Relationship). The document does not define the startup qualification.",
+        "rateNote": null,
+        "source": {
+          "page": 2,
+          "quote": "Tier 2: $50,000 ALL IN (Total Relationship)\nStart up Program"
+        }
+      },
+      {
+        "key": "tier2_non_homeowner",
+        "name": "Tier 2 - Non Homeowner Program",
+        "rank": 3,
+        "appliesWhen": null,
+        "description": "Tier 2 application-only guidelines; $50,000 ALL IN (Total Relationship). The program name implies a non-homeowner condition, but the document does not specify how to determine it.",
+        "rateNote": null,
+        "source": {
+          "page": 2,
+          "quote": "Tier 2: $50,000 ALL IN (Total Relationship)\nStart up Program\nNon Homeowner Program"
+        }
+      },
+      {
+        "key": "tier3_full_financials",
+        "name": "Tier 3 - Full financials",
+        "rank": 4,
+        "appliesWhen": null,
+        "description": "Transactions $75,000-$1,000,000 or transactions that do not fit in the above tiers; full financials are required.",
+        "rateNote": null,
+        "source": {
+          "page": 2,
+          "quote": "Tier 3: Transactions $75,000 - $1,000,000 or those that don’t fit in the above tiers will be considered with full financials"
+        }
+      }
+    ],
+    "rules": [
+      {
+        "program": "tier1_general",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "2 years time in business: 700+ Transunion Credit Score"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [
+          {
+            "code": "reads_differently",
+            "message": "The quote requires both 2 years in business and a 700+ TransUnion score; the rule includes only the time-in-business requirement."
+          }
+        ],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 2
+      },
+      {
+        "program": "tier1_general",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "700+ Transunion Credit Score"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The policy names TransUnion, while the available field is a general guarantor credit score."
+          }
+        ],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 700
+      },
+      {
+        "program": "tier1_general",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Provide 3 months of bank statements.",
+        "source": {
+          "page": 2,
+          "quote": "3 months bank statements"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "3 months of bank statements"
+          ]
+        }
+      },
+      {
+        "program": "tier2_startup",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "Credit score 700+ Transunion"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The policy names TransUnion, while the available field is a general guarantor credit score."
+          }
+        ],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 700
+      },
+      {
+        "program": "tier2_startup",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Provide 3 months of bank statements.",
+        "source": {
+          "page": 2,
+          "quote": "3 months bank statements"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "3 months of bank statements"
+          ]
+        }
+      },
+      {
+        "program": "tier2_non_homeowner",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "700+ Transunion Credit Score"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The policy names TransUnion, while the available field is a general guarantor credit score."
+          }
+        ],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 700
+      },
+      {
+        "program": "tier2_non_homeowner",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "2 years TIB is required"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 2
+      },
+      {
+        "program": "tier2_non_homeowner",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Provide 3 months of bank statements.",
+        "source": {
+          "page": 2,
+          "quote": "3 months bank statements"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "3 months of bank statements"
+          ]
+        }
+      },
+      {
+        "program": "tier3_full_financials",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "Transactions $75,000 - $1,000,000"
+        },
+        "reviewStatus": "approved",
+        "confidence": 75,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The tier also covers transactions that do not fit in the above tiers; no complete applicability condition is specified."
+          }
+        ],
+        "operator": "max",
+        "field": "loan.amount",
+        "value": 1000000
+      },
+      {
+        "program": "tier3_full_financials",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Full financials are required for Tier 3 transactions.",
+        "source": {
+          "page": 2,
+          "quote": "Full financials: Last 2 years business tax returns or audited financials; Last 2 years personal tax returns on each guarantor; current personal financial statement on each guarantor; current debt schedule on the business; article of incorporation or corporate resolution; last 3 months bank statements"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "Last 2 years of business tax returns or audited financials",
+            "Last 2 years of personal tax returns for each guarantor",
+            "Current personal financial statement for each guarantor",
+            "Current debt schedule for the business",
+            "Articles of incorporation or corporate resolution",
+            "Last 3 months of bank statements"
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "All owners with at 10% or more ownership will be required to guaranty the transaction."
+        },
+        "reviewStatus": "approved",
+        "confidence": 86,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The available field cannot identify every owner with at least 10% ownership."
+          },
+          {
+            "code": "reads_differently",
+            "message": "The quote requires guarantees from owners with at least 10% ownership; the rule omits that threshold."
+          }
+        ],
+        "operator": "is_true",
+        "field": "deal.has_guarantor",
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "guarantor.has_bankruptcy"
+            },
+            true
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "Applicants with previous bankruptcy must be over 5 years' discharged."
+        },
+        "reviewStatus": "approved",
+        "confidence": 82,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Interpreted 'over 5 years' as at least 6 years for a whole-year field."
+          },
+          {
+            "code": "reads_differently",
+            "message": "The quote requires discharge more than 5 years ago; requiring at least 6 years is stricter and excludes some periods over 5 years."
+          }
+        ],
+        "operator": "min",
+        "field": "guarantor.years_since_bankruptcy",
+        "value": 6
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "Sale leaseback or cash out transactions are not offered."
+        },
+        "reviewStatus": "approved",
+        "confidence": 98,
+        "terms": [],
+        "flags": [],
+        "operator": "is_false",
+        "field": "loan.is_sale_leaseback",
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 3,
+          "quote": "Customers must be US Citizen."
+        },
+        "reviewStatus": "approved",
+        "confidence": 85,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Mapped to guarantor citizenship; the policy says customers, not specifically guarantors."
+          }
+        ],
+        "operator": "is_true",
+        "field": "guarantor.is_us_citizen",
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 3,
+          "quote": "Citizens Bank will no longer provide financing for applicants/ dealers in the State of California."
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The text excludes applicants and dealers in California; business.state captures applicant location but not dealer location."
+          }
+        ],
+        "operator": "not_in",
+        "field": "business.state",
+        "value": [
+          "CA"
+        ]
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 3,
+          "quote": "Cannabis related equipment/businesses are not desired."
+        },
+        "reviewStatus": "approved",
+        "confidence": 75,
+        "terms": [
+          {
+            "term": "Cannabis related equipment/businesses",
+            "codes": [
+              "cannabis"
+            ],
+            "confidence": 78
+          }
+        ],
+        "flags": [
+          {
+            "code": "model_not_desired",
+            "message": "The lender says \"not desired\"; treated as a hard rule. Soften it if that reads wrong."
+          },
+          {
+            "code": "model_note",
+            "message": "Maps the business/industry portion only; equipment related to cannabis is not represented by this industry code."
+          }
+        ],
+        "operator": "not_in",
+        "field": "business.industry",
+        "value": [
+          "cannabis"
+        ]
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Cross-corporation transactions may be considered depending on overall credit performance.",
+        "source": {
+          "page": 3,
+          "quote": "Cross Corp transactions will be considered depending on overall credit performance."
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "For private-party transactions, title must be provided upfront before closing, and a DOT and third-party inspection at the bank's choosing are required; no exceptions.",
+        "source": {
+          "page": 2,
+          "quote": "Private Party transaction will be considered only with title upfront before closing and will require a DOT and 3rd party inspection at bank's choosing (NO EXCEPTIONS)."
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The available fields do not capture title delivery timing or inspection completion."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "equipment.is_private_party"
+            },
+            true
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "Private Party Transactions on non-titled equipment is not offered."
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "is_true",
+        "field": "equipment.is_titled",
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "All financed equipment must be insured for at least the amount financed, with The Citizens Bank as Loss Payee; maximum deductible is $2,500.",
+        "source": {
+          "page": 2,
+          "quote": "All Equipment financed must be insured for a minimum of the amount financed showing The Citizens bank as Loss Payee. Maximum deductible of $2500."
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "No field captures insurance coverage, loss-payee designation, or deductible."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Temporary insurance is not desired. A 30-day policy may be accepted with preapproval and good reason.",
+        "source": {
+          "page": 3,
+          "quote": "Temporary Insurance is not desired but 30 day policies will be accepted with preapproval with good reason."
+        },
+        "reviewStatus": "approved",
+        "confidence": 94,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "No field captures temporary insurance, preapproval, or the stated reason."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Straw purchase and investor deals are not allowed.",
+        "source": {
+          "page": 3,
+          "quote": "Straw purchase/investor deals are not allowed."
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Transactions with equipment mechanical issues or check-engine lights will not fund until repaired.",
+        "source": {
+          "page": 3,
+          "quote": "Make sure no check engine lights or mechanical issue with equipment or transaction will not fund until repaired."
+        },
+        "reviewStatus": "approved",
+        "confidence": 94,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Consignment transactions are considered but treated as private-party transactions.",
+        "source": {
+          "page": 3,
+          "quote": "Consignment transactions will be considered but will be treated as a private party transaction."
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "No field identifies consignment transactions."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Refinance transactions are not considered.",
+        "source": {
+          "page": 3,
+          "quote": "Refinance transactions are not considered."
+        },
+        "reviewStatus": "approved",
+        "confidence": 95,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "No refinance-purpose field is available."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Non-CDL owners buying equipment that requires a CDL must have a minimum of 10 units.",
+        "source": {
+          "page": 2,
+          "quote": "Non-CDL Owners buying CDL required equipment must have a minimum of 10 units."
+        },
+        "reviewStatus": "approved",
+        "confidence": 78,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The available fields do not identify CDL-owner status or the number of units owned. The policy does not specify which type of units."
+          }
+        ],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "class_8_truck"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Class 8 Truck Terms (excludes dump"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "lookup",
+        "field": "loan.term_months",
+        "value": {
+          "dims": [
+            "equipment.mileage"
+          ],
+          "rows": [
+            {
+              "when": [
+                {
+                  "between": [
+                    0,
+                    200000
+                  ]
+                }
+              ],
+              "max": 60
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    200001,
+                    400000
+                  ]
+                }
+              ],
+              "max": 48
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    400001,
+                    600000
+                  ]
+                }
+              ],
+              "max": 36
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    600001,
+                    null
+                  ]
+                }
+              ],
+              "max": null
+            }
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "medium_duty_truck"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Mileage over 350,000 not desired; Mileage 250,000-349,999\n24-months regardless of age."
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "max",
+        "field": "equipment.mileage",
+        "value": 350000
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "light_duty_truck"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Mileage over 175,001 not desired; Mileage 125,000-\n175,000 24-months regardless of age."
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "max",
+        "field": "equipment.mileage",
+        "value": 175000
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "dump_truck"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "* Mileage over 500,000 not desired"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "max",
+        "field": "equipment.mileage",
+        "value": 500000
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Reefer trailer terms may change with high or low hours.",
+        "source": {
+          "page": 1,
+          "quote": "*Terms may adjust due to high/low hours on a reefer\nunit"
+        },
+        "reviewStatus": "approved",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Construction equipment terms may change with high or low hours.",
+        "source": {
+          "page": 1,
+          "quote": "Terms may be adjusted due to high/low hours"
+        },
+        "reviewStatus": "approved",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Other equipment: 24–60 months, set by age, type and overall condition.",
+        "source": {
+          "page": 1,
+          "quote": "Terms based on age, type of equipment and overall condition"
+        },
+        "reviewStatus": "approved",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "tier1_general",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "Homeownership required"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "is_true",
+        "field": "guarantor.owns_home",
+        "value": null
+      },
+      {
+        "program": "tier2_startup",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "Homeownership required"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "is_true",
+        "field": "guarantor.owns_home",
+        "value": null
+      },
+      {
+        "program": "tier2_non_homeowner",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "5 years at current residence"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "min",
+        "field": "guarantor.years_at_residence",
+        "value": 5
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Start up Program, trucking: the owner needs a Class A CDL held for 5 years.",
+        "source": {
+          "page": 2,
+          "quote": "Class A CDL for 5 years if\ntrucking, 5 years verifiable industry experience if other industry"
+        },
+        "reviewStatus": "approved",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "tier2_startup",
+        "appliesWhen": {
+          "!": [
+            {
+              "in": [
+                {
+                  "var": "business.industry"
+                },
+                [
+                  "trucking"
+                ]
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "5 years verifiable industry experience if other industry"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "min",
+        "field": "guarantor.industry_experience_years",
+        "value": 5
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Start up and Non Homeowner Programs: GPS is required on the equipment.",
+        "source": {
+          "page": 2,
+          "quote": "GPS Required"
+        },
+        "reviewStatus": "approved",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "tier1_general",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "$75,000 ALL IN (Total Relationship)"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "max",
+        "field": "loan.amount",
+        "value": 75000
+      },
+      {
+        "program": "tier2_startup",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "$50,000 ALL IN (Total Relationship)"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "max",
+        "field": "loan.amount",
+        "value": 50000
+      },
+      {
+        "program": "tier2_non_homeowner",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 2,
+          "quote": "Tier 2: $50,000 ALL IN (Total Relationship)"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "max",
+        "field": "loan.amount",
+        "value": 50000
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "class_8_trailer"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Class 8 Trailers"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "lookup",
+        "field": "loan.term_months",
+        "value": {
+          "dims": [
+            "equipment.year"
+          ],
+          "rows": [
+            {
+              "when": [
+                {
+                  "between": [
+                    2020,
+                    null
+                  ]
+                }
+              ],
+              "max": 60
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    2016,
+                    2019
+                  ]
+                }
+              ],
+              "max": 48
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    2014,
+                    2015
+                  ]
+                }
+              ],
+              "max": 36
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    2011,
+                    2013
+                  ]
+                }
+              ],
+              "max": 24
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    null,
+                    2010
+                  ]
+                }
+              ],
+              "max": null
+            }
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "dump_truck"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Dump Truck Terms"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "lookup",
+        "field": "loan.term_months",
+        "value": {
+          "dims": [
+            "equipment.type",
+            "equipment.year"
+          ],
+          "rows": [
+            {
+              "when": [
+                {
+                  "eq": "dump_truck_single_axle"
+                },
+                {
+                  "between": [
+                    2021,
+                    null
+                  ]
+                }
+              ],
+              "max": 60
+            },
+            {
+              "when": [
+                {
+                  "eq": "dump_truck_tandem"
+                },
+                {
+                  "between": [
+                    2021,
+                    null
+                  ]
+                }
+              ],
+              "max": 60
+            },
+            {
+              "when": [
+                {
+                  "eq": "dump_truck_single_axle"
+                },
+                {
+                  "between": [
+                    2019,
+                    2020
+                  ]
+                }
+              ],
+              "max": 48
+            },
+            {
+              "when": [
+                {
+                  "eq": "dump_truck_tandem"
+                },
+                {
+                  "between": [
+                    2019,
+                    2020
+                  ]
+                }
+              ],
+              "max": 48
+            },
+            {
+              "when": [
+                {
+                  "eq": "dump_truck_single_axle"
+                },
+                {
+                  "between": [
+                    2015,
+                    2018
+                  ]
+                }
+              ],
+              "max": null
+            },
+            {
+              "when": [
+                {
+                  "eq": "dump_truck_tandem"
+                },
+                {
+                  "between": [
+                    2015,
+                    2018
+                  ]
+                }
+              ],
+              "max": 36
+            },
+            {
+              "when": [
+                {
+                  "eq": "dump_truck_single_axle"
+                },
+                {
+                  "between": [
+                    null,
+                    2014
+                  ]
+                }
+              ],
+              "max": null
+            },
+            {
+              "when": [
+                {
+                  "eq": "dump_truck_tandem"
+                },
+                {
+                  "between": [
+                    null,
+                    2014
+                  ]
+                }
+              ],
+              "max": null
+            }
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "medium_duty_truck"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Medium Duty Trucks"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "lookup",
+        "field": "loan.term_months",
+        "value": {
+          "dims": [
+            "equipment.year"
+          ],
+          "rows": [
+            {
+              "when": [
+                {
+                  "between": [
+                    2025,
+                    null
+                  ]
+                }
+              ],
+              "max": 60
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    2022,
+                    2024
+                  ]
+                }
+              ],
+              "max": 48
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    2019,
+                    2021
+                  ]
+                }
+              ],
+              "max": 36
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    2016,
+                    2018
+                  ]
+                }
+              ],
+              "max": 24
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    null,
+                    2015
+                  ]
+                }
+              ],
+              "max": null
+            }
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "medium_duty_truck"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Mileage 250,000-349,999"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "lookup",
+        "field": "loan.term_months",
+        "value": {
+          "dims": [
+            "equipment.mileage"
+          ],
+          "rows": [
+            {
+              "when": [
+                {
+                  "between": [
+                    250000,
+                    349999
+                  ]
+                }
+              ],
+              "max": 24
+            }
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "light_duty_truck"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Light Duty Trucks"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "lookup",
+        "field": "loan.term_months",
+        "value": {
+          "dims": [
+            "equipment.year"
+          ],
+          "rows": [
+            {
+              "when": [
+                {
+                  "between": [
+                    2025,
+                    null
+                  ]
+                }
+              ],
+              "max": 60
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    2022,
+                    2024
+                  ]
+                }
+              ],
+              "max": 48
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    2020,
+                    2021
+                  ]
+                }
+              ],
+              "max": 36
+            },
+            {
+              "when": [
+                {
+                  "between": [
+                    null,
+                    2019
+                  ]
+                }
+              ],
+              "max": null
+            }
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "light_duty_truck"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Mileage over 175,001 not desired"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "lookup",
+        "field": "loan.term_months",
+        "value": {
+          "dims": [
+            "equipment.mileage"
+          ],
+          "rows": [
+            {
+              "when": [
+                {
+                  "between": [
+                    125000,
+                    175000
+                  ]
+                }
+              ],
+              "max": 24
+            }
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "construction_equipment"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Construction Equipment"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "lookup",
+        "field": "loan.term_months",
+        "value": {
+          "dims": [
+            "equipment.type",
+            "equipment.year"
+          ],
+          "rows": [
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_heavy"
+                },
+                {
+                  "between": [
+                    2022,
+                    null
+                  ]
+                }
+              ],
+              "max": 60
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_medium"
+                },
+                {
+                  "between": [
+                    2022,
+                    null
+                  ]
+                }
+              ],
+              "max": 60
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_light"
+                },
+                {
+                  "between": [
+                    2022,
+                    null
+                  ]
+                }
+              ],
+              "max": 60
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_heavy"
+                },
+                {
+                  "between": [
+                    2018,
+                    2021
+                  ]
+                }
+              ],
+              "max": 48
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_medium"
+                },
+                {
+                  "between": [
+                    2018,
+                    2021
+                  ]
+                }
+              ],
+              "max": 48
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_light"
+                },
+                {
+                  "between": [
+                    2018,
+                    2021
+                  ]
+                }
+              ],
+              "max": 42
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_heavy"
+                },
+                {
+                  "between": [
+                    2015,
+                    2017
+                  ]
+                }
+              ],
+              "max": 36
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_medium"
+                },
+                {
+                  "between": [
+                    2015,
+                    2017
+                  ]
+                }
+              ],
+              "max": 36
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_light"
+                },
+                {
+                  "between": [
+                    2015,
+                    2017
+                  ]
+                }
+              ],
+              "max": 30
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_heavy"
+                },
+                {
+                  "between": [
+                    2006,
+                    2014
+                  ]
+                }
+              ],
+              "max": 24
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_medium"
+                },
+                {
+                  "between": [
+                    2006,
+                    2014
+                  ]
+                }
+              ],
+              "max": 24
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_light"
+                },
+                {
+                  "between": [
+                    2006,
+                    2014
+                  ]
+                }
+              ],
+              "max": null
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_heavy"
+                },
+                {
+                  "between": [
+                    null,
+                    2005
+                  ]
+                }
+              ],
+              "max": null
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_medium"
+                },
+                {
+                  "between": [
+                    null,
+                    2005
+                  ]
+                }
+              ],
+              "max": null
+            },
+            {
+              "when": [
+                {
+                  "eq": "construction_equipment_light"
+                },
+                {
+                  "between": [
+                    null,
+                    2005
+                  ]
+                }
+              ],
+              "max": null
+            }
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "restaurant_equipment"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Restaurant equipment: approved franchises only.",
+        "source": {
+          "page": 1,
+          "quote": "Restaurant Equipment (Approved Franchise Only)"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "equipment.type"
+            },
+            [
+              "medical_equipment"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Medical equipment: the buyer must be a medical doctor.",
+        "source": {
+          "page": 1,
+          "quote": "Medical Equipment (must be medical doctor)"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": "tier1_general",
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Tier 1: a CDL is required when the equipment needs one.",
+        "source": {
+          "page": 2,
+          "quote": "CDL Required (if needed)"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      }
+    ],
+    "unmapped": [
+      {
+        "source": {
+          "page": 1,
+          "quote": "0 - 200,000 60-months"
+        },
+        "reason": "The equipment fields do not include mileage, so the Class 8 truck term schedule and mileage limits cannot be evaluated.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Mileage",
+        "candidatesConsidered": [
+          "equipment.year",
+          "equipment.age_years"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "Mileage over 350,000 not desired; Mileage 250,000-349,999\n24-months regardless of age."
+        },
+        "reason": "No field captures truck mileage, so the medium-duty mileage preferences and term adjustment cannot be encoded.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Mileage",
+        "candidatesConsidered": [
+          "equipment.year",
+          "equipment.age_years"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "Mileage over 175,001 not desired; Mileage 125,000-\n175,000 24-months regardless of age."
+        },
+        "reason": "No field captures truck mileage, so the light-duty mileage preferences and term adjustment cannot be encoded.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Mileage",
+        "candidatesConsidered": [
+          "equipment.year",
+          "equipment.age_years"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "* Mileage over 500,000 not desired"
+        },
+        "reason": "No field captures dump-truck mileage.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Mileage",
+        "candidatesConsidered": [
+          "equipment.year",
+          "equipment.age_years"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "*Terms may adjust due to high/low hours on a reefer\nunit"
+        },
+        "reason": "No field captures equipment operating hours, and the document does not provide a numeric adjustment.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "high/low hours on a reefer unit",
+        "candidatesConsidered": [
+          "equipment.age_years",
+          "equipment.year"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "Terms may be adjusted due to high/low hours"
+        },
+        "reason": "No field captures equipment operating hours, and no adjustment amount is stated.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "high/low hours",
+        "candidatesConsidered": [
+          "equipment.age_years",
+          "equipment.year"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "Terms based on age, type of equipment and overall condition"
+        },
+        "reason": "No field captures overall equipment condition; the lender says terms depend on condition but gives no condition-based thresholds.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "overall condition",
+        "candidatesConsidered": [
+          "equipment.age_years",
+          "equipment.type"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "Homeownership required"
+        },
+        "reason": "No field captures whether an owner or guarantor owns a home.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "homeownership",
+        "candidatesConsidered": [
+          "guarantor.has_foreclosures",
+          "guarantor.has_judgments"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "5 years at current residence"
+        },
+        "reason": "No field captures residence tenure; business time-in-business and industry experience are different data points.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "years at current residence",
+        "candidatesConsidered": [
+          "business.years_in_business",
+          "guarantor.industry_experience_years"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "Class A CDL for 5 years if\ntrucking, 5 years verifiable industry experience if other industry"
+        },
+        "reason": "No field captures how long an owner has held a Class A CDL. The available CDL field only indicates whether the equipment requires one.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Class A CDL for 5 years if trucking",
+        "candidatesConsidered": [
+          "equipment.requires_cdl",
+          "guarantor.industry_experience_years"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "5 years verifiable industry experience if other industry"
+        },
+        "reason": "A years-of-industry-experience field exists, but the policy's condition 'other industry' cannot be reliably translated to a field condition from the document.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "5 years verifiable industry experience if other industry",
+        "candidatesConsidered": [
+          "guarantor.industry_experience_years",
+          "business.industry_group"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "Homeownership required"
+        },
+        "reason": "The program title implies a non-homeowner eligibility condition, but no field captures homeownership and the document does not state an explicit condition for selecting this program.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Non Homeowner Program",
+        "candidatesConsidered": [
+          "guarantor.has_foreclosures",
+          "guarantor.has_judgments"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "GPS Required"
+        },
+        "reason": "No field captures whether GPS is installed or required.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "GPS Required",
+        "candidatesConsidered": [
+          "equipment.type",
+          "equipment.is_titled"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "$75,000 ALL IN (Total Relationship)"
+        },
+        "reason": "The document gives a total-relationship amount, but no field captures a customer's total relationship exposure; loan.amount would not necessarily mean the same thing.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Total Relationship",
+        "candidatesConsidered": [
+          "loan.amount"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "$50,000 ALL IN (Total Relationship)"
+        },
+        "reason": "The document gives a total-relationship amount, but no field captures a customer's total relationship exposure; loan.amount would not necessarily mean the same thing.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Total Relationship",
+        "candidatesConsidered": [
+          "loan.amount"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "Owners with at least 10% ownership must PG"
+        },
+        "reason": "No field captures an owner's ownership percentage or identifies all owners meeting the threshold.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "at least 10% ownership",
+        "candidatesConsidered": [
+          "deal.has_guarantor"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "All owners with at 10% or more ownership will be required to guaranty the transaction."
+        },
+        "reason": "No field captures ownership percentages or which owners must provide guarantees.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "owners with 10% or more ownership",
+        "candidatesConsidered": [
+          "deal.has_guarantor"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "Homeownership required"
+        },
+        "reason": "There is no homeownership field; available foreclosure or judgment fields do not measure homeownership.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Homeownership required",
+        "candidatesConsidered": [
+          "guarantor.has_foreclosures",
+          "guarantor.has_judgments"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "Private Party Transactions on non-titled equipment is not offered."
+        },
+        "reason": "No additional unmapped requirement; represented by the rule requiring equipment.is_titled to be true for private-party deals.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Private Party Transactions on non-titled equipment",
+        "candidatesConsidered": [
+          "equipment.is_titled"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 2,
+          "quote": "All Equipment financed must be insured for a minimum of the amount financed showing The Citizens bank as Loss Payee. Maximum deductible of $2500."
+        },
+        "reason": "No field captures insurance coverage, loss-payee designation, or insurance deductible.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "insurance coverage, Loss Payee, and deductible",
+        "candidatesConsidered": [
+          "loan.amount",
+          "equipment.is_titled"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 3,
+          "quote": "Customers must be US Citizen."
+        },
+        "reason": "The available citizenship field is for the guarantor; the policy's term 'customers' does not specify whether every owner or applicant must meet this requirement.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Customers must be US Citizen",
+        "candidatesConsidered": [
+          "guarantor.is_us_citizen"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 3,
+          "quote": "Straw purchase/investor deals are not allowed."
+        },
+        "reason": "No field identifies whether a transaction is a straw purchase or investor deal.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "straw purchase/investor deals",
+        "candidatesConsidered": [
+          "equipment.is_private_party",
+          "loan.is_sale_leaseback"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 3,
+          "quote": "Cannabis related equipment/businesses are not desired."
+        },
+        "reason": "The cannabis industry code represents cannabis businesses, not all equipment used in connection with cannabis.",
+        "category": "unmapped",
+        "kind": "code",
+        "term": "Cannabis related equipment",
+        "candidatesConsidered": [
+          "cannabis"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 3,
+          "quote": "Refinance transactions are not considered."
+        },
+        "reason": "No field identifies whether the transaction is a refinance.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Refinance transactions",
+        "candidatesConsidered": [
+          "loan.is_sale_leaseback"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 3,
+          "quote": "Customers must be US Citizen."
+        },
+        "reason": "The policy does not identify which individual customers must meet the citizenship requirement.",
+        "category": "unmapped",
+        "kind": "other",
+        "term": "Customers",
+        "candidatesConsidered": [],
+        "fairLendingConcern": null
+      }
+    ],
+    "coreChecklist": [
+      {
+        "field": "business.state",
+        "status": "ambiguous",
+        "note": "The California restriction applies to applicants and dealers; the available field captures the business's state, not dealer location."
+      },
+      {
+        "field": "guarantor.has_bankruptcy",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_tax_liens",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_collections_last_3y",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.is_us_citizen",
+        "status": "ambiguous",
+        "note": "The policy says customers must be U.S. citizens but does not specify which individuals are included."
+      },
+      {
+        "field": "business.industry",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "business.annual_revenue",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "deal.has_guarantor",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "guarantor.fico",
+        "status": "ambiguous",
+        "note": "The policy specifies a TransUnion score, while the available field is a general guarantor credit score."
+      },
+      {
+        "field": "guarantor.bankruptcy_discharge_date",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_judgments",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_foreclosures",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_repossessions",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "credit.paynet",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "credit.recent_contract_count",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "business.start_date",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "credit.largest_comparable_credit",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "loan.amount",
+        "status": "ambiguous",
+        "note": "Tier 1 and Tier 2 amounts are described as total relationship amounts, which may not equal the requested financing amount."
+      },
+      {
+        "field": "loan.term_months",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "loan.is_sale_leaseback",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "equipment.type",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "equipment.year",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "equipment.is_private_party",
+        "status": "covered",
+        "note": null
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "clause": 0,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 26
+    },
+    {
+      "clause": 1,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 27
+    },
+    {
+      "clause": 2,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 28
+    },
+    {
+      "clause": 3,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 29
+    },
+    {
+      "clause": 4,
+      "resolution": "manual_check",
+      "note": "Reefer trailer terms may change with high or low hours.",
+      "rule": 30
+    },
+    {
+      "clause": 5,
+      "resolution": "manual_check",
+      "note": "Construction equipment terms may change with high or low hours.",
+      "rule": 31
+    },
+    {
+      "clause": 6,
+      "resolution": "manual_check",
+      "note": "Other equipment: 24–60 months, set by age, type and overall condition.",
+      "rule": 32
+    },
+    {
+      "clause": 7,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 33
+    },
+    {
+      "clause": 8,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 35
+    },
+    {
+      "clause": 9,
+      "resolution": "manual_check",
+      "note": "Start up Program, trucking: the owner needs a Class A CDL held for 5 years.",
+      "rule": 36
+    },
+    {
+      "clause": 10,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 37
+    },
+    {
+      "clause": 11,
+      "resolution": "dismissed",
+      "note": "The Non Homeowner Program is for applicants without a home; homeownership is required only on Tier 1 and the Start up Program.",
+      "rule": null
+    },
+    {
+      "clause": 12,
+      "resolution": "manual_check",
+      "note": "Start up and Non Homeowner Programs: GPS is required on the equipment.",
+      "rule": 38
+    },
+    {
+      "clause": 13,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 39
+    },
+    {
+      "clause": 14,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 40
+    },
+    {
+      "clause": 15,
+      "resolution": "dismissed",
+      "note": "Covered by the rule that every deal has a guarantor. One guarantor per application for now (DECISIONS.md §5).",
+      "rule": null
+    },
+    {
+      "clause": 16,
+      "resolution": "dismissed",
+      "note": "Covered by the rule that every deal has a guarantor. One guarantor per application for now (DECISIONS.md §5).",
+      "rule": null
+    },
+    {
+      "clause": 17,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 34
+    },
+    {
+      "clause": 18,
+      "resolution": "dismissed",
+      "note": "Covered by the rule that private-party equipment must be titled.",
+      "rule": null
+    },
+    {
+      "clause": 19,
+      "resolution": "dismissed",
+      "note": "Covered by the underwriter review rule on insurance.",
+      "rule": null
+    },
+    {
+      "clause": 20,
+      "resolution": "dismissed",
+      "note": "Read as the guarantor's citizenship, which the US-citizen rule checks.",
+      "rule": null
+    },
+    {
+      "clause": 21,
+      "resolution": "dismissed",
+      "note": "Covered by the underwriter review rule on straw purchases.",
+      "rule": null
+    },
+    {
+      "clause": 22,
+      "resolution": "dismissed",
+      "note": "Covered by the cannabis industry rule; there's no equipment code for cannabis equipment.",
+      "rule": null
+    },
+    {
+      "clause": 23,
+      "resolution": "dismissed",
+      "note": "Covered by the underwriter review rule on refinances.",
+      "rule": null
+    },
+    {
+      "clause": 24,
+      "resolution": "dismissed",
+      "note": "Read as the guarantor's citizenship, which the US-citizen rule checks.",
+      "rule": null
+    }
+  ],
+  "reviewerSources": [],
+  "fields": [
+    {
+      "key": "equipment.mileage",
+      "label": "Mileage",
+      "question": "How many miles are on the vehicle?",
+      "helpText": null,
+      "inputType": "number",
+      "unit": "miles",
+      "optionsSource": null,
+      "options": null,
+      "validation": null,
+      "tier": "extended",
+      "scope": "deal",
+      "enrichableFrom": [],
+      "derivedFrom": null,
+      "askWhen": null,
+      "createdFromDocumentId": null
+    },
+    {
+      "key": "guarantor.industry_experience_years",
+      "label": "Years of industry experience",
+      "question": "How many years of experience does the owner have in this industry?",
+      "helpText": null,
+      "inputType": "number",
+      "unit": "years",
+      "optionsSource": null,
+      "options": null,
+      "validation": null,
+      "tier": "extended",
+      "scope": "profile",
+      "enrichableFrom": [],
+      "derivedFrom": null,
+      "askWhen": null,
+      "createdFromDocumentId": null
+    },
+    {
+      "key": "guarantor.owns_home",
+      "label": "Owns home",
+      "question": "Does the guarantor own their home?",
+      "helpText": null,
+      "inputType": "boolean",
+      "unit": null,
+      "optionsSource": null,
+      "options": null,
+      "validation": null,
+      "tier": "extended",
+      "scope": "profile",
+      "enrichableFrom": [],
+      "derivedFrom": null,
+      "askWhen": null,
+      "createdFromDocumentId": null
+    },
+    {
+      "key": "guarantor.years_at_residence",
+      "label": "Years at current home",
+      "question": "How many years has the guarantor lived at their current address?",
+      "helpText": null,
+      "inputType": "number",
+      "unit": "years",
+      "optionsSource": null,
+      "options": null,
+      "validation": null,
+      "tier": "extended",
+      "scope": "profile",
+      "enrichableFrom": [],
+      "derivedFrom": null,
+      "askWhen": null,
+      "createdFromDocumentId": null
+    }
+  ]
+}

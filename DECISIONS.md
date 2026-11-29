@@ -47,6 +47,8 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 | Publishing doesn't require every rule to be approved | Only open unmapped requirements block it; publishing counts as approval, and rejected rules are deleted (D-050) | A reviewer can publish without opening every rule |
 | Only rule quotes are checked against the page | Rules decide outcomes; programs and clauses are read by the reviewer anyway (D-047) | A wrong quote on an unmapped clause isn't flagged |
 | Mappings are never learned automatically | A reviewer's mistake would otherwise spread to every later lender (D-038) | Every mapping is reviewed, including ones seen before; confirmed wording only improves search |
+| Lenders' own credit grades aren't computed | Falcon's A–E and Advantage+'s A to B- aren't defined in their PDFs (D-066, D-067) | Grade-dependent terms are underwriter checks; Falcon results show its whole rate table |
+| Citizens' "total relationship" is the requested amount | We don't ask about an applicant's other debt with each lender (D-069) | An applicant with existing Citizens debt can pass a tier the bank would decline |
 | Per-lender fan-out even though one evaluation takes milliseconds | Demonstrates Hatchet parallelism and retries as the brief asks, and isolates failures per lender (D-004) | The retries mainly protect the database reads and writes around the pure engine |
 
 ## 3. What we would add with more time
@@ -96,6 +98,112 @@ Newest first. Each entry uses this format:
   - **Names only:** conditions are JSONLogic, which reviewers don't edit (D-053).
 - **Consequences:** "What changed" matches programs by name (D-048), so a renamed program shows as one removed and one added.
 - **Source:** user direction
+
+### D-069 — Citizens Bank: how the policy was read  (2026-11-29)
+- **Area:** policy-model
+- **Decision:** Readings made while reviewing Citizens (`citizens_bank.md` p1–2):
+  - **Total relationship ("$75,000 ALL IN"):** approximated by `loan.amount`: Tier 1 at most $75,000, both Tier 2 programs at most $50,000. Existing exposure with the bank isn't asked.
+  - **Tier 3** ("$75,000 - $1,000,000 or those that don't fit in the above tiers") is at most $1,000,000 with no minimum, because it also takes smaller deals that miss Tiers 1–2.
+  - **Term tables** are `lookup` rules on `loan.term_months`, one per equipment group. A new question, `equipment.mileage`, drives the Class 8, medium-duty and light-duty mileage rows and the dump, medium and light mileage limits. Model years older than a table's last row are **not offered**. "New" means model year 2025 or later. The Class 8 row "601,001 - Above" is read as from 600,001, which closes the gap the typo leaves. In the construction table, Light 2006–2014 is blank in the source, so it's not offered.
+  - **"Over 5 years' discharged"** is at least 6 whole years since the bankruptcy.
+  - **Homeownership** is required on Tier 1 and the Start up Program, through a new question `guarantor.owns_home`. The Non Homeowner Program instead needs **5 years at the current residence** (`guarantor.years_at_residence`).
+  - **Start-up industry experience:** "5 years verifiable industry experience if other industry" is `guarantor.industry_experience_years` ≥ 5 when the industry isn't trucking. The Class A CDL for trucking is an underwriter check.
+  - **Owners with 10%+ must guarantee** is covered by "has a guarantor"; one guarantor per application for now (§5). **"Customers must be US Citizen"** is the guarantor's citizenship.
+  - **Cannabis "not desired"** is a hard rule (D-041). GPS, insurance, hours, condition, restaurant franchises, medical doctors and refinances are underwriter checks.
+- **Alternatives considered:** a total-relationship question; Tier 3 as $75,000–$1,000,000 only; allowing models older than a table lists.
+- **Why:** Each reading follows the lender's words as closely as the fields allow. Where they're silent (older models, blank cells), the safer reading is "not offered", which an underwriter can override.
+- **Consequences:** A deal with other Citizens debt can pass Tier 1 here but fail at the bank. Four new questions: mileage, owns home, years at residence, and industry experience (shared with Advantage+).
+- **Source:** lender PDF (`citizens_bank.md` p1 term tables, p2 tiers and other credit guidelines)
+
+### D-068 — Apex Commercial Capital: how the policy was read  (2026-11-29)
+- **Area:** policy-model
+- **Decision:** Readings made while reviewing Apex (`apex_commercial_capital.md` p1–2):
+  - **"With personal guarantee":** the Standard, Medical and A+ grids apply only when there's a guarantor. **Corp. Only** applies only when there isn't.
+  - **Medical** programs apply to the healthcare industry group, and need **time licensed** (5 years for A, 2 for B) through a new question, `guarantor.years_licensed`, in place of time in business.
+  - **Amount ranges** come from each rate grid: from $10,000 to the grid's top band (A, Medical A and A+ $500,000; B and Medical B $250,000; C $100,000).
+  - **App-only limits** ("App-only up to $200,000") are document requirements above the limit (D-026), as the grids' own "required over $200,000" lines say.
+  - **A+ "Eligible Industries/Equipment Types"** is one list: the deal qualifies if its industry **or** its equipment is on it.
+  - **Ranks:** A+ first (best rates), then A and Medical A (shared rank, D-020), B and Medical B, then C. Corp. Only never competes with the guarantee grids.
+  - **"50% revolving available"** and "25% Max soft costs" are underwriter checks; commissions and "90 days deferred" aren't requirements.
+- **Alternatives considered:** separate required industry and equipment lists for A+; no amount ranges; Medical open to every industry.
+- **Why:** The grids name their audience in their titles ("WITH PERSONAL GUARANTEE", "MEDICAL"), and a rate grid's bands are the amounts it offers.
+- **Consequences:** Conditions name group codes such as `healthcare` and `trucking`. As D-017 says, matching must treat a group code as covering its children.
+- **Source:** lender PDF (`apex_commercial_capital.md` p1 Standard and Corp. Only, p2 Medical and A+)
+
+### D-067 — Advantage+ Financing: how the policy was read  (2026-11-29)
+- **Area:** policy-model
+- **Decision:** Readings made while reviewing Advantage+ (`advantage_plus_financing.md`). This settles the §5 question:
+  - **"Non-Trucking Applications"** in the title is a hard rule excluding the trucking group.
+  - **"Minimum industry experience (years)? 3 years"** uses a new question, `guarantor.industry_experience_years`, shared with Citizens.
+  - **"Prefer secondary source(s) of income: working spouse/PG, pension"** isn't used: preferring a working spouse screens on marital status, a protected characteristic (D-039).
+  - **Credit range A to B-, 10% down, the start-up security deposit and the preferred 7 years' trade history** are underwriter checks: they're the lender's own grading or deal terms, not facts the applicant gives.
+- **Alternatives considered:** ignoring the title; a soft rule for the income preference.
+- **Why:** The title states who the profile is for. The fair-lending check (D-039) already blocks questions about marital status.
+- **Consequences:** None beyond the readings.
+- **Source:** lender PDF (`advantage_plus_financing.md`)
+
+### D-066 — Falcon Equipment Finance: how the policy was read  (2026-11-29)
+- **Area:** policy-model
+- **Decision:** Readings made while reviewing Falcon (`falcon_equipment_finance.md`). This settles the §5 question on the credit rating:
+  - **Credit ratings A–E** are Falcon's own grading, which the sheet doesn't define. They aren't programs: there's one program, "Standard rates", whose rate note holds the A–E table.
+  - **"All Trucking: A/B CREDITS ONLY"** is an underwriter check on trucking deals. The trucking FICO, PayNet, time-in-business and equipment-age rules apply to every trucking deal.
+  - **App-only limits** are document requirements (D-026): full financials over $150,000 for trucking and logging, over $350,000 for manufacturing (including machine tools and woodworking equipment), and over $250,000 for every other ("Commercial") deal. The +$100,000 for clean payment history is an underwriter check.
+  - **"Currently operating 5+ trucks"** uses a new question, `business.trucks_operated`.
+  - **"Reefer trailers under 7 years old"** is equipment age at most 6, because ages are whole years (D-027).
+  - **"Subject to credit approval"** stays an underwriter check (D-041).
+- **Alternatives considered:** five programs A–E (the matcher would always pick A, since nothing tells them apart); a hard loan cap at the app-only limits.
+- **Why:** Programs must be choices an applicant can be placed in; a rating nobody can compute isn't one. App-only limits change the paperwork, not the answer.
+- **Consequences:** Results can't quote Falcon's exact rate, only the table.
+- **Source:** lender PDF (`falcon_equipment_finance.md`)
+
+### D-065 — Stearns Bank: how the policy was read  (2026-11-29)
+- **Area:** policy-model
+- **Decision:** Readings made while reviewing Stearns (`stearns_bank.md`):
+  - **"If Corp only"** means a deal with no personal guarantor (D-041). Its PayNet and TIB grid applies only then.
+  - **The main grid's PayNet minimums** apply only when the applicant has a PayNet score. Without one, the "If no Paynet" grid applies instead.
+  - **Comp Debt** is met by **any one** of its three bullets: one open account at least the requested amount, one account closed in the last 12 months at least the requested amount, or 3+ contracts of $10K or more with payments in the last 12 months. It's one `expression` rule. The first two bullets both use `credit.largest_comparable_credit`, whose question covers accounts in good standing, open or closed.
+  - **Revolver utilization** and the revolving-debt amounts are underwriter checks: the sheet gives no consequence.
+  - **"Foreign Country", "No Physical Location" and "Non-Essential Use"** in Restrictions are underwriter checks, not new questions for one lender.
+  - **"These are only guidelines and are subject to lender discretion"** stays one underwriter check (D-041).
+- **Alternatives considered:** making each Comp Debt bullet required; new questions for location and essential use.
+- **Why:** Listing alternatives under one heading means any one qualifies. Requiring all three would reject applicants the lender takes.
+- **Consequences:** An applicant who meets Comp Debt only through a closed account is judged by their largest comparable credit.
+- **Source:** lender PDF (`stearns_bank.md` grids, Comments and Restrictions)
+
+### D-064 — A yes/no rule the model writes as a list is repaired before validation  (2026-11-29)
+- **Area:** workflow / policy-model
+- **Decision:** When the model writes a yes/no rule as a one-item list ("no sale-leasebacks" as `not_in [1]` on a yes/no field, with wording that maps to no code), `toPolicy` rewrites it as `is_true` or `is_false` before the core schema checks it. Any other rule is left alone.
+- **Alternatives considered:** retrying the extraction; refusing the draft as before.
+- **Why:** Apex's first run failed this way on two rules. The meaning is unambiguous, and a retry costs a model call with no promise of a different answer.
+- **Consequences:** Tested in `boolean-list.test.ts` and `to-policy.test.ts`.
+- **Source:** implementation finding (`apex_commercial_capital.md` p1 "Private Party Sales", "Sale-Leasebacks")
+
+### D-063 — Reviewed lender policies are committed as seed files and published by `pnpm db:seed`  (2026-11-29)
+- **Area:** data / process
+- **Decision:** Each of the 5 lenders is run through the real pipeline, reviewed against its guideline file, and published. Its published version is then exported with `pnpm db:export-lender <slug> <guideline-file.md>` to `packages/db/seed-data/lenders/<slug>.json`.
+  - **What a seed file holds:**
+    - the policy in portable form (D-009);
+    - the decision on each sentence that had no rule (resolution, note, and the rule it added, by position);
+    - notes on rules a reviewer added without a sentence (D-059);
+    - the extended questions the policy reads, which don't exist in a fresh catalog (D-022);
+    - the guideline file its quotes come from.
+  - **What `pnpm db:seed` does:** after the starting catalog, it adds each seed's missing questions as active, and saves the policy as the lender's next version, with no source document, since the PDFs aren't committed (D-023). Then it publishes it the usual way (D-050).
+  - **Seeding twice changes nothing:** a lender whose published policy already equals its seed is left alone. A changed seed is published as the next version, archiving the previous one.
+  - **Only decided sentences are kept:** "other text" (headings, boilerplate, broker terms, contact details) is left out of the seed, since it never blocks or decides anything. That keeps names, phone numbers and addresses out of the repo (D-023). Questions lose their link to the upload that introduced them, since uploads aren't seeded.
+  - **Quotes are checked:** a test finds every program, rule and clause quote in the lender's text, and refuses quotes or messages with an email address or phone number. The text is the curated guideline file or the PDF's own extracted text (`.data/extracted/`), which keeps Citizens' original table layout. Like the starting-data check, it runs only where `.data/` is present.
+  - **Readings are pinned:** a test checks each ambiguous reading below (D-065 to D-069) in the committed seeds, so a re-export can't change one silently.
+- **Alternatives considered:**
+  - a SQL dump;
+  - writing the seed policies by hand;
+  - re-running extraction on every setup.
+- **Why:**
+  - **The brief wants all 5 lenders working from a fresh clone**, without an OpenAI key or the PDFs.
+  - **Real extraction, then review:** this tests the whole onboarding loop on real documents. The committed result doubles as the answer key for `pnpm eval:extraction`.
+  - **Portable form, not a dump:** it survives schema changes, reads well in a diff, and is the same shape the API and matcher use.
+- **Consequences:**
+  - Seeded versions show no PDF on the review page.
+  - Re-running the export after a fix and seeding again publishes a new version on machines that already had the old one.
+- **Source:** user direction (all 5 lenders as committed seed data); brief
 
 ### D-062 — ⌘-click or Ctrl-click selects a policy rule  (2026-11-29)
 - **Area:** ui
@@ -1214,7 +1322,7 @@ Newest first. Each entry uses this format:
 - **Best program with a hard UNKNOWN:** show it as pending plus a fully confirmed fallback (as Apex A pending, C confirmed in the draft walkthrough), or drop straight to the best confirmed program?
 - **Fit-score formula:** the draft gives single-program lenders full points for program position, which flatters Falcon.
 - **Credit-score providers:** treat TransUnion (Citizens) and FICO v5 (Advantage+) as one field, `guarantor.fico`?
-- **Advantage+ "Non-Trucking":** read as excluding trucking (`advantage_plus_financing.md` header).
-- **Falcon credit rating (A–E):** the PDF doesn't say how a rating is assigned, so the "A/B credits only" trucking rule can't be evaluated yet (`falcon_equipment_finance.md`).
+- ~~**Advantage+ "Non-Trucking"**~~: decided in D-067 (excludes the trucking group).
+- ~~**Falcon credit rating (A–E)**~~: decided in D-066 (one program; trucking A/B is an underwriter check).
 - **Applicant picks a group code** (e.g. `trucking`) and a rule names only a child (`otr_trucking`): parent coverage only flows downward, so today that rule passes. Either let the form offer only the most specific codes plus "Other", or return UNKNOWN when the applicant's code is an ancestor of a code in the rule (D-017, D-033).
 - **"Start-up" without a definition** (Advantage+, Citizens): read as under 2 years in business (D-024). Revisit if a lender clarifies.

@@ -1,0 +1,1372 @@
+{
+  "guidelineFile": "stearns_bank.md",
+  "policy": {
+    "lender": {
+      "slug": "stearns-bank",
+      "name": "Stearns Bank"
+    },
+    "programs": [
+      {
+        "key": "tier_1",
+        "name": "Tier 1",
+        "rank": 1,
+        "appliesWhen": null,
+        "description": null,
+        "rateNote": null,
+        "source": {
+          "page": 1,
+          "quote": "Tier 1 Tier 2 Tier 3"
+        }
+      },
+      {
+        "key": "tier_2",
+        "name": "Tier 2",
+        "rank": 2,
+        "appliesWhen": null,
+        "description": null,
+        "rateNote": null,
+        "source": {
+          "page": 1,
+          "quote": "Tier 1 Tier 2 Tier 3"
+        }
+      },
+      {
+        "key": "tier_3",
+        "name": "Tier 3",
+        "rank": 3,
+        "appliesWhen": null,
+        "description": null,
+        "rateNote": null,
+        "source": {
+          "page": 1,
+          "quote": "Tier 1 Tier 2 Tier 3"
+        }
+      }
+    ],
+    "rules": [
+      {
+        "program": "tier_1",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "!=": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "FICO 725 710 700"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 725
+      },
+      {
+        "program": "tier_2",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "!=": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "FICO 725 710 700"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 710
+      },
+      {
+        "program": "tier_3",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "!=": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "FICO 725 710 700"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 700
+      },
+      {
+        "program": "tier_1",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "!=": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "TIB 3 3 2"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 3
+      },
+      {
+        "program": "tier_2",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "!=": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "TIB 3 3 2"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 3
+      },
+      {
+        "program": "tier_3",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "!=": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "TIB 3 3 2"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 2
+      },
+      {
+        "program": "tier_1",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "!=": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Paynet 685 675 665"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 685
+      },
+      {
+        "program": "tier_2",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "!=": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Paynet 685 675 665"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 675
+      },
+      {
+        "program": "tier_3",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "!=": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Paynet 685 675 665"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 665
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "guarantor.has_bankruptcy"
+            },
+            true
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "No BK in last 7 years"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [
+          {
+            "code": "reads_differently",
+            "message": "“No BK in last 7 years” means no bankruptcy within the past seven years, not at least seven years since bankruptcy; the rule reverses the time-window direction."
+          }
+        ],
+        "operator": "min",
+        "field": "guarantor.years_since_bankruptcy",
+        "value": 7
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": "Comparable credit: one account (open, or closed in the last 12 months) at least the requested amount, or 3 or more contracts of $10K+ with payments in the last 12 months.",
+        "source": {
+          "page": 1,
+          "quote": "Comp Debt"
+        },
+        "reviewStatus": "approved",
+        "confidence": 82,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Listed under Comp Debt; the document does not explicitly say whether this is an alternative to the open- and closed-account criteria."
+          },
+          {
+            "code": "number_not_in_quote",
+            "message": "3 isn't in the quote."
+          }
+        ],
+        "operator": "expression",
+        "field": null,
+        "value": {
+          "or": [
+            {
+              ">=": [
+                {
+                  "var": "credit.largest_comparable_credit"
+                },
+                {
+                  "var": "loan.amount"
+                }
+              ]
+            },
+            {
+              ">=": [
+                {
+                  "var": "credit.recent_contract_count"
+                },
+                3
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Review revolving-credit utilization; no threshold or evaluation method is specified.",
+        "source": {
+          "page": 1,
+          "quote": "Revolver Utilization"
+        },
+        "reviewStatus": "approved",
+        "confidence": 92,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Review personal revolving balances over $30,000 or combined revolving and unsecured debt over $50,000, excluding student loans; the document does not state the consequence of exceeding these amounts.",
+        "source": {
+          "page": 1,
+          "quote": "Personal revolving over $30K OR revolving + unsecured debt over $50K (excluding student loans)"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Restrictions"
+        },
+        "reviewStatus": "approved",
+        "confidence": 93,
+        "terms": [
+          {
+            "term": "Gaming/Gambling",
+            "codes": [
+              "gambling"
+            ],
+            "confidence": 98
+          },
+          {
+            "term": "Hazmat",
+            "codes": [
+              "hazmat"
+            ],
+            "confidence": 98
+          },
+          {
+            "term": "Oil & Gas",
+            "codes": [
+              "oil_gas"
+            ],
+            "confidence": 98
+          },
+          {
+            "term": "MSBs",
+            "codes": [
+              "money_services"
+            ],
+            "confidence": 98
+          },
+          {
+            "term": "Adult Entertainment",
+            "codes": [
+              "adult_entertainment"
+            ],
+            "confidence": 98
+          },
+          {
+            "term": "Weapons/Firearms",
+            "codes": [
+              "firearms"
+            ],
+            "confidence": 98
+          },
+          {
+            "term": "Beauty/Tanning Salons",
+            "codes": [
+              "beauty_salon",
+              "tanning_salon"
+            ],
+            "confidence": 92
+          },
+          {
+            "term": "Tattoo/Piercing",
+            "codes": [
+              "tattoo_piercing"
+            ],
+            "confidence": 98
+          },
+          {
+            "term": "Aesthetic",
+            "codes": [
+              "aesthetics"
+            ],
+            "confidence": 98
+          },
+          {
+            "term": "Real Estate",
+            "codes": [
+              "real_estate"
+            ],
+            "confidence": 98
+          },
+          {
+            "term": "OTR",
+            "codes": [
+              "otr_trucking"
+            ],
+            "confidence": 98
+          },
+          {
+            "term": "Restaurants",
+            "codes": [
+              "restaurants"
+            ],
+            "confidence": 98
+          },
+          {
+            "term": "Car Wash",
+            "codes": [
+              "car_wash"
+            ],
+            "confidence": 98
+          }
+        ],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "The combined restriction heading is used as the source for this grouped list."
+          }
+        ],
+        "operator": "not_in",
+        "field": "business.industry",
+        "value": [
+          "gambling",
+          "hazmat",
+          "oil_gas",
+          "money_services",
+          "adult_entertainment",
+          "firearms",
+          "beauty_salon",
+          "tanning_salon",
+          "tattoo_piercing",
+          "aesthetics",
+          "real_estate",
+          "otr_trucking",
+          "restaurants",
+          "car_wash"
+        ]
+      },
+      {
+        "program": "tier_1",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "==": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "FICO 735 720 710"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 735
+      },
+      {
+        "program": "tier_2",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "==": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "FICO 735 720 710"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 720
+      },
+      {
+        "program": "tier_3",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "==": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "FICO 735 720 710"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 710
+      },
+      {
+        "program": "tier_1",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "==": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "TIB 5 3 2"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 5
+      },
+      {
+        "program": "tier_2",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "==": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "TIB 5 3 2"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 3
+      },
+      {
+        "program": "tier_3",
+        "appliesWhen": {
+          "and": [
+            {
+              "==": [
+                {
+                  "var": "deal.has_guarantor"
+                },
+                true
+              ]
+            },
+            {
+              "==": [
+                {
+                  "var": "credit.paynet"
+                },
+                null
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "TIB 5 3 2"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 2
+      },
+      {
+        "program": "tier_1",
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "deal.has_guarantor"
+            },
+            false
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Paynet 700 690 680"
+        },
+        "reviewStatus": "approved",
+        "confidence": 88,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Interprets Corp only as a deal without a personal guarantor."
+          }
+        ],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 700
+      },
+      {
+        "program": "tier_2",
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "deal.has_guarantor"
+            },
+            false
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Paynet 700 690 680"
+        },
+        "reviewStatus": "approved",
+        "confidence": 88,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Interprets Corp only as a deal without a personal guarantor."
+          }
+        ],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 690
+      },
+      {
+        "program": "tier_3",
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "deal.has_guarantor"
+            },
+            false
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "Paynet 700 690 680"
+        },
+        "reviewStatus": "approved",
+        "confidence": 88,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Interprets Corp only as a deal without a personal guarantor."
+          }
+        ],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 680
+      },
+      {
+        "program": "tier_1",
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "deal.has_guarantor"
+            },
+            false
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "TIB 10 5 5"
+        },
+        "reviewStatus": "approved",
+        "confidence": 88,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Interprets Corp only as a deal without a personal guarantor."
+          }
+        ],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 10
+      },
+      {
+        "program": "tier_2",
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "deal.has_guarantor"
+            },
+            false
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "TIB 10 5 5"
+        },
+        "reviewStatus": "approved",
+        "confidence": 88,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Interprets Corp only as a deal without a personal guarantor."
+          }
+        ],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 5
+      },
+      {
+        "program": "tier_3",
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "deal.has_guarantor"
+            },
+            false
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "TIB 10 5 5"
+        },
+        "reviewStatus": "approved",
+        "confidence": 88,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Interprets Corp only as a deal without a personal guarantor."
+          }
+        ],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 5
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Check the business isn't based in, or the equipment going to, a foreign country.",
+        "source": {
+          "page": 1,
+          "quote": "Foreign Country"
+        },
+        "reviewStatus": "approved",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Check the business has a physical location.",
+        "source": {
+          "page": 1,
+          "quote": "No Physical Location"
+        },
+        "reviewStatus": "approved",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Check the equipment is essential to the business, not non-essential use.",
+        "source": {
+          "page": 1,
+          "quote": "Non-Essential Use"
+        },
+        "reviewStatus": "approved",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "All guidelines are subject to lender discretion.",
+        "source": {
+          "page": 1,
+          "quote": "These are only guidelines and are subject to lender discretion."
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      }
+    ],
+    "unmapped": [
+      {
+        "source": {
+          "page": 1,
+          "quote": "Any single open account equal to or greater than requested amount"
+        },
+        "reason": "No field captures the amount and status of any single open account; the comparable-credit fields are narrower and do not establish that the account is open.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "single open account at least equal to requested amount",
+        "candidatesConsidered": [
+          "credit.largest_comparable_credit",
+          "credit.comparable_credit_ratio"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "Any single closed account within last 12 months equal to or greater than requested amount"
+        },
+        "reason": "No field captures a closed account's amount and closure within the prior 12 months.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "single recently closed account at least equal to requested amount",
+        "candidatesConsidered": [
+          "credit.largest_comparable_credit",
+          "credit.comparable_credit_ratio"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "Revolver Utilization"
+        },
+        "reason": "No field captures revolving utilization. No maximum or other threshold is stated.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "revolving credit utilization",
+        "candidatesConsidered": [
+          "credit.comparable_credit_ratio"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "Personal revolving over $30K OR revolving + unsecured debt over $50K (excluding student loans)"
+        },
+        "reason": "No field captures personal revolving debt or combined revolving and unsecured debt, excluding student loans.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "personal revolving and unsecured debt balances",
+        "candidatesConsidered": [
+          "credit.largest_comparable_credit",
+          "credit.comparable_credit_ratio"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "Foreign Country"
+        },
+        "reason": "The restriction appears to concern location, but no country field is available; business.state only represents US states.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "foreign country",
+        "candidatesConsidered": [
+          "business.state"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "No Physical Location"
+        },
+        "reason": "No field indicates whether the business has a physical location.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "physical business location",
+        "candidatesConsidered": [
+          "business.state",
+          "business.industry"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "Non-Essential Use"
+        },
+        "reason": "No equipment code represents the use or essentiality of the equipment; the closest search results did not mean the same category.",
+        "category": "unmapped",
+        "kind": "code",
+        "term": "Non-Essential Use",
+        "candidatesConsidered": [
+          "office_equipment",
+          "furniture",
+          "industrial_machinery",
+          "kiosk",
+          "equipment.other"
+        ],
+        "fairLendingConcern": null
+      }
+    ],
+    "coreChecklist": [
+      {
+        "field": "business.state",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_bankruptcy",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_tax_liens",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_collections_last_3y",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.is_us_citizen",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "business.industry",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "business.annual_revenue",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "deal.has_guarantor",
+        "status": "ambiguous",
+        "note": "The document says “If Corp only” but does not define that phrase. The corporate-only table is conditioned on no personal guarantor as an interpretation."
+      },
+      {
+        "field": "guarantor.fico",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "guarantor.bankruptcy_discharge_date",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_judgments",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_foreclosures",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_repossessions",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "credit.paynet",
+        "status": "ambiguous",
+        "note": "The policy gives separate criteria for no-Paynet and corporate-only deals, but does not explain how those alternatives interact if a corporate-only deal also has no PayNet."
+      },
+      {
+        "field": "credit.recent_contract_count",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "business.start_date",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "credit.largest_comparable_credit",
+        "status": "ambiguous",
+        "note": "The Comp Debt section includes account-history criteria, but does not state whether its open- and recent-closed-account tests are alternatives to the recent-contract-count criterion."
+      },
+      {
+        "field": "loan.amount",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "loan.term_months",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "loan.is_sale_leaseback",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "equipment.type",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "equipment.year",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "equipment.is_private_party",
+        "status": "not_mentioned",
+        "note": null
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "clause": 0,
+      "resolution": "dismissed",
+      "note": "Covered by the comparable-credit rule: any one of the three Comp Debt bullets is enough.",
+      "rule": null
+    },
+    {
+      "clause": 1,
+      "resolution": "dismissed",
+      "note": "Covered by the comparable-credit rule: largest comparable credit includes accounts closed in the last 12 months.",
+      "rule": null
+    },
+    {
+      "clause": 2,
+      "resolution": "dismissed",
+      "note": "Already an underwriter review rule; the policy gives no threshold.",
+      "rule": null
+    },
+    {
+      "clause": 3,
+      "resolution": "dismissed",
+      "note": "Already an underwriter review rule; the policy doesn't say what happens above these amounts.",
+      "rule": null
+    },
+    {
+      "clause": 4,
+      "resolution": "manual_check",
+      "note": "Check the business isn't based in, or the equipment going to, a foreign country.",
+      "rule": 26
+    },
+    {
+      "clause": 5,
+      "resolution": "manual_check",
+      "note": "Check the business has a physical location.",
+      "rule": 27
+    },
+    {
+      "clause": 6,
+      "resolution": "manual_check",
+      "note": "Check the equipment is essential to the business, not non-essential use.",
+      "rule": 28
+    }
+  ],
+  "reviewerSources": [],
+  "fields": []
+}

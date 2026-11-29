@@ -1,0 +1,949 @@
+{
+  "guidelineFile": "falcon_equipment_finance.md",
+  "policy": {
+    "lender": {
+      "slug": "falcon-equipment-finance",
+      "name": "Falcon Equipment Finance"
+    },
+    "programs": [
+      {
+        "key": "standard",
+        "name": "Standard rates",
+        "rank": 1,
+        "appliesWhen": null,
+        "description": "Falcon prices by its own credit rating (A–E), which the guide doesn't say how to assign.",
+        "rateNote": "Buy rate by credit rating, for $15,000–$50,000 / $50,001–$150,000 / above $150,000: A 9.00% / 8.25% / 7.75%; B 9.75% / 9.00% / 8.25%; C 10.50% / 10.00% / 9.00%; D 11.75% / 11.00% / 10.00%; E 13.75% / 13.00% / 12.00%.",
+        "source": {
+          "page": 1,
+          "quote": "A 9.00% 8.25% 7.75%"
+        }
+      }
+    ],
+    "rules": [
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• 3+ Years in business—references verified"
+        },
+        "reviewStatus": "approved",
+        "confidence": 98,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 3
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Verify references.",
+        "source": {
+          "page": 1,
+          "quote": "• 3+ Years in business—references verified"
+        },
+        "reviewStatus": "approved",
+        "confidence": 91,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• Minimum FICO Requirement 680+"
+        },
+        "reviewStatus": "approved",
+        "confidence": 98,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 680
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• Minimum PayNet Requirement 660+"
+        },
+        "reviewStatus": "approved",
+        "confidence": 98,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 660
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• Comparable commercial installment credit repayment at least 70% of the requested amount"
+        },
+        "reviewStatus": "approved",
+        "confidence": 94,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "credit.comparable_credit_ratio",
+        "value": 0.7
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "guarantor.has_bankruptcy"
+            },
+            true
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• Bankruptcies dismissed or discharged 15+ years ago"
+        },
+        "reviewStatus": "approved",
+        "confidence": 90,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Uses the available derived field based on the most recent bankruptcy discharge or dismissal."
+          },
+          {
+            "code": "reads_differently",
+            "message": "The quote limits the rule to bankruptcies dismissed or discharged at least 15 years ago; the encoded rule does not specify that disposition."
+          }
+        ],
+        "operator": "min",
+        "field": "guarantor.years_since_bankruptcy",
+        "value": 15
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "business.industry"
+            },
+            [
+              "trucking"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• Must have 5+ years in business"
+        },
+        "reviewStatus": "approved",
+        "confidence": 96,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "business.years_in_business",
+        "value": 5
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "business.industry"
+            },
+            [
+              "trucking"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• 700 FICO score or better, & 680 or better Paynet Masterscore"
+        },
+        "reviewStatus": "approved",
+        "confidence": 94,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "guarantor.fico",
+        "value": 700
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "business.industry"
+            },
+            [
+              "trucking"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• 700 FICO score or better, & 680 or better Paynet Masterscore"
+        },
+        "reviewStatus": "approved",
+        "confidence": 94,
+        "terms": [],
+        "flags": [],
+        "operator": "min",
+        "field": "credit.paynet",
+        "value": 680
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "and": [
+            {
+              "in": [
+                {
+                  "var": "business.industry"
+                },
+                [
+                  "trucking"
+                ]
+              ]
+            },
+            {
+              "in": [
+                {
+                  "var": "equipment.type"
+                },
+                [
+                  "class_8_truck",
+                  "class_8_trailer"
+                ]
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• Class 8 trucks and trailers need to be 10 years and newer, and reefer trailers under 7 years old"
+        },
+        "reviewStatus": "approved",
+        "confidence": 91,
+        "terms": [],
+        "flags": [],
+        "operator": "max",
+        "field": "equipment.age_years",
+        "value": 10
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "and": [
+            {
+              "in": [
+                {
+                  "var": "business.industry"
+                },
+                [
+                  "trucking"
+                ]
+              ]
+            },
+            {
+              "in": [
+                {
+                  "var": "equipment.type"
+                },
+                [
+                  "reefer_trailer"
+                ]
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• Class 8 trucks and trailers need to be 10 years and newer, and reefer trailers under 7 years old"
+        },
+        "reviewStatus": "approved",
+        "confidence": 91,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Under 7 years is represented as a maximum age of 6 for a whole-number age field."
+          },
+          {
+            "code": "reads_differently",
+            "message": "“Under 7 years” includes ages between 6 and 7 years, whereas “at most 6 years” excludes them."
+          }
+        ],
+        "operator": "max",
+        "field": "equipment.age_years",
+        "value": 6
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "equipment.is_private_party"
+            },
+            true
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "pricing",
+        "message": "Private party sale: add 1.00 percentage point to the buy rate.",
+        "source": {
+          "page": 1,
+          "quote": "• Private party sale +1.00%"
+        },
+        "reviewStatus": "approved",
+        "confidence": 98,
+        "terms": [],
+        "flags": [],
+        "operator": "rate_adjustment",
+        "field": null,
+        "value": {
+          "minPct": 1,
+          "maxPct": 1
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "==": [
+            {
+              "var": "equipment.is_titled"
+            },
+            true
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "pricing",
+        "message": "Titled assets: add 0.50 percentage point to the buy rate.",
+        "source": {
+          "page": 1,
+          "quote": "• Titled assets + 0.50%"
+        },
+        "reviewStatus": "approved",
+        "confidence": 97,
+        "terms": [],
+        "flags": [],
+        "operator": "rate_adjustment",
+        "field": null,
+        "value": {
+          "minPct": 0.5,
+          "maxPct": 0.5
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "For aged equipment, apply a +0.50 percentage-point buy-rate adjustment for every 15 years of age. The document does not specify how to round partial 15-year periods.",
+        "source": {
+          "page": 1,
+          "quote": "• Aged Equipment - for every 15 years +0.50%"
+        },
+        "reviewStatus": "approved",
+        "confidence": 88,
+        "terms": [],
+        "flags": [
+          {
+            "code": "model_note",
+            "message": "Manual pricing check used because the stated adjustment recurs for every 15 years and cannot be represented as a single fixed adjustment."
+          }
+        ],
+        "operator": "manual",
+        "field": "equipment.age_years",
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "<=": [
+            {
+              "var": "loan.amount"
+            },
+            14999
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "For financed amounts of $14,999 and below, call for rates.",
+        "source": {
+          "page": 1,
+          "quote": "• $14,999 and below - call for rates"
+        },
+        "reviewStatus": "approved",
+        "confidence": 98,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": "loan.amount",
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Soft collateral rates are determined on a market basis.",
+        "source": {
+          "page": 1,
+          "quote": "• Soft collateral rates are determined on market basis"
+        },
+        "reviewStatus": "approved",
+        "confidence": 93,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "All deals are subject to credit approval.",
+        "source": {
+          "page": 1,
+          "quote": "Subject to credit approval."
+        },
+        "reviewStatus": "approved",
+        "confidence": 98,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "business.industry"
+            },
+            [
+              "trucking"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Trucking deals need a Falcon credit rating of A or B.",
+        "source": {
+          "page": 1,
+          "quote": "All Trucking: A/B CREDITS ONLY"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "and": [
+            {
+              "in": [
+                {
+                  "var": "business.industry"
+                },
+                [
+                  "trucking",
+                  "logging"
+                ]
+              ]
+            },
+            {
+              ">": [
+                {
+                  "var": "loan.amount"
+                },
+                150000
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Over $150,000 for trucking and logging, the deal isn't app-only.",
+        "source": {
+          "page": 1,
+          "quote": "App only up to $150,000 on all trucking and logging related industries"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "Full financials (over the $150,000 app-only limit)"
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "and": [
+            {
+              "or": [
+                {
+                  "in": [
+                    {
+                      "var": "business.industry"
+                    },
+                    [
+                      "manufacturing"
+                    ]
+                  ]
+                },
+                {
+                  "in": [
+                    {
+                      "var": "equipment.type"
+                    },
+                    [
+                      "machine_tools",
+                      "woodworking_equipment"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "var": "loan.amount"
+                },
+                350000
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Over $350,000 for manufacturing (machine tools, woodworking), the deal isn't app-only.",
+        "source": {
+          "page": 1,
+          "quote": "App only up to $350,000 on all Manufacturing related Transactions (Machine Tools, Woodworking)"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "Full financials (over the $350,000 app-only limit)"
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "and": [
+            {
+              "!": [
+                {
+                  "in": [
+                    {
+                      "var": "business.industry"
+                    },
+                    [
+                      "trucking",
+                      "logging",
+                      "manufacturing"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "!": [
+                {
+                  "in": [
+                    {
+                      "var": "equipment.type"
+                    },
+                    [
+                      "machine_tools",
+                      "woodworking_equipment"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              ">": [
+                {
+                  "var": "loan.amount"
+                },
+                250000
+              ]
+            }
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "doc_requirement",
+        "message": "Over $250,000 for other commercial deals, the deal isn't app-only.",
+        "source": {
+          "page": 1,
+          "quote": "App only up to $250,000 on all Commercial related Transactions"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "require_docs",
+        "field": null,
+        "value": {
+          "documents": [
+            "Full financials (over the $250,000 app-only limit)"
+          ]
+        }
+      },
+      {
+        "program": null,
+        "appliesWhen": null,
+        "whenMissing": "unknown",
+        "severity": "manual_check",
+        "message": "Customers with 12+ months of current clean payment history with Falcon can go up to $100,000 more app-only, to at most $350,000.",
+        "source": {
+          "page": 1,
+          "quote": "• App only to increase up to $100,000 more for customers with 12+ months of current clean payment history, maxing out at $350,000 (ie trucking up to $250,000)"
+        },
+        "reviewStatus": "approved",
+        "confidence": null,
+        "terms": [],
+        "flags": [],
+        "operator": "manual",
+        "field": null,
+        "value": null
+      },
+      {
+        "program": null,
+        "appliesWhen": {
+          "in": [
+            {
+              "var": "business.industry"
+            },
+            [
+              "trucking"
+            ]
+          ]
+        },
+        "whenMissing": "unknown",
+        "severity": "hard",
+        "message": null,
+        "source": {
+          "page": 1,
+          "quote": "• They are currently operating 5+ trucks"
+        },
+        "reviewStatus": "edited",
+        "confidence": null,
+        "terms": [],
+        "flags": [
+          {
+            "code": "no_source",
+            "message": "The rule has no quote from the document."
+          }
+        ],
+        "operator": "min",
+        "field": "business.trucks_operated",
+        "value": 5
+      }
+    ],
+    "unmapped": [
+      {
+        "source": {
+          "page": 1,
+          "quote": "• App only up to $150,000 on all trucking and logging related industries"
+        },
+        "reason": "The document limits application-only handling, not necessarily the maximum finance amount. No field represents an application-only limit, and loan.amount would incorrectly treat this as a cap on all deals.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Application-only financing limit for trucking and logging related industries",
+        "candidatesConsidered": [
+          "loan.amount"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "• App only up to $250,000 on all Commercial related Transactions"
+        },
+        "reason": "No field represents an application-only limit. Treating this as a general loan.amount cap would overstate the requirement; the scope of 'Commercial related Transactions' is also not defined further.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Application-only financing limit for commercial transactions",
+        "candidatesConsidered": [
+          "loan.amount"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "• App only up to $350,000 on all Manufacturing related Transactions (Machine Tools, Woodworking)"
+        },
+        "reason": "No field represents an application-only limit. Treating this as a general loan.amount cap would incorrectly restrict deals that may use a different application process.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Application-only financing limit for manufacturing-related transactions",
+        "candidatesConsidered": [
+          "loan.amount",
+          "business.industry"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "• App only to increase up to $100,000 more for customers with 12+ months of current clean payment history, maxing out at $350,000 (ie trucking up to $250,000)"
+        },
+        "reason": "No field captures current clean payment history duration or the related application-only limit increase. credit.recent_contract_count is not an adequate substitute for payment-history duration and status.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Application-only limit increase for customers with 12+ months of current clean payment history",
+        "candidatesConsidered": [
+          "credit.recent_contract_count",
+          "loan.amount"
+        ],
+        "fairLendingConcern": null
+      },
+      {
+        "source": {
+          "page": 1,
+          "quote": "• They are currently operating 5+ trucks"
+        },
+        "reason": "No field captures how many trucks the business currently operates.",
+        "category": "unmapped",
+        "kind": "field",
+        "term": "Number of trucks currently operated",
+        "candidatesConsidered": [
+          "equipment.type",
+          "business.industry"
+        ],
+        "fairLendingConcern": null
+      }
+    ],
+    "coreChecklist": [
+      {
+        "field": "business.state",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_bankruptcy",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_tax_liens",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_collections_last_3y",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.is_us_citizen",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "business.industry",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "business.annual_revenue",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "deal.has_guarantor",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.fico",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "guarantor.bankruptcy_discharge_date",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_judgments",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_foreclosures",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "guarantor.has_repossessions",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "credit.paynet",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "credit.recent_contract_count",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "business.start_date",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "credit.largest_comparable_credit",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "loan.amount",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "loan.term_months",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "loan.is_sale_leaseback",
+        "status": "not_mentioned",
+        "note": null
+      },
+      {
+        "field": "equipment.type",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "equipment.year",
+        "status": "covered",
+        "note": null
+      },
+      {
+        "field": "equipment.is_private_party",
+        "status": "covered",
+        "note": null
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "clause": 0,
+      "resolution": "dismissed",
+      "note": "A document requirement: over $150,000 for trucking and logging needs full financials.",
+      "rule": null
+    },
+    {
+      "clause": 1,
+      "resolution": "dismissed",
+      "note": "A document requirement: over $250,000 for other commercial deals needs full financials.",
+      "rule": null
+    },
+    {
+      "clause": 2,
+      "resolution": "dismissed",
+      "note": "A document requirement: over $350,000 for manufacturing needs full financials.",
+      "rule": null
+    },
+    {
+      "clause": 3,
+      "resolution": "manual_check",
+      "note": "Customers with 12+ months of current clean payment history with Falcon can go up to $100,000 more app-only, to at most $350,000.",
+      "rule": 21
+    },
+    {
+      "clause": 4,
+      "resolution": "new_field",
+      "note": null,
+      "rule": 22
+    }
+  ],
+  "reviewerSources": [],
+  "fields": [
+    {
+      "key": "business.trucks_operated",
+      "label": "Trucks operated",
+      "question": "How many trucks does your business operate today?",
+      "helpText": null,
+      "inputType": "number",
+      "unit": null,
+      "optionsSource": null,
+      "options": null,
+      "validation": null,
+      "tier": "extended",
+      "scope": "profile",
+      "enrichableFrom": [],
+      "derivedFrom": null,
+      "askWhen": null,
+      "createdFromDocumentId": null
+    }
+  ]
+}
