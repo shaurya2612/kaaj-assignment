@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderApp, stubApi } from '../../../../test/render';
+import { LENDERS } from '../../../../test/lenders';
 import { UploadForm } from '../upload-form';
 
 const pdf = new File(['%PDF-1.7'], 'guide.pdf', { type: 'application/pdf' });
@@ -27,5 +28,11 @@ describe('UploadForm', () => {
     drop();
     await userEvent.click(screen.getByRole('button', { name: 'Upload policy' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('already uploaded for a different lender');
+  });
+
+  it('pre-selects the lender when opened with ?lender=<id>', async () => {
+    stubApi({ 'GET /lenders': LENDERS });
+    renderApp(<UploadForm />, { path: '/lenders/upload', route: `/lenders/upload?lender=${LENDERS[0]!.id}` });
+    expect(await screen.findByText(new RegExp(`An update to ${LENDERS[0]!.name}`))).toBeInTheDocument();
   });
 });

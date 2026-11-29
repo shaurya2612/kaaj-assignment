@@ -5,7 +5,7 @@
  * new draft (D-060).
  */
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Send } from 'lucide-react';
+import { ArrowLeft, Send, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { Badge } from '@/components/ui/badge';
@@ -44,7 +44,7 @@ export function ReviewPage({ publishing = false }: { publishing?: boolean }) {
     <PdfPageProvider value={pdf}>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="h-[60dvh] lg:sticky lg:top-20 lg:h-[calc(100dvh-7rem)]">
-          <PdfPane documentId={v.sourceDocumentId} page={page} />
+          <PdfPane documentId={v.sourceDocumentId} page={page} uploadHref={!readOnly ? lenderPaths.uploadFor(v.lenderId) : undefined} />
         </div>
         <div className="min-w-0 space-y-6">
           <Link to={back.to} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
@@ -64,12 +64,20 @@ export function ReviewPage({ publishing = false }: { publishing?: boolean }) {
             ) : (
               !publishing && (
                 <div className="flex flex-col items-end gap-1">
-                  <Button asChild>
-                    <Link to={lenderPaths.publish(v.id)}>
-                      <Send className="size-4" />
-                      Review and publish
-                    </Link>
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button asChild variant="outline">
+                      <Link to={lenderPaths.uploadFor(v.lenderId)}>
+                        <Upload className="size-4" />
+                        Upload PDF
+                      </Link>
+                    </Button>
+                    <Button asChild>
+                      <Link to={lenderPaths.publish(v.id)}>
+                        <Send className="size-4" />
+                        Review and publish
+                      </Link>
+                    </Button>
+                  </div>
                   {openClauses > 0 && <p className="text-xs text-muted-foreground">Decide on {openClauses} {openClauses === 1 ? 'sentence' : 'sentences'} first</p>}
                 </div>
               )

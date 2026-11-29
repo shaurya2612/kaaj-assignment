@@ -6,6 +6,7 @@ export const lenderPaths = {
   root: '/lenders',
   list: '/lenders',
   upload: '/lenders/upload',
+  uploadFor: (lenderId: string) => `/lenders/upload?lender=${encodeURIComponent(lenderId)}`,
   uploadStatus: (documentId: string) => `/lenders/uploads/${documentId}`,
   uploadStatusPattern: '/lenders/uploads/:id',
   detail: (lenderId: string) => `/lenders/${lenderId}`,

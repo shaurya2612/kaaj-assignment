@@ -2,8 +2,10 @@
  * The lender's PDF in the browser's own viewer, opened at a page. Any "Page N" link on the screen
  * moves it there: the viewer is reloaded at the new page, because it ignores a changed #page alone.
  */
-import { FileText } from 'lucide-react';
+import { FileText, Upload } from 'lucide-react';
 import { createContext, useContext, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { HINTS, SectionLabel } from './labels';
@@ -15,11 +17,19 @@ export function PdfPageProvider({ value, children }: { value: PdfPage; children:
   return <PdfPageContext.Provider value={value}>{children}</PdfPageContext.Provider>;
 }
 
-export function PdfPane({ documentId, page }: { documentId: string | null; page: number }) {
+export function PdfPane({ documentId, page, uploadHref }: { documentId: string | null; page: number; uploadHref?: string }) {
   if (!documentId) {
     return (
-      <div className="flex h-full items-center justify-center rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-        This version was entered by hand, so there’s no policy document to show.
+      <div className="flex h-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <p>This version was entered by hand, so there’s no policy document to show.</p>
+        {uploadHref && (
+          <Button asChild variant="outline" size="sm">
+            <Link to={uploadHref}>
+              <Upload className="size-3.5" />
+              Upload a PDF for this lender
+            </Link>
+          </Button>
+        )}
       </div>
     );
   }
