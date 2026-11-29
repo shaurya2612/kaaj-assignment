@@ -20,4 +20,13 @@ export default tseslint.config(
     files: ['**/__tests__/**', '**/test/**'],
     rules: { 'max-lines': 'off' },
   },
+  {
+    // The web app runs in the browser; shadcn/ui components are generated library code, kept as generated.
+    files: ['apps/web/**'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
+    files: ['apps/web/src/components/ui/**'],
+    rules: { 'max-lines': 'off' },
+  },
 );
