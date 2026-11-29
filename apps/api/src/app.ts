@@ -19,6 +19,7 @@ import { lenderRoutes } from './routes/lenders';
 import { newFieldRoutes } from './routes/new-field';
 import { programRoutes } from './routes/programs';
 import { ruleRoutes } from './routes/rules';
+import { underwritingRoutes } from './routes/underwriting';
 import { unmappedRoutes } from './routes/unmapped';
 import { versionRoutes } from './routes/versions';
 
@@ -46,6 +47,7 @@ export async function buildApp(deps: ApiDeps, options: { logger?: boolean } = {}
         { name: 'catalog', description: 'Fields and taxonomies' },
         { name: 'businesses', description: 'Businesses and their reusable profiles' },
         { name: 'applications', description: 'Loan requests and withdrawal' },
+        { name: 'underwriting', description: 'Submit loan requests, follow progress, read results, and answer follow-ups' },
       ],
     },
     transform: jsonSchemaTransform,
@@ -65,6 +67,7 @@ export async function buildApp(deps: ApiDeps, options: { logger?: boolean } = {}
     catalogRoutes,
     businessRoutes,
     applicationRoutes,
+    underwritingRoutes,
   ]) {
     await app.register(routes(deps));
   }

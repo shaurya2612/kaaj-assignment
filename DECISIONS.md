@@ -84,6 +84,39 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-084 — Automated diff-scoped re-checking when a lender publishes a new policy version  (2026-11-29)
+- **Area:** workflow / matching
+- **Decision:** Publishing a policy version (`POST /versions/:id/publish`) triggers the `recheck-lender` Hatchet workflow with `{ lenderId, versionId, previousVersionId }`. For every open `submitted` application (skipping `draft` and `withdrawn`):
+  - **First published version:** every open submitted application is re-evaluated.
+  - **Updated version:** `classifyRecheckApps` computes `diffPolicies(previous, new)` (D-048):
+    - Added/removed programs, program rank/condition/rate-note changes, added/removed non-info rules, or changes to `whenMissing`/`severity` re-check every open application with a prior result.
+    - Value/message-only changes on unchanged rule identities re-check only open applications that have an answer for any field (or derived-field source via `askedSourcesFor`) read by the changed rules; unaffected applications carry over their prior result with `carried_from_version_id`.
+    - Info-only changes (`doc_requirement`, `pricing`, `manual_check`) carry over the prior eligibility outcome with `carried_from_version_id` while refreshing `also_asks`.
+  - Affected applications are fanned out into parallel `recheck-lender-batch` child tasks (3 retries) that write new `recheck` runs so earlier results remain visible in history.
+- **Alternatives considered:**
+  - a manual "Check again" button on every application;
+  - eagerly re-evaluating every application on every publish regardless of what changed.
+- **Why:** Keeps open deals current when a lender updates thresholds while avoiding unnecessary recomputation for unaffected deals and preserving audit history.
+- **Consequences:** `GET /applications/:id/results` exposes `updatedAfterPolicyChange` and `earlierResults` per lender so the UI can highlight policy-driven changes.
+- **Source:** user direction; D-048
+
+### D-083 — The `underwrite` workflow: parallel per-lender children, retries, worker policy cache, and scoped follow-ups  (2026-11-29)
+- **Area:** workflow / api
+- **Decision:** Implements D-004's `underwrite` workflow as plain step functions with thin Hatchet wrappers (`packages/workflows/src/underwrite/`):
+  1. `validate-application` (0 retries): checks core completeness (`checkCompleteness`); incomplete applications throw `NonRetryableError` so the run fails immediately with the missing field messages.
+  2. `derive-features`: derives features once as of `as_of`, saves the snapshot and `total_lenders` on `underwriting_runs`, and resolves published targets (all published lenders or scoped `lenderIds`).
+  3. `evaluate-lenders`: chunks targets by `LENDERS_PER_CHILD` (default `1`) and fans out `evaluate-lender` child tasks in parallel via `Promise.allSettled`. Each child retries up to 3 times (`factor: 2, maxSeconds: 4`), uses a per-worker cache (`createPolicyCache`) of precompiled policies (`compilePolicy`) and taxonomy indexes keyed by immutable `policy_version_id`, upserts results on `(run_id, lender_id)`, and increments `completed_lenders`. Optional `failOnceLender` and `alwaysFailLender` inputs support reproducing retries and isolated partial failures.
+  4. `rank-and-persist`: persists `status: 'error'` rows (`"We couldn't check this lender right now. Try again."`) for any exhausted child without affecting other lenders, then marks the run `completed`.
+  - **Concurrency:** `1` per `input.applicationId` with `CANCEL_IN_PROGRESS`; `startUnderwriting` also marks prior open DB runs `cancelled`.
+  - **API:** `POST /applications/:id/submit` (202 `{ runId, hatchetRunId }`), `GET /runs/:id` (progress), `GET /applications/:id/results` (ranked latest results, history, and `nextQuestions`), `GET /applications/:id/lenders/:lenderId/questions` (D-015), `POST /applications/:id/answers` (routes profile/deal answers to their owners and triggers a scoped `follow_up` run for only the affected lenders), and `GET /form-fields?ranked=true`.
+- **Alternatives considered:**
+  - evaluating all lenders inside a single monolithic workflow step;
+  - failing the entire underwriting run when one lender child exhausts retries;
+  - passing full policy and criteria payloads through Hatchet task outputs.
+- **Why:** Demonstrates Hatchet parallelism, retries, cancellation, and failure isolation while keeping Hatchet payloads small (IDs only) and Postgres the source of truth.
+- **Consequences:** Pure local rule evaluation could run synchronously at high QPS (§3), while this boundary provides the natural seam for future bureau pulls and live lender APIs.
+- **Source:** brief (Hatchet parallelism and retry logic, underwriting API); D-004, D-010, D-015
+
 ### D-082 — Businesses and loan-applications REST API with grouped answers and brief models  (2026-11-29)
 - **Area:** api / data
 - **Decision:** Exposes business profile and loan request CRUD endpoints (`/businesses`, `/businesses/:id`, `/businesses/:id/applications`, `/applications`, `/applications/:id`, `/applications/:id/withdraw`, plus active-only `/form-fields?scope=&tier=`). Core validates submitted values against active `field_definitions` and returns 422 `{ error: { code: "validation_failed", fields } }` on invalid options, ranges, dates, derived keys, or mismatched scopes. Read endpoints return flat `answers`, `grouped` (`{ business, guarantor, credit, loan, equipment, extended }`, where `deal.*` shares the `loan` bucket and `extended` holds `tier === 'extended'` keys), and typed brief models (`BusinessProfile`, `Guarantor`, `BusinessCredit`, `LoanRequest`, `MatchResult` in `packages/core/src/applications/`):

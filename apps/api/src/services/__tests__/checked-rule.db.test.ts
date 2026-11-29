@@ -13,7 +13,14 @@ describe('parseRule', () => {
 
 describe('checkedRule', () => {
   const api = useApi();
-  const deps = (): ApiDeps => ({ db: api.db, documents: { repo: createDocumentRepo(api.db), storage: api.storage }, trigger: async () => '', fieldReviewer: fakeFieldReviewer().reviewer });
+  const deps = (): ApiDeps => ({
+    db: api.db,
+    documents: { repo: createDocumentRepo(api.db), storage: api.storage },
+    trigger: async () => '',
+    triggerUnderwrite: async () => '',
+    triggerRecheck: async () => '',
+    fieldReviewer: fakeFieldReviewer().reviewer,
+  });
 
   it("re-checks an edited rule against the version's page text (D-050)", async () => {
     const view = await versionView(deps(), await saveDraft(api.db));

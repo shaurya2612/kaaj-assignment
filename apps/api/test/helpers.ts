@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach } from 'vitest';
 import { useTestDb } from '../../../packages/db/test/helpers';
 import { memoryStorage } from '../../../packages/ingestion/test/helpers';
 import { buildApp, type App } from '../src/app';
-import type { IngestInput } from '@lender-match/workflows';
+import type { IngestInput, RecheckLenderInput, UnderwriteInput } from '@lender-match/workflows';
 import type { FieldReview } from '@lender-match/ingestion';
 import type { FieldReviewer } from '../src/services/field-reviewer';
 
@@ -43,8 +43,18 @@ export const draftPolicy = (): PolicyInput => ({
 export function useApi() {
   const db = useTestDb();
   const started: IngestInput[] = [];
+  const underwriteStarted: UnderwriteInput[] = [];
+  const recheckStarted: RecheckLenderInput[] = [];
   const fields = fakeFieldReviewer();
-  const ctx = { db, started, app: undefined as unknown as App, storage: memoryStorage(), fieldReview: fields.ctx };
+  const ctx = {
+    db,
+    started,
+    underwriteStarted,
+    recheckStarted,
+    app: undefined as unknown as App,
+    storage: memoryStorage(),
+    fieldReview: fields.ctx,
+  };
   beforeAll(async () => {
     ctx.app = await buildApp({
       db,
@@ -53,12 +63,22 @@ export function useApi() {
         started.push(input);
         return `hatchet-${started.length}`;
       },
+      triggerUnderwrite: async (input) => {
+        underwriteStarted.push(input);
+        return `hatchet-uw-${underwriteStarted.length}`;
+      },
+      triggerRecheck: async (input) => {
+        recheckStarted.push(input);
+        return `hatchet-rc-${recheckStarted.length}`;
+      },
       fieldReviewer: fields.reviewer,
     });
   });
   afterAll(() => ctx.app.close());
   beforeEach(async () => {
     started.length = 0;
+    underwriteStarted.length = 0;
+    recheckStarted.length = 0;
     Object.assign(fields.ctx, fakeFieldReviewer().ctx);
     await seedStartingData(db, loadStartingData());
   });

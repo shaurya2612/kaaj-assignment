@@ -61,6 +61,7 @@ describe('versionRoutes', () => {
 
     expect((await post(`/versions/${draftId}/publish`)).json().archivedVersionId).toBe(id);
     expect((await get(`/versions/${id}`)).status).toBe('archived');
+    expect(api.recheckStarted.at(-1)).toMatchObject({ versionId: draftId, previousVersionId: id });
   });
 
   it('deletes rejected rules when publishing, so only rules in effect are published', async () => {

@@ -10,7 +10,14 @@ const field = { key: 'guarantor.owns_home', label: 'Owns home', question: 'Own a
 
 describe('addQuestion', () => {
   const api = useApi();
-  const deps = (reviewer = fakeFieldReviewer()): ApiDeps => ({ db: api.db, documents: { repo: createDocumentRepo(api.db), storage: api.storage }, trigger: async () => '', fieldReviewer: reviewer.reviewer });
+  const deps = (reviewer = fakeFieldReviewer()): ApiDeps => ({
+    db: api.db,
+    documents: { repo: createDocumentRepo(api.db), storage: api.storage },
+    trigger: async () => '',
+    triggerUnderwrite: async () => '',
+    triggerRecheck: async () => '',
+    fieldReviewer: reviewer.reviewer,
+  });
 
   it('saves a question that passes as provisional in the draft, checked against its purpose', async () => {
     const view = await loadVersion(api.db, await saveDraft(api.db));
