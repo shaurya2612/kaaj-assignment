@@ -84,6 +84,22 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-087 — The results page during a check, after edited answers, and after a lender's policy change  (2026-11-29)
+- **Area:** ui
+- **Decision:** Builds on D-085 and D-086. On the loan request page:
+  - **While a check runs:** a banner shows "Checking 5 lenders… 3 done". If earlier results exist, they stay on screen, and the banner says they're from the last finished check. A first check says results appear when every lender has been checked. There are no partial results.
+  - **Edited answers:** when answers changed after the results were worked out, an amber notice names them by label, counting any without a label instead of showing a field key. It offers **Check lenders again**.
+  - **Checking again:** a submitted request always offers **Check lenders again** in its header, while no check is running. A withdrawn request offers nothing.
+  - **A lender's policy change:** a card whose result changed after a policy re-check says "Updated after <lender> changed its policy on <date>." Each card lists its earlier results under a collapsed "Earlier results (N)", in plain words.
+  - **Failed checks:** the "Could not check" group tells the reviewer to check lenders again to retry.
+- **Alternatives considered:**
+  - streaming each lender's result in as it finishes;
+  - checking again automatically whenever an answer changes;
+  - a separate history page.
+- **Why:** Results must always come from one finished check, as D-086 requires. A reviewer who edits an answer needs to know the results no longer match it, and an amber notice is the colour this app uses for things needing attention (D-052).
+- **Consequences:** A failed lender is retried with a full new check. A per-lender retry is left out.
+- **Source:** implementation finding; user direction (re-checks and plain language)
+
 ### D-086 — Results come from finished checks only; a scoped check waits for a running one; demo failures are opt-in  (2026-11-29)
 - **Area:** matching / workflow / api
 - **Decision:** Fixes found when reviewing the underwriting work (D-083, D-084):
