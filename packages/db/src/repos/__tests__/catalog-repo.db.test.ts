@@ -19,4 +19,12 @@ describe('createCatalogRepo', () => {
   it('lists both taxonomies, empty in a fresh database', async () => {
     expect(await repo.taxonomy()).toEqual({ industries: [], equipmentTypes: [] });
   });
+
+  it('filters form fields by scope and tier, excluding derived and provisional fields (D-056)', async () => {
+    await repo.createField(field('guarantor.is_homeowner', 'Owns home'));
+    const coreProfile = await repo.listFormFields({ scope: 'profile', tier: 'core' });
+    expect(coreProfile.map((f) => f.key)).toEqual(['guarantor.fico']);
+    const dealFields = await repo.listFormFields({ scope: 'deal' });
+    expect(dealFields.map((f) => f.key)).toEqual(['loan.amount']);
+  });
 });

@@ -20,6 +20,7 @@ export function useTestDb() {
   afterAll(() => close());
   beforeEach(async () => {
     await db.execute(sql`TRUNCATE
+      match_results, underwriting_runs, field_values, loan_applications, businesses,
       rules, unmapped_clauses, programs, policy_versions, extraction_runs, policy_documents,
       lenders, field_definitions, taxonomy_terms, industries, equipment_types
       RESTART IDENTITY CASCADE`);

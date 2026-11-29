@@ -1,5 +1,6 @@
 /** Postgres enums, built from the arrays in @lender-match/core so the two can't drift apart. */
 import {
+  APPLICATION_STATUSES,
   CLAUSE_CATEGORIES,
   CLAUSE_KINDS,
   ENRICHMENT_SOURCES,
@@ -7,13 +8,18 @@ import {
   FIELD_SCOPES,
   FIELD_STATUSES,
   FIELD_TIERS,
+  FIELD_VALUE_OWNERS,
+  FIELD_VALUE_SOURCES,
   INPUT_TYPES,
+  MATCH_RESULT_STATUSES,
   OPERATORS,
   POLICY_VERSION_STATUSES,
   REVIEW_STATUSES,
   SEVERITIES,
   TAXONOMY_KINDS,
   TERM_SOURCES,
+  UNDERWRITING_RUN_KINDS,
+  UNDERWRITING_RUN_STATUSES,
   UNMAPPED_RESOLUTIONS,
   WHEN_MISSING,
 } from '@lender-match/core';
@@ -35,3 +41,9 @@ export const clauseCategoryEnum = pgEnum('clause_category', CLAUSE_CATEGORIES);
 export const clauseKindEnum = pgEnum('clause_kind', CLAUSE_KINDS);
 export const taxonomyKindEnum = pgEnum('taxonomy_kind', TAXONOMY_KINDS);
 export const termSourceEnum = pgEnum('term_source', TERM_SOURCES);
+export const applicationStatusEnum = pgEnum('application_status', APPLICATION_STATUSES);
+export const fieldValueOwnerEnum = pgEnum('field_value_owner', FIELD_VALUE_OWNERS);
+export const fieldValueSourceEnum = pgEnum('field_value_source', FIELD_VALUE_SOURCES);
+export const underwritingRunKindEnum = pgEnum('underwriting_run_kind', UNDERWRITING_RUN_KINDS);
+export const underwritingRunStatusEnum = pgEnum('underwriting_run_status', UNDERWRITING_RUN_STATUSES);
+export const matchResultStatusEnum = pgEnum('match_result_status', MATCH_RESULT_STATUSES);
