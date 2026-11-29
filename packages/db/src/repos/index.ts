@@ -3,3 +3,8 @@ export { loadCatalogContext, type CatalogContext } from './catalog-context';
 export { createExtractionRunRepo, type ExtractionRun, type ExtractionRunRepo, type ReadBack } from './extraction-run-repo';
 export { saveDraftVersion, type DraftInput, type SavedDraft } from './save-draft-version';
 export { clauseRows, programRows, ruleRows } from './policy-rows';
+export { fieldRow } from './field-row';
+export { createLenderRepo, type LenderRepo, type VersionSummary } from './lender-repo';
+export { documentStatus, type DocumentStatus } from './document-status';
+export { createCatalogRepo, type CatalogRepo } from './catalog-repo';
+export * from './versions';

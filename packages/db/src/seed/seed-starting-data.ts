@@ -2,12 +2,12 @@
  * Writes the starting field catalog and taxonomies to the database. Safe to run repeatedly: rows
  * are upserted by key or code, and nothing is deleted, so fields added in review are kept.
  */
-import { normalizeTerm } from '@lender-match/core';
 import { sql } from 'drizzle-orm';
 import type { Database } from '../client';
 import { equipmentTypes, fieldDefinitions, industries, taxonomyTerms } from '../schema';
 import type { StartingData } from './starting-data';
 import { termRows } from './term-rows';
+import { fieldRow } from '../repos/field-row';
 import { saveEmbedding } from '../embeddings/refresh-embeddings';
 import { readSeedEmbeddings, seedTargets, seedVector } from './seed-embeddings';
 
@@ -29,23 +29,7 @@ function parentsFirst<T extends { code: string; parent: string | null }>(nodes: 
 }
 
 export async function seedStartingData(db: Database, data: StartingData): Promise<SeedCounts> {
-  const fieldRows = data.fields.map(({ value: f }) => ({
-    key: f.key,
-    label: f.label,
-    labelNormalized: normalizeTerm(f.label),
-    question: f.question,
-    helpText: f.helpText,
-    inputType: f.inputType,
-    unit: f.unit,
-    optionsSource: f.optionsSource,
-    options: f.options,
-    validation: f.validation,
-    tier: f.tier,
-    scope: f.scope,
-    enrichableFrom: f.enrichableFrom,
-    derivedFrom: f.derivedFrom,
-    askWhen: f.askWhen,
-  }));
+  const fieldRows = data.fields.map(({ value: f }) => fieldRow(f));
   // Synonyms are stored in taxonomy_terms, not on the code row (D-037).
   const taxonomyRow = ({ parent, synonyms: _synonyms, ...n }: { code: string; parent: string | null; label: string; synonyms: string[] }) => ({
     ...n,

@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { useTestDb } from '../../../test/helpers';
-import { policyDocuments } from '../../schema';
+import { lenders, policyDocuments } from '../../schema';
 import { createDocumentRepo } from '../document-repo';
 
 const doc = { lenderId: null, filename: 'stearns.pdf', sha256: 'a'.repeat(64), storagePath: `policies/${'a'.repeat(64)}.pdf`, sizeBytes: 1234 };
@@ -33,6 +33,13 @@ describe('createDocumentRepo', () => {
     await repo.savePages(id, { pageCount: 2, pages: [{ page: 1, text: 'one' }, { page: 2, text: 'two' }] });
     const [row] = await db.select().from(policyDocuments).where(eq(policyDocuments.id, id));
     expect(row).toMatchObject({ pageCount: 2, pages: [{ page: 1, text: 'one' }, { page: 2, text: 'two' }] });
+  });
+
+  it('files a document under a lender', async () => {
+    const { id } = (await repo.insert(doc))!;
+    const [lender] = await db.insert(lenders).values({ slug: 'acme', name: 'Acme' }).returning();
+    await repo.setLender(id, lender!.id);
+    expect((await repo.findById(id))?.lenderId).toBe(lender!.id);
   });
 
   it('finds the saved page text, or null before text extraction', async () => {
