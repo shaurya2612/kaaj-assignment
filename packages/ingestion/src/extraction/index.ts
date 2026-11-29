@@ -9,3 +9,5 @@ export { buildChecklist, fieldsUsed, type ChecklistCatalog } from './checklist';
 export { runChecks, type CheckContext } from './checks/run-checks';
 export { uncoveredText, type UncoveredText } from './checks/coverage-check';
 export type { ValidationOf } from './checks/range-check';
+export { parkUnknownFields } from './checks/park-unknown-fields';
+export { prepareDraft, type DraftContext, type PreparedDraft } from './prepare-draft';

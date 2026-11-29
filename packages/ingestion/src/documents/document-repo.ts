@@ -19,4 +19,6 @@ export interface DocumentRepo {
   /** Returns null if a document with the same sha256 already exists (a concurrent upload won). */
   insert(doc: NewDocument): Promise<StoredDocument | null>;
   savePages(id: string, text: PdfText): Promise<void>;
+  /** The page text saved by text extraction, or null before it has run. */
+  findPages(id: string): Promise<PdfText['pages'] | null>;
 }

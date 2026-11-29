@@ -33,6 +33,10 @@ export function createDocumentRepo(db: Database) {
     async savePages(id: string, text: { pageCount: number; pages: PageText[] }) {
       await db.update(policyDocuments).set({ pageCount: text.pageCount, pages: text.pages }).where(eq(policyDocuments.id, id));
     },
+    async findPages(id: string): Promise<PageText[] | null> {
+      const [row] = await db.select({ pages: policyDocuments.pages }).from(policyDocuments).where(eq(policyDocuments.id, id)).limit(1);
+      return row?.pages ?? null;
+    },
   };
 }
 export type DocumentRepoImpl = ReturnType<typeof createDocumentRepo>;

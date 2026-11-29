@@ -34,4 +34,11 @@ describe('createDocumentRepo', () => {
     const [row] = await db.select().from(policyDocuments).where(eq(policyDocuments.id, id));
     expect(row).toMatchObject({ pageCount: 2, pages: [{ page: 1, text: 'one' }, { page: 2, text: 'two' }] });
   });
+
+  it('finds the saved page text, or null before text extraction', async () => {
+    const { id } = (await repo.insert(doc))!;
+    expect(await repo.findPages(id)).toBeNull();
+    await repo.savePages(id, { pageCount: 1, pages: [{ page: 1, text: 'one' }] });
+    expect(await repo.findPages(id)).toEqual([{ page: 1, text: 'one' }]);
+  });
 });
