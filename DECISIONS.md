@@ -83,6 +83,18 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-072 — The app starts and reviews without an OpenAI key  (2026-11-29)
+- **Area:** architecture / api
+- **Decision:** The API creates its model client only when the one action that needs it first runs: checking a reviewer's new question (D-055). Without `OPENAI_API_KEY`, that request answers **503** `model_unavailable`, and the app tells the reviewer to pick an existing question. Everything else works: the lenders, review, publishing and seeding. The worker already builds its client on its first task. A PDF read without a key fails with a plain message saying the server isn't connected to the reading service.
+- **Alternatives considered:**
+  - requiring the key at startup;
+  - a fake reviewer that approves every question.
+- **Why:** A fresh clone should run from the README with only Docker. The seed data exists so the app works without the model (D-063).
+- **Consequences:**
+  - Found while checking a fresh clone, along with an ignore rule for uploads (`storage/`) that also hid the PDF storage source folder. It's now anchored to the repo root (`/storage/`).
+  - A fresh clone is checked by hand: clone, install, migrate, seed, start the API.
+- **Source:** implementation finding
+
 ### D-071 — Extraction is scored against the reviewed seed policies; one smoke test covers upload to draft  (2026-11-29)
 - **Area:** process
 - **Decision:**
