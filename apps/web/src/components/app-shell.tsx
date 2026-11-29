@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useMatch } from 'react-router';
 import { cn } from '@/lib/utils';
+import { BackToTop } from './back-to-top';
 import { ThemeToggle } from './theme-toggle';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -33,6 +34,7 @@ export function AppShell() {
       <main className={cn('mx-auto px-5', width, wide ? 'py-6' : 'py-10 sm:py-14')}>
         <Outlet />
       </main>
+      <BackToTop />
     </div>
   );
 }
