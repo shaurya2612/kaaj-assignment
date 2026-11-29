@@ -141,7 +141,7 @@ Newest first. Each entry uses this format:
 - **Decision:** `credit.paynet` accepts whole numbers from 0 to 800. The form and the API say "Enter a number from 0 to 800." Supersedes D-089's "PayNet keeps only "0 or more"".
 - **Alternatives considered:** no maximum (D-089); a 500–800 range.
 - **Why:** user direction: the PayNet MasterScore tops out at 800 in the USA. A higher number is a typing mistake, and catching it stops a lender passing on a score that can't exist. The lowest published score isn't settled, so the minimum stays 0.
-- **Consequences:** existing databases pick up the limit on the next `pnpm db:seed`. Every PayNet minimum in the seed policies (660–685) is inside the range.
+- **Consequences:** existing databases pick up the limit on the next `pnpm db:seed:fields` (or `pnpm db:seed`). Every PayNet minimum in the seed policies (660–685) is inside the range.
 - **Source:** user direction; `packages/db/seed-data/field-definitions.json` (`credit.paynet`).
 
 ### D-089 — Answers are checked before saving, and a check that stops on missing answers links to where they go  (2026-11-29)
@@ -175,7 +175,7 @@ Newest first. Each entry uses this format:
   - **Shared rules:** they keep the browser and the API from disagreeing.
 - **Consequences:**
   - The API's validation messages changed from "must be at least 300" to plain sentences.
-  - Existing databases pick up the model-year limit on the next `pnpm db:seed`.
+  - Existing databases pick up the model-year limit on the next `pnpm db:seed:fields` (or `pnpm db:seed`).
   - A deal without a personal guarantor still asks the guarantor questions on the business profile form, which doesn't know the deal yet.
 - **Source:** user direction; FICO ranges: [Experian, credit score ranges](https://www.experian.com/blogs/ask-experian/credit-score-ranges/), [myFICO, FICO Score versions](https://www.myfico.com/legal/fico-score-versions); PayNet range: [Credit Strong](https://www.creditstrong.com/what-is-a-good-paynet-score/)
 

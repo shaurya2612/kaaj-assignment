@@ -142,6 +142,7 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 | `pnpm db:generate` | Generate a migration after changing `packages/db/src/schema/` |
 | `pnpm db:migrate` | Apply migrations to the app database |
 | `pnpm db:seed` | Load the field catalog, taxonomies and committed search vectors, then publish the 5 reviewed lender policies, all from `packages/db/seed-data/` (no OpenAI key needed), then run `seed:demo`. Seeding again changes nothing unless a seed file changed |
+| `pnpm db:seed:fields` | Refresh only the questions (with their validation), the industry and equipment codes and the search vectors from the seed files. Use it after changing `field-definitions.json`, `industries.json` or `equipment-types.json`: it never touches lender policies or businesses, so a policy you've edited and published stays as it is |
 | `pnpm seed:demo` | Add the 3 demo businesses and check their loan requests against every published lender, in-process (no Hatchet needed). Businesses that already exist are left alone |
 | `pnpm db:export-lender <slug> <guideline-file.md>` | Write a lender's published policy to `packages/db/seed-data/lenders/<slug>.json`, after reviewing it in the app (D-063) |
 | `pnpm seed:embed` | Regenerate `packages/db/seed-data/embeddings.json` after changing seed labels, descriptions, synonyms or questions (needs `OPENAI_API_KEY`; a test fails until it's run) |
