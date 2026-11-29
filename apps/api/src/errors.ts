@@ -1,7 +1,8 @@
 /**
  * One error shape for every response (D-050): `{ error: { code, message, fields? } }`. Validation
  * problems are 422 with one entry per field, missing things 404, state conflicts (editing a published
- * version, publishing with open clauses) 409, and anything unexpected 500 without internal details.
+ * version, publishing with open clauses) 409, a model call without an OpenAI key 503, and anything
+ * unexpected 500 without internal details.
  */
 import { ConflictError, InvalidError, NotFoundError } from '@lender-match/db';
 import { DocumentLenderConflictError, InvalidPdfError } from '@lender-match/ingestion';
@@ -29,6 +30,14 @@ export class ValidationError extends Error {
   }
 }
 
+/** A request needs the model, but this server has no OPENAI_API_KEY (D-072). */
+export class ModelUnavailableError extends Error {
+  override name = 'ModelUnavailableError';
+  constructor() {
+    super('this needs OPENAI_API_KEY, which this server does not have');
+  }
+}
+
 type Mapped = { status: number; code: string; message: string; fields?: FieldProblem[] };
 
 export function mapError(err: unknown): Mapped {
@@ -42,6 +51,7 @@ export function mapError(err: unknown): Mapped {
   if (err instanceof ConflictError) return { status: 409, code: err.code, message: err.message };
   if (err instanceof InvalidError) return { status: 422, code: 'invalid', message: err.message };
   if (err instanceof DocumentLenderConflictError) return { status: 409, code: 'lender_mismatch', message: err.message };
+  if (err instanceof ModelUnavailableError) return { status: 503, code: 'model_unavailable', message: err.message };
   if (err instanceof InvalidPdfError) return { status: 422, code: 'invalid_pdf', message: err.message };
   const status = (err as FastifyError).statusCode;
   if (status && status >= 400 && status < 500) {

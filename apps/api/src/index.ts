@@ -6,7 +6,7 @@ import { createDb, createDocumentRepo } from '@lender-match/db';
 import { createLocalStorage, createOpenAIClient, storageDirFromEnv } from '@lender-match/ingestion';
 import { ingestPolicy } from '@lender-match/workflows';
 import { buildApp } from './app';
-import { createFieldReviewer } from './services/field-reviewer';
+import { createFieldReviewer, lazyFieldReviewer } from './services/field-reviewer';
 
 const { db, close } = createDb();
 const app = await buildApp(
@@ -14,7 +14,7 @@ const app = await buildApp(
     db,
     documents: { repo: createDocumentRepo(db), storage: createLocalStorage(storageDirFromEnv()) },
     trigger: async (input) => (await ingestPolicy.runNoWait(input)).getWorkflowRunId(),
-    fieldReviewer: createFieldReviewer(db, createOpenAIClient()),
+    fieldReviewer: lazyFieldReviewer(!!process.env.OPENAI_API_KEY, () => createFieldReviewer(db, createOpenAIClient())),
   },
   { logger: true },
 );
