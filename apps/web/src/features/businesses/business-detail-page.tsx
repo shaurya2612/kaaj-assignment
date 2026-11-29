@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { businessPaths } from '@/lib/paths';
 import { applicationStatusLabel, formatAnswer, formatMoney, taxonomyLabel } from './business-format';
+import { BusinessMoreQuestions } from './business-more-questions';
 import { useBusiness, useFormFields, useTaxonomy } from './use-businesses';
 
 export function BusinessDetailPage() {
@@ -65,6 +66,8 @@ export function BusinessDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      <BusinessMoreQuestions businessId={biz.id} answers={biz.answers} hasOpenRequests={biz.applications.some((a) => a.status === 'submitted')} taxonomy={taxonomy.data} />
 
       <Card className="shadow-none">
         <CardHeader>

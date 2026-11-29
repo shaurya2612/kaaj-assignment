@@ -143,4 +143,18 @@ describe('ApplicationPage', () => {
     expect(screen.queryByText(/No lender results yet/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Check lenders again/ })).toBeInTheDocument();
   });
+
+  it('offers a lender its own questions and Withdraw on a submitted request, but not while a check runs', async () => {
+    const apex = stearns({ lenderId: 'l2', lenderName: 'Apex Commercial Capital', status: 'needs_info', eligible: false, bestConfirmed: null, pendingBetter: { key: 'a', name: 'Standard A', rank: 2, rateNote: null, missingFields: ['credit.paynet'] }, missingFields: ['credit.paynet'] });
+    stub({ results: [stearns(), apex] });
+    const { unmount } = renderApp(<ApplicationPage />, ROUTE);
+    expect(await screen.findByRole('button', { name: 'Answer 1 question to confirm' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Withdraw' })).toBeInTheDocument();
+    unmount();
+
+    stub({ latestRun: run('evaluating'), checking: { runId: 'r2', status: 'evaluating', completedLenders: 3, totalLenders: 5 }, results: [apex] }, run('evaluating'));
+    renderApp(<ApplicationPage />, ROUTE);
+    expect(await screen.findByText('Checking 5 lenders… 3 done')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Answer 1 question to confirm' })).not.toBeInTheDocument();
+  });
 });

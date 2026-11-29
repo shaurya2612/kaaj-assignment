@@ -1,5 +1,6 @@
 /** A loan request's header: where it sits, what it's for, its status, and the Check lenders button. */
 import { RefreshCw } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,9 +15,11 @@ type ApplicationHeaderProps = {
   canCheck: boolean;
   starting: boolean;
   onCheck: () => void;
+  /** Further actions beside the check button, e.g. Withdraw. */
+  extra?: ReactNode;
 };
 
-export function ApplicationHeader({ app, taxonomy, canCheck, starting, onCheck }: ApplicationHeaderProps) {
+export function ApplicationHeader({ app, taxonomy, canCheck, starting, onCheck, extra }: ApplicationHeaderProps) {
   const deal = app.dealAnswers;
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
@@ -37,12 +40,15 @@ export function ApplicationHeader({ app, taxonomy, canCheck, starting, onCheck }
           {typeof deal['equipment.year'] === 'number' ? ` · ${deal['equipment.year']} model year` : ''}
         </p>
       </div>
-      {canCheck && (
-        <Button variant={app.status === 'draft' ? 'default' : 'outline'} onClick={onCheck} disabled={starting}>
-          <RefreshCw className="size-4" />
-          {starting ? 'Starting…' : app.status === 'draft' ? 'Check lenders' : 'Check lenders again'}
-        </Button>
-      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {extra}
+        {canCheck && (
+          <Button variant={app.status === 'draft' ? 'default' : 'outline'} onClick={onCheck} disabled={starting}>
+            <RefreshCw className="size-4" />
+            {starting ? 'Starting…' : app.status === 'draft' ? 'Check lenders' : 'Check lenders again'}
+          </Button>
+        )}
+      </div>
     </header>
   );
 }
