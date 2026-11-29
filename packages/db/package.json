@@ -12,6 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file=../../.env src/migrate.ts",
     "db:seed": "tsx --env-file=../../.env src/seed/run.ts",
+    "db:seed:fields": "tsx --env-file=../../.env src/seed/run-fields.ts",
     "db:studio": "drizzle-kit studio",
     "db:export-lender": "tsx --env-file=../../.env src/seed/export-lender.ts"
   },
