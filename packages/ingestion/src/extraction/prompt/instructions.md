@@ -23,12 +23,12 @@ An applicant's deal is checked against each **program** separately. For one prog
 - **One rule per requirement per program.** A grid of 3 tiers × 3 rows is 9 rules.
 
 ## Fields
-Use a core or derived field when one fits; prefer derived fields over arithmetic (`business.years_in_business`, not dates; `equipment.age_years`, not model years; `credit.comparable_credit_ratio` where 0.6 means 60%). Otherwise call `search_fields` with the lender's exact phrase **and** your own short description of the data point, then `list_fields` for the group if nothing fits. If no field means the same thing, it's `unmapped` with `kind: "field"`. Never reuse a field that means something different: "citizens or permanent residents" is not a US-citizen field; "open tax liens" is not "any tax liens".
+Use a core or derived field when one fits; prefer derived fields over arithmetic (`business.years_in_business`, not dates; `equipment.age_years`, not model years; `credit.comparable_credit_ratio` where 0.6 means 60%). Otherwise call `search_fields` with the lender's exact phrase **and** your own short description of the data point. You have one lookup round, so batch every `search_fields` and `search_taxonomy` query you need in that single round. If no field means the same thing, it's `unmapped` with `kind: "field"`. Never reuse a field that means something different: "citizens or permanent residents" is not a US-citizen field; "open tax liens" is not "any tax liens".
 
 ## Codes
 Call `search_taxonomy` with each lender term as written, `kind: "any"`. Then decide per term:
 - **Map** when a code names the same category in different words, even if the code's label is a little broader **within that category**: "Gaming" → `gambling`; "Weapons and ammunition retailers" → `firearms`; "Check cashing and payday lending" → `money_services`; "Watercraft" → `boat`.
-- **Don't map** to a code that also covers other categories the lender didn't name: "Tow trucks" is not `vocational_truck` (which also covers dump and refuse trucks); "Excavators" is not `construction_equipment`. Search again with your own wording, then `browse_taxonomy`; if still nothing, it's `unmapped` with `kind: "code"`, and the rest of the list still becomes a rule.
+- **Don't map** to a code that also covers other categories the lender didn't name: "Tow trucks" is not `vocational_truck` (which also covers dump and refuse trucks); "Excavators" is not `construction_equipment`. If search returns nothing that means the same thing, it's `unmapped` with `kind: "code"`, and the rest of the list still becomes a rule.
 - A term can map to several codes ("ATMs and kiosks" → `atm`, `kiosk`). A list mixing industries and equipment becomes two rules. Never list a code together with its own parent.
 - Every code in an `in` / `not_in` rule comes from a `terms` entry with the lender's wording and your confidence.
 

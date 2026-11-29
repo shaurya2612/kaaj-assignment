@@ -2,12 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { TOOL_DEFINITIONS } from '../definitions';
 
 describe('TOOL_DEFINITIONS', () => {
-  it('defines the four lookup tools as strict functions (D-036)', () => {
+  it('defines the two bounded lookup tools as strict functions (D-036, D-099)', () => {
     expect(TOOL_DEFINITIONS.map((t) => [t.name, t.strict])).toEqual([
       ['search_taxonomy', true],
-      ['browse_taxonomy', true],
       ['search_fields', true],
-      ['list_fields', true],
     ]);
   });
 

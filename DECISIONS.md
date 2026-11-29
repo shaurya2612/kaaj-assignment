@@ -115,6 +115,26 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-099 — Remove unbounded `browse_taxonomy` and `list_fields` from extraction tools  (2026-11-30)
+- **Area:** workflow / policy-model
+- **Decision:** Amends D-036. Policy extraction now exposes only the two bounded search tools (`search_taxonomy` and `search_fields`, returning top-8 candidates per query) and caps `DEFAULT_OPTIONS.maxRounds` at **2** (one batched lookup round where the model emits its `search_taxonomy` and `search_fields` queries together, followed by the final answer round with `tool_choice: 'none'`). `browse_taxonomy` and `list_fields` are removed from `TOOL_DEFINITIONS`, `ExtractionTools`, and the extraction prompt instructions; when search returns no equivalent code or field, the item goes directly to `unmapped` for human review.
+- **Alternatives considered:**
+  - keeping `browse_taxonomy` and `list_fields` with a hard page limit;
+  - capping `maxRounds` at 2 instead of removing the tools.
+- **Why:** user direction: `browse_taxonomy` and `list_fields` return entire groups of codes or fields whose size grows linearly as new lenders add extended fields and taxonomy codes, bloating input tokens and adding extra sequential tool rounds (25–40s per upload). Bounded semantic/exact search stays O(1) as the catalog scales, and misses are already safely caught by `unmapped` (D-014, D-038).
+- **Consequences:** Extraction stays fast and token-bounded as the catalog grows. The database helpers in `packages/db/src/search/browse.ts` remain available for non-LLM callers.
+- **Source:** user direction; A/B extraction benchmark
+
+### D-098 — Pass existing published program names into the extraction prompt on re-uploads  (2026-11-30)
+- **Area:** workflow / policy-model
+- **Decision:** When `llmExtractStep` reads a PDF filed under an existing lender, it loads the program names from that lender's **published** version (`publishedProgramNames`, in rank order) and appends them to the per-PDF user message (`buildInput`), instructing the model to reuse those exact names where the PDF refers to the same program, add a new name only for a genuinely new program, and omit any program no longer in the PDF. Draft versions are never read (D-056), and `buildInstructions` is unchanged so prompt caching stays intact.
+- **Alternatives considered:**
+  - matching programs in `diffPolicies` by fuzzy similarity or rank instead of name;
+  - asking the reviewer to rename programs by hand on every re-upload (D-070 still allows that as a fallback).
+- **Why:** user direction: `diffPolicies` (D-048) matches programs by name and `recheck-lender` (D-084) re-checks every open application when a program looks added or removed. When the model renames "Tier 1" to "Tier 1 Program" on a re-upload, every rule under that program shows up as removed and re-added, creating diff noise and unnecessary re-checks.
+- **Consequences:** Re-uploads for existing lenders produce smaller, more accurate diffs and narrower re-checks. First-time uploads for a lender have no published version, so the prompt is unchanged.
+- **Source:** user direction; implementation finding
+
 ### D-097 — Contradicting policy rules are found on every read and kept under "Flagged by checks"  (2026-11-29)
 - **Area:** policy-model / ui
 - **Decision:**
