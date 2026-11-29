@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { buildCatalog } from '@/lib/catalog';
 import { FIELDS, TAXONOMY } from '../../../../test/catalog';
@@ -10,6 +11,12 @@ describe('ReviewBadge', () => {
   it('says the review status in words', () => {
     render(<ReviewBadge status="pending" />);
     expect(screen.getByText('Not reviewed')).toBeInTheDocument();
+  });
+
+  it('explains what a status means on hover or focus', async () => {
+    render(<ReviewBadge status="edited" />);
+    await userEvent.tab();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('A reviewer changed it after it was read from the policy');
   });
 
   it('marks a rule the reviewer added', () => {

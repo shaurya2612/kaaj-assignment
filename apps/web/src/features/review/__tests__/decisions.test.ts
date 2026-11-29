@@ -17,6 +17,14 @@ describe('decisionsOf', () => {
     expect(d.approved.map((r) => r.id)).toEqual(['r3']); // r8 is listed with its sentence, not here
     expect(d.count).toBe(5);
   });
+
+  it('keeps a change listed as changed once a second reviewer approves it (D-070)', () => {
+    const fico = rule({ id: 'r1', operator: 'min', field: 'guarantor.fico', value: 680, severity: 'hard' });
+    const confirmed = rule({ id: 'r9', operator: 'min', field: 'guarantor.fico', value: 720, severity: 'hard', reviewStatus: 'approved', original: fico });
+    const d = decisionsOf({ rules: [confirmed], unmapped: [] });
+    expect(d.changed.map((r) => r.id)).toEqual(['r9']);
+    expect(d.approved).toEqual([]);
+  });
 });
 
 describe('decisionsOf, added rules', () => {

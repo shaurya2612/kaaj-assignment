@@ -24,9 +24,10 @@ export function decisionsOf(version: Pick<Version, 'rules' | 'unmapped'>): Decis
   const fromSentence = new Set(sentences.map((s) => s.rule?.id).filter(Boolean));
   const added = version.rules.filter((r) => r.reviewerSource);
   const own = version.rules.filter((r) => !fromSentence.has(r.id) && !r.reviewerSource);
-  const changed = own.filter((r) => r.reviewStatus === 'edited');
+  // A change stays a change once a second reviewer approves it (D-070): it still has the rule as read.
+  const changed = own.filter((r) => r.reviewStatus === 'edited' || (r.reviewStatus === 'approved' && r.original));
   const rejected = own.filter((r) => r.reviewStatus === 'rejected');
-  const approved = own.filter((r) => r.reviewStatus === 'approved');
+  const approved = own.filter((r) => r.reviewStatus === 'approved' && !r.original);
   return { changed, added, sentences, rejected, approved, count: changed.length + added.length + sentences.length + rejected.length + approved.length };
 }
 

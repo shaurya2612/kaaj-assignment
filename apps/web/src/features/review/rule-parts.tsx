@@ -2,28 +2,37 @@
 import type { RuleFlag } from '@lender-match/core';
 import { AlertTriangle, Info } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { ReviewStatus } from '@/lib/api-types';
 import type { Catalog } from '@/lib/catalog';
 import { cn } from '@/lib/utils';
 import { flagWords } from './flag-words';
 
 /** `added`: a rule the reviewer added themselves and hasn't changed since (D-059). */
-const STATUS: Record<ReviewStatus | 'added', { label: string; tone: string }> = {
-  pending: { label: 'Not reviewed', tone: 'bg-muted text-muted-foreground' },
-  approved: { label: 'Approved', tone: 'bg-success-soft text-primary' },
-  edited: { label: 'Edited', tone: 'bg-success-soft text-primary' },
-  rejected: { label: 'Rejected', tone: 'bg-destructive/10 text-destructive' },
-  added: { label: 'Added by you', tone: 'bg-success-soft text-primary' },
+const STATUS: Record<ReviewStatus | 'added', { label: string; tone: string; meaning: string }> = {
+  pending: { label: 'Not reviewed', tone: 'bg-muted text-muted-foreground', meaning: 'Read from the policy and not looked at yet.' },
+  approved: { label: 'Approved', tone: 'bg-success-soft text-primary', meaning: 'A reviewer confirmed it as it is.' },
+  edited: { label: 'Edited', tone: 'bg-success-soft text-primary', meaning: 'A reviewer changed it after it was read from the policy. Approve it to confirm the change.' },
+  rejected: { label: 'Rejected', tone: 'bg-destructive/10 text-destructive', meaning: 'Left out when the policy is published.' },
+  added: { label: 'Added by you', tone: 'bg-success-soft text-primary', meaning: 'A reviewer added it, not from a sentence in the PDF.' },
 };
 
 /** Each review status in words, for filters. */
 export const STATUS_LABEL = Object.fromEntries(Object.entries(STATUS).filter(([k]) => k !== 'added').map(([k, v]) => [k, v.label])) as Record<ReviewStatus, string>;
 
+/** The status in a word, with what it means on hover or keyboard focus. */
 export function ReviewBadge({ status }: { status: ReviewStatus | 'added' }) {
   return (
-    <Badge variant="secondary" className={cn('shrink-0', STATUS[status].tone)}>
-      {STATUS[status].label}
-    </Badge>
+    <TooltipProvider delayDuration={150}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Badge variant="secondary" tabIndex={0} className={cn('shrink-0 cursor-default', STATUS[status].tone)}>
+            {STATUS[status].label}
+          </Badge>
+        </TooltipTrigger>
+        <TooltipContent className="max-w-64 text-pretty">{STATUS[status].meaning}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
