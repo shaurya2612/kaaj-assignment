@@ -1,7 +1,7 @@
 import { Policy, US_STATES } from '@lender-match/core';
 import { describe, expect, it } from 'vitest';
 import { FIXTURES, loadFixture, policyOf, rule, seedValidationOf, seedVocabulary } from '../../../../test/policies';
-import { runChecks, type CheckContext } from '../run-checks';
+import { describeRule, runChecks, type CheckContext } from '../run-checks';
 
 const ctx = (pages: CheckContext['pages']): CheckContext => ({
   pages,
@@ -22,6 +22,17 @@ describe('runChecks', () => {
     expect(checked.rules.map((r) => r.flags.map((f) => f.code))).toEqual([['model_note', 'number_not_in_quote'], ['invalid_option'], ['wording_soft']]);
     expect(checked.unmapped).toEqual([]);
     expect(Policy.safeParse(checked).success).toBe(true);
+  });
+
+  it('flags both rules of a contradiction, each naming the other in words', () => {
+    const policy = policyOf(
+      [rule({ program: 'gold', operator: 'min', field: 'loan.amount', value: 50000 }, 'Min $50,000'), rule({ operator: 'max', field: 'loan.amount', value: 25000 }, 'Up to $25,000')],
+      { programs: [{ key: 'gold', name: 'Gold', rank: 1 }] },
+    );
+    const checked = runChecks(policy, ctx([{ page: 1, text: 'Min $50,000\nUp to $25,000' }]));
+    expect(checked.rules[0]!.flags).toContainEqual({ code: 'contradicts', message: 'No deal can meet both this and “Required: Loan amount at most $25,000”.' });
+    expect(checked.rules[1]!.flags.map((f) => f.code)).toContain('contradicts');
+    expect(describeRule(policy, 0, seedVocabulary)).toBe('Gold — Required: Loan amount at least $50,000');
   });
 
   it('adds passages nothing quotes as uncovered clauses', () => {

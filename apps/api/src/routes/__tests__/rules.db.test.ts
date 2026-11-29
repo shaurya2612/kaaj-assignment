@@ -51,7 +51,7 @@ describe('ruleRoutes', () => {
     const payload = { program: null, operator: 'min', field: 'loan.amount', value: 300000, severity: 'hard', source: { page: 1, quote: 'Maximum amount $250,000' } };
     const added = await api.app.inject({ method: 'POST', url: `/versions/${id}/rules`, payload });
     expect(added.statusCode).toBe(201);
-    expect(added.json().flags.map((f: { code: string }) => f.code)).toEqual(['number_not_in_quote', 'min_above_max']);
+    expect(added.json().flags.map((f: { code: string }) => f.code)).toEqual(['number_not_in_quote', 'contradicts']);
     expect((await version(id)).rules.at(-1).id).toBe(added.json().id);
     expect((await api.app.inject({ method: 'DELETE', url: `/rules/${added.json().id}` })).statusCode).toBe(204);
     expect((await version(id)).rules).toHaveLength(3);

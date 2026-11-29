@@ -21,6 +21,6 @@ describe('recheckRule', () => {
 
   it('checks a new rule against the others, including min-above-max conflicts', () => {
     const added = policyOf([rule({ operator: 'min', field: 'loan.amount', value: 300000 }, 'Maximum amount $250,000')]).rules[0]!;
-    expect(recheckRule(policy, policy.rules.length, added, ctx).map((f) => f.code)).toEqual(['number_not_in_quote', 'min_above_max']);
+    expect(recheckRule(policy, policy.rules.length, added, ctx).map((f) => f.code)).toEqual(['number_not_in_quote', 'contradicts']);
   });
 });
