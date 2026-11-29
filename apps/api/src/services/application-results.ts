@@ -1,10 +1,5 @@
-/** Assembles ranked application results (with policy-change history and next questions). */
-import {
-  deriveFeatures,
-  rankNextQuestions,
-  type LenderMatch,
-  type MatchResultStatus,
-} from '@lender-match/core';
+/** Assembles an application's results page: lender cards, whether a check is running, and next questions. */
+import { answersChangedSince, deriveFeatures, rankNextQuestions } from '@lender-match/core';
 import {
   createApplicationRepo,
   createMatchResultRepo,
@@ -13,92 +8,49 @@ import {
   loadPublishedPolicies,
   type Database,
 } from '@lender-match/db';
+import { lenderCards, lendersNeedingPolicy, toLenderMatches } from './result-rows';
 
-const STATUS_ORDER: Record<MatchResultStatus, number> = {
-  eligible: 0,
-  needs_info: 1,
-  ineligible: 2,
-  error: 3,
-};
-
-/** Returns ranked latest results per lender, earlier historical results, and ranked follow-up questions. */
+/**
+ * Results come from finished runs only (D-086). While a newer check runs, `checking` is set and the
+ * last finished results stay on screen. `answersChangedSinceCheck` lists answers edited after the
+ * check those results came from. Viewing loads no policy, except for lenders with a better pending tier.
+ */
 export async function buildApplicationResults(db: Database, applicationId: string) {
-  const [app, latestRun, stored, matching, published] = await Promise.all([
+  const runs = createRunRepo(db);
+  const [app, latestRun, openRun, checked, stored, matching] = await Promise.all([
     createApplicationRepo(db).get(applicationId),
-    createRunRepo(db).latestForApplication(applicationId),
+    runs.latestForApplication(applicationId),
+    runs.openRun(applicationId),
+    runs.latestCheckedSnapshot(applicationId),
     createMatchResultRepo(db).latestForApplication(applicationId),
     loadMatchingCatalog(db),
-    loadPublishedPolicies(db),
   ]);
 
-  const historyByLender = new Map<string, typeof stored.history>();
-  for (const h of stored.history) {
-    historyByLender.set(h.result.lenderId, [...(historyByLender.get(h.result.lenderId) ?? []), h]);
-  }
+  const results = lenderCards(stored);
+  const matches = toLenderMatches(results);
+  const needPolicy = lendersNeedingPolicy(matches);
+  const policies = needPolicy.length ? await loadPublishedPolicies(db, needPolicy) : [];
 
-  const results = stored.latest
-    .map((row) => {
-      const earlier = (historyByLender.get(row.result.lenderId) ?? []).map((h) => ({
-        runId: h.result.runId,
-        runKind: h.runKind,
-        runAsOf: h.runAsOf,
-        policyVersionId: h.result.policyVersionId,
-        policyPublishedAt: h.publishedAt,
-        status: h.result.status,
-        eligible: h.result.eligible,
-        summary: h.result.summary,
-        bestConfirmed: h.result.bestConfirmed,
-        pendingBetter: h.result.pendingBetter,
-        fitScore: h.result.fitScore,
-        provisional: h.result.provisional,
-        createdAt: h.result.createdAt,
-      }));
-      return {
-        ...row.result,
-        lenderName: row.lenderName,
-        lenderSlug: row.lenderSlug,
-        runKind: row.runKind,
-        runAsOf: row.runAsOf,
-        policyPublishedAt: row.publishedAt,
-        updatedAfterPolicyChange: row.runKind === 'recheck' && !row.result.carriedFromVersionId && earlier.length > 0,
-        earlierResults: earlier,
-      };
-    })
-    .sort(
-      (a, b) =>
-        STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
-        b.fitScore - a.fitScore ||
-        a.lenderName.localeCompare(b.lenderName),
-    );
-
-  const features = deriveFeatures(app.answers, latestRun?.asOf ?? new Date(), matching.taxonomy);
-  const rankable: LenderMatch[] = results
-    .filter((r): r is typeof r & { status: 'eligible' | 'needs_info' | 'ineligible' } => r.status !== 'error')
-    .map((r) => ({
-      lenderId: r.lenderId,
-      lenderName: r.lenderName,
-      policyVersionId: r.policyVersionId,
-      status: r.status,
-      eligible: r.eligible,
-      summary: r.summary,
-      bestConfirmed: r.bestConfirmed,
-      pendingBetter: r.pendingBetter,
-      fitScore: r.fitScore,
-      provisional: r.provisional,
-      criteria: r.criteria,
-      missingFields: r.missingFields,
-      alsoAsks: r.alsoAsks,
-      alsoNoted: r.alsoNoted,
-    }));
-
+  const features = deriveFeatures(app.answers, checked?.asOf ?? new Date(), matching.taxonomy);
   const fieldByKey = new Map(matching.catalog.map((f) => [f.key, f]));
   const nextQuestions = rankNextQuestions({
-    matches: rankable,
-    policies: published.map((p) => ({ lenderId: p.lenderId, policy: p.policy })),
+    matches,
+    policies: policies.map((p) => ({ lenderId: p.lenderId, policy: p.policy })),
     features,
     catalog: matching.catalog,
     taxonomy: matching.taxonomy,
   }).map((q) => ({ ...q, definition: fieldByKey.get(q.field) ?? null }));
 
-  return { applicationId: app.id, businessId: app.businessId, status: app.status, latestRun, results, nextQuestions };
+  const answersChangedSinceCheck = checked?.features ? answersChangedSince(app.answers, checked.features, matching.catalog) : [];
+
+  return {
+    applicationId: app.id,
+    businessId: app.businessId,
+    status: app.status,
+    latestRun,
+    checking: openRun ? { runId: openRun.id, status: openRun.status, completedLenders: openRun.completedLenders, totalLenders: openRun.totalLenders } : null,
+    answersChangedSinceCheck,
+    results,
+    nextQuestions,
+  };
 }

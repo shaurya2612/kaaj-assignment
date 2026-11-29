@@ -16,6 +16,7 @@ const app = await buildApp(
     trigger: async (input) => (await ingestPolicy.runNoWait(input)).getWorkflowRunId(),
     triggerUnderwrite: async (input) => (await underwrite.runNoWait(input)).getWorkflowRunId(),
     triggerRecheck: async (input) => (await recheckLender.runNoWait(input)).getWorkflowRunId(),
+    faultInjection: process.env.ENABLE_FAULT_INJECTION === '1',
     fieldReviewer: lazyFieldReviewer(!!process.env.OPENAI_API_KEY, () => createFieldReviewer(db, createOpenAIClient())),
   },
   { logger: true },

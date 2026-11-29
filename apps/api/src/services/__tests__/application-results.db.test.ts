@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { useTestDb } from '../../../../../packages/db/test/helpers';
 import { buildApplicationResults } from '../application-results';
 
-describe('application-results service', () => {
+describe('buildApplicationResults', () => {
   const db = useTestDb();
 
   it('builds ranked results with nextQuestions and identifies lenders affected by a field', async () => {
@@ -56,5 +56,23 @@ describe('application-results service', () => {
     const summary = await buildApplicationResults(db, app.id);
     expect(summary.results).toHaveLength(5);
     expect(summary.nextQuestions[0]!.field).toBe('credit.paynet');
+    expect(summary.checking).toBeNull();
+    expect(summary.answersChangedSinceCheck).toEqual([]);
+
+    // Editing an answer after the check is reported, so the screen can offer to check again (D-086).
+    await createBusinessRepo(db).update(biz.id, { set: { 'guarantor.fico': 725 }, clear: [], source: 'applicant' });
+    const edited = await buildApplicationResults(db, app.id);
+    expect(edited.answersChangedSinceCheck).toEqual(['guarantor.fico']);
+
+    // A new check that is cancelled part-way leaves the finished results on screen.
+    const second = await startUnderwriting(
+      { runs: uwDeps.runs as never, markSubmitted: async () => {}, trigger: async () => 'h-2' },
+      { applicationId: app.id },
+    );
+    await deriveFeaturesStep(uwDeps, { runId: second.runId, applicationId: app.id });
+    await evaluateBatchStep(uwDeps, { runId: second.runId, applicationId: app.id, lenderIds: [derived.targets[0]!.lenderId] }, 0);
+    const midway = await buildApplicationResults(db, app.id);
+    expect(midway.checking).toMatchObject({ runId: second.runId, completedLenders: 1, totalLenders: 5 });
+    expect(midway.results.every((r) => r.runId === runId)).toBe(true);
   });
 });
