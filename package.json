@@ -22,7 +22,8 @@
     "seed:embed": "pnpm --filter @lender-match/worker seed:embed",
     "review:text": "pnpm --filter @lender-match/worker review:text",
     "extract": "pnpm --filter @lender-match/worker extract",
-    "ingest": "pnpm --filter @lender-match/worker ingest"
+    "ingest": "pnpm --filter @lender-match/worker ingest",
+    "api": "pnpm --filter @lender-match/api dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

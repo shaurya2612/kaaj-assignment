@@ -19,7 +19,7 @@ export default defineConfig({
         // Integration tests against a real Postgres (`lender_match_test`). Needs `pnpm infra:up`.
         test: {
           name: 'db',
-          include: ['packages/*/src/**/*.db.test.ts'],
+          include: ['packages/*/src/**/*.db.test.ts', 'apps/*/src/**/*.db.test.ts'],
           environment: 'node',
           globalSetup: ['packages/db/test/global-setup.ts'],
           fileParallelism: false,
