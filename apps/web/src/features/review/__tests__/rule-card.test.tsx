@@ -1,11 +1,11 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildCatalog } from '@/lib/catalog';
 import { FIELDS, TAXONOMY } from '../../../../test/catalog';
 import { renderApp, stubApi } from '../../../../test/render';
 import { rule } from '../../../../test/version';
-import { RuleCard } from '../rule-card';
+import { isSelectClick, RuleCard } from '../rule-card';
 
 const catalog = buildCatalog(FIELDS, TAXONOMY);
 const fico = rule({ id: 'r1', operator: 'min', field: 'guarantor.fico', value: 680, severity: 'hard' });
@@ -63,3 +63,36 @@ describe('RuleCard', () => {
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
   });
 });
+
+describe('isSelectClick', () => {
+  const div = document.createElement('div');
+  const button = document.createElement('button');
+  it('is a ⌘-click or Ctrl-click, not one on the card’s own controls', () => {
+    expect(isSelectClick({ metaKey: true, ctrlKey: false, target: div })).toBe(true);
+    expect(isSelectClick({ metaKey: false, ctrlKey: true, target: div })).toBe(true);
+    expect(isSelectClick({ metaKey: false, ctrlKey: false, target: div })).toBe(false);
+    expect(isSelectClick({ metaKey: true, ctrlKey: false, target: button })).toBe(false);
+  });
+});
+
+describe('RuleCard selection', () => {
+  it('selects the card on ⌘-click, but not on a plain click (D-062)', () => {
+    const onSelectedChange = vi.fn();
+    renderApp(<RuleCard rule={fico} catalog={catalog} versionId="v1" readOnly={false} selected={false} onSelectedChange={onSelectedChange} />);
+    fireEvent.click(screen.getByText('“Minimum FICO 680.”'), { metaKey: true });
+    expect(onSelectedChange).toHaveBeenLastCalledWith(true);
+    fireEvent.click(screen.getByRole('article'));
+    expect(onSelectedChange).toHaveBeenCalledTimes(1); // a plain click doesn't select
+  });
+
+  it('unselects a selected card on Ctrl-click, and leaves its buttons alone', () => {
+    const onSelectedChange = vi.fn();
+    stubApi({ 'PATCH /rules/r1': {} });
+    renderApp(<RuleCard rule={fico} catalog={catalog} versionId="v1" readOnly={false} selected onSelectedChange={onSelectedChange} />);
+    fireEvent.click(screen.getByRole('article'), { ctrlKey: true });
+    expect(onSelectedChange).toHaveBeenLastCalledWith(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }), { ctrlKey: true });
+    expect(onSelectedChange).toHaveBeenCalledTimes(1);
+  });
+});
+
