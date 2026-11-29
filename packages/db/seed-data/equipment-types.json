@@ -1,0 +1,252 @@
+[
+  { "code": "trucks", "label": "Trucks", "isVehicle": true, "isTitled": true, "sources": [] },
+  {
+    "code": "class_8_truck", "label": "Class 8 truck (tractor)", "parent": "trucks",
+    "isVehicle": true, "isTitled": true, "requiresCdl": true,
+    "description": "Heavy road tractors over 33,000 lb GVWR. Dump trucks are listed separately.",
+    "synonyms": ["Class 8 Truck", "Class 8 trucks", "Semi", "Semi truck", "Tractor"],
+    "sources": [
+      { "file": "citizens_bank.md", "quote": "Class 8 Truck Terms (excludes dump)" },
+      { "file": "falcon_equipment_finance.md", "quote": "Class 8 trucks and trailers need to be 10 years and newer" }
+    ]
+  },
+  {
+    "code": "vocational_truck", "label": "Vocational truck", "parent": "trucks",
+    "isVehicle": true, "isTitled": true,
+    "description": "Trucks built for a job rather than hauling freight: dump, tow, refuse, box and similar.",
+    "synonyms": ["Vocational Trucks", "Vocational"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Vocational Trucks" }]
+  },
+  {
+    "code": "dump_truck", "label": "Dump truck", "parent": "vocational_truck",
+    "isVehicle": true, "isTitled": true, "requiresCdl": true,
+    "synonyms": ["Dump Truck", "Dump"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Dump Truck Terms" }]
+  },
+  {
+    "code": "dump_truck_single_axle", "label": "Dump truck, single axle", "parent": "dump_truck",
+    "isVehicle": true, "isTitled": true, "requiresCdl": true,
+    "synonyms": ["Single Axle"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Single Axle" }]
+  },
+  {
+    "code": "dump_truck_tandem", "label": "Dump truck, tandem axle or more", "parent": "dump_truck",
+    "isVehicle": true, "isTitled": true, "requiresCdl": true,
+    "synonyms": ["Tandem +", "Tandem", "Tri-axle"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Tandem +" }]
+  },
+  {
+    "code": "medium_duty_truck", "label": "Medium-duty truck", "parent": "trucks",
+    "isVehicle": true, "isTitled": true,
+    "description": "Class 4–6 trucks (14,001–26,000 lb GVWR).",
+    "synonyms": ["Medium Duty Trucks", "Medium Duty"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Medium Duty Trucks" }]
+  },
+  {
+    "code": "light_duty_truck", "label": "Light-duty truck", "parent": "trucks",
+    "isVehicle": true, "isTitled": true,
+    "description": "Class 1–3 trucks and vans (up to 14,000 lb GVWR).",
+    "synonyms": ["Light Duty Trucks", "Light Duty", "Pickup"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Light Duty Trucks" }]
+  },
+  {
+    "code": "electric_vehicle", "label": "Electric vehicle",
+    "isVehicle": true, "isTitled": true,
+    "synonyms": ["Electric Vehicles", "EV"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Electric Vehicles" }]
+  },
+
+  {
+    "code": "class_8_trailer", "label": "Class 8 trailer",
+    "isTitled": true, "requiresCdl": true,
+    "description": "Trailers pulled by a Class 8 tractor. Counted as needing a CDL because the tractor does.",
+    "synonyms": ["Class 8 Trailers", "Trailer", "Dry van"],
+    "sources": [
+      { "file": "citizens_bank.md", "quote": "Class 8 Trailers" },
+      { "file": "falcon_equipment_finance.md", "quote": "Class 8 trucks and trailers" }
+    ]
+  },
+  {
+    "code": "reefer_trailer", "label": "Refrigerated (reefer) trailer", "parent": "class_8_trailer",
+    "isTitled": true, "requiresCdl": true,
+    "synonyms": ["reefer trailers", "reefer unit", "Reefer"],
+    "sources": [
+      { "file": "falcon_equipment_finance.md", "quote": "reefer trailers under 7 years old" },
+      { "file": "citizens_bank.md", "quote": "high/low hours on a reefer unit" }
+    ]
+  },
+
+  {
+    "code": "aircraft", "label": "Aircraft", "isVehicle": true, "isTitled": true,
+    "synonyms": ["Aircrafts", "Airplane", "Helicopter"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Aircrafts/Boats" }]
+  },
+  {
+    "code": "boat", "label": "Boat", "isVehicle": true, "isTitled": true,
+    "synonyms": ["Boats", "Vessel"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Aircrafts/Boats" }]
+  },
+
+  {
+    "code": "construction_equipment", "label": "Construction equipment",
+    "synonyms": ["Construction Equipment"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Construction Equipment" }]
+  },
+  {
+    "code": "construction_equipment_heavy", "label": "Construction equipment, heavy", "parent": "construction_equipment",
+    "description": "Citizens prices heavy, medium and light construction equipment separately but doesn't define the classes.",
+        "sources": [{ "file": "citizens_bank.md", "quote": "Heavy | Medium | Light" }]
+  },
+  {
+    "code": "construction_equipment_medium", "label": "Construction equipment, medium", "parent": "construction_equipment",
+        "sources": [{ "file": "citizens_bank.md", "quote": "Heavy | Medium | Light" }]
+  },
+  {
+    "code": "construction_equipment_light", "label": "Construction equipment, light", "parent": "construction_equipment",
+        "sources": [{ "file": "citizens_bank.md", "quote": "Heavy | Medium | Light" }]
+  },
+  {
+    "code": "logging_equipment", "label": "Logging equipment",
+    "synonyms": ["Logging Equipment", "Skidder", "Feller buncher"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Logging Equipment" }]
+  },
+  {
+    "code": "farm_equipment", "label": "Farm equipment",
+    "synonyms": ["Farm Equipment", "Agricultural equipment", "Farm tractor"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Farm Equipment" }]
+  },
+  {
+    "code": "lawn_turf_equipment", "label": "Commercial lawn and turf equipment",
+    "synonyms": ["Commercial Lawn/Turf Equipment", "Mowers"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Commercial Lawn/Turf Equipment" }]
+  },
+
+  {
+    "code": "material_handling", "label": "Material handling equipment",
+    "synonyms": ["Material Handling Equipment"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Material Handling Equipment" }]
+  },
+  {
+    "code": "forklift", "label": "Forklift", "parent": "material_handling",
+    "synonyms": ["Forklifts"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Forklifts" }]
+  },
+  {
+    "code": "industrial_machinery", "label": "Industrial machinery",
+    "synonyms": ["Industrial Machinery"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Industrial Machinery" }]
+  },
+  {
+    "code": "machine_tools", "label": "Machine tools", "parent": "industrial_machinery",
+    "synonyms": ["Machine Tools", "CNC"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Machine Tools" },
+      { "file": "citizens_bank.md", "quote": "Machine Tools" }
+    ]
+  },
+  {
+    "code": "woodworking_equipment", "label": "Woodworking equipment", "parent": "industrial_machinery",
+    "synonyms": ["Woodworking"],
+    "sources": [{ "file": "falcon_equipment_finance.md", "quote": "Woodworking" }]
+  },
+
+  {
+    "code": "automotive_repair_equipment", "label": "Automotive repair equipment",
+    "synonyms": ["Automotive Repair Equipment", "Vehicle lift", "Shop equipment"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Automotive Repair Equipment" }]
+  },
+  {
+    "code": "janitorial_equipment", "label": "Janitorial and cleaning equipment",
+    "synonyms": ["Janitorial Equipment", "Floor scrubber"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Janitorial Equipment" }]
+  },
+  {
+    "code": "waste_containers", "label": "Waste bins and containers",
+    "synonyms": ["bins/containers", "Roll-off containers", "Dumpsters"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Waste Management (no bins/containers)" }]
+  },
+  {
+    "code": "restaurant_equipment", "label": "Restaurant equipment",
+    "synonyms": ["Restaurant Equipment", "Commercial kitchen"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Restaurant Equipment (Approved Franchise Only)" }]
+  },
+
+  {
+    "code": "medical_equipment", "label": "Medical equipment",
+    "synonyms": ["Medical Equipment", "Dental equipment", "Veterinary equipment"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Medical Equipment (must be medical doctor)" }]
+  },
+  {
+    "code": "fad_medical", "label": "Unproven or trend-driven medical devices", "parent": "medical_equipment",
+    "description": "Apex excludes \"fad medical\" without defining it; read as devices for treatments that aren't established practice. Usually needs a reviewer's call.",
+    "synonyms": ["Fad Medical"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Fad Medical" }]
+  },
+  {
+    "code": "tanning_bed", "label": "Tanning beds",
+    "synonyms": ["Tanning Beds"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Tanning Beds" }]
+  },
+
+  {
+    "code": "office_equipment", "label": "Office equipment",
+    "synonyms": ["Office Equipment"],
+    "sources": [{ "file": "citizens_bank.md", "quote": "Copy Machines/Office Equipment" }]
+  },
+  {
+    "code": "copier", "label": "Copiers", "parent": "office_equipment",
+    "synonyms": ["Copiers", "Copy Machines", "Printer"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Copiers" },
+      { "file": "citizens_bank.md", "quote": "Copy Machines" }
+    ]
+  },
+  {
+    "code": "audio_visual", "label": "Audio/visual equipment",
+    "synonyms": ["Audio/Visual", "Audio/Visual Equipment", "AV equipment"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Audio/Visual" },
+      { "file": "citizens_bank.md", "quote": "Audio/Visual Equipment" }
+    ]
+  },
+  {
+    "code": "atm", "label": "ATMs",
+    "synonyms": ["ATMs", "ATM"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "ATMs" }]
+  },
+  {
+    "code": "kiosk", "label": "Kiosks",
+    "synonyms": ["Kiosks"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Kiosks" }]
+  },
+  {
+    "code": "signage", "label": "Signage",
+    "synonyms": ["Signage", "Signs"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Signage" }]
+  },
+  {
+    "code": "furniture", "label": "Furniture",
+    "synonyms": ["Furniture"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Furniture" }]
+  },
+  {
+    "code": "leasehold_improvements", "label": "Leasehold improvements",
+    "description": "Build-out of a leased space. Not movable equipment.",
+    "synonyms": ["Leasehold Improvements", "Tenant improvements"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Leasehold Improvements" }]
+  },
+  {
+    "code": "soft_collateral", "label": "Soft collateral",
+    "description": "Hard-to-resell items such as software, installation and training.",
+    "synonyms": ["Soft collateral", "Soft costs", "Software"],
+    "sources": [
+      { "file": "falcon_equipment_finance.md", "quote": "Soft collateral rates are determined on market basis" },
+      { "file": "apex_commercial_capital.md", "quote": "25% Max soft costs" }
+    ]
+  },
+  {
+    "code": "other", "label": "Other",
+    "description": "Anything not listed. Lender rules that list eligible equipment won't match it.",
+    "sources": []
+  }
+]

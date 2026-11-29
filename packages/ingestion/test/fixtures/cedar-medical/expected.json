@@ -1,0 +1,600 @@
+{
+  "lender": {
+    "name": "Cedar Medical Finance"
+  },
+  "programs": [
+    {
+      "key": "established",
+      "name": "Established Practice Program",
+      "rank": 1,
+      "appliesWhen": null,
+      "description": null,
+      "rateNote": "From 7.25%",
+      "source": {
+        "page": 1,
+        "quote": "Established Practice Program"
+      }
+    },
+    {
+      "key": "new_practice",
+      "name": "New Practice Program",
+      "rank": 2,
+      "appliesWhen": {
+        "==": [
+          {
+            "var": "business.is_startup"
+          },
+          true
+        ]
+      },
+      "description": "Practices under 2 years in business",
+      "rateNote": "From 8.50%",
+      "source": {
+        "page": 1,
+        "quote": "New Practice Program (under 2 years in business)"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "program": null,
+      "operator": "in",
+      "field": "business.industry",
+      "value": [
+        "medical_practice",
+        "dental_practice",
+        "veterinary_practice",
+        "optometry_practice"
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Cedar finances licensed healthcare practices only: medical, dental, veterinary and optometry practices."
+      },
+      "terms": [
+        {
+          "term": "medical",
+          "codes": [
+            "medical_practice"
+          ]
+        },
+        {
+          "term": "dental",
+          "codes": [
+            "dental_practice"
+          ]
+        },
+        {
+          "term": "veterinary",
+          "codes": [
+            "veterinary_practice"
+          ]
+        },
+        {
+          "term": "optometry",
+          "codes": [
+            "optometry_practice"
+          ]
+        }
+      ],
+      "modelNotes": []
+    },
+    {
+      "program": "established",
+      "operator": "expression",
+      "field": null,
+      "value": {
+        "or": [
+          {
+            ">=": [
+              {
+                "var": "business.years_in_business"
+              },
+              3
+            ]
+          },
+          {
+            "and": [
+              {
+                ">=": [
+                  {
+                    "var": "business.years_in_business"
+                  },
+                  2
+                ]
+              },
+              {
+                ">=": [
+                  {
+                    "var": "guarantor.fico"
+                  },
+                  760
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": "3+ years in business, or 2+ years with a guarantor FICO of 760+",
+      "source": {
+        "page": 1,
+        "quote": "3 or more years in business, or 2 or more years if the guarantor FICO is 760 or higher."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "established",
+      "operator": "min",
+      "field": "guarantor.fico",
+      "value": 700,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum FICO 700."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "established",
+      "operator": "between",
+      "field": "loan.amount",
+      "value": [
+        20000,
+        750000
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Loans from $20,000 to $750,000."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "established",
+      "operator": "max",
+      "field": "loan.term_months",
+      "value": 84,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Terms up to 84 months."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "new_practice",
+      "operator": "min",
+      "field": "guarantor.fico",
+      "value": 740,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Minimum FICO 740."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "new_practice",
+      "operator": "between",
+      "field": "loan.amount",
+      "value": [
+        20000,
+        250000
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Loans from $20,000 to $250,000."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "new_practice",
+      "operator": "max",
+      "field": "loan.term_months",
+      "value": 60,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Terms up to 60 months."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "is_true",
+      "field": "deal.has_guarantor",
+      "value": null,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "An owner must personally guarantee every loan."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "is_false",
+      "field": "guarantor.has_tax_liens",
+      "value": null,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "No tax liens and no collections in the last 3 years."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "is_false",
+      "field": "guarantor.has_collections_last_3y",
+      "value": null,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "No tax liens and no collections in the last 3 years."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "max",
+      "field": "equipment.age_years",
+      "value": 2,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Equipment must be new or no more than 2 years old."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "is_false",
+      "field": "equipment.is_private_party",
+      "value": null,
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Private-party purchases are not financed."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "not_in",
+      "field": "equipment.type",
+      "value": [
+        "fad_medical"
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "Unproven or trend-driven devices are excluded."
+      },
+      "terms": [
+        {
+          "term": "Unproven or trend-driven devices",
+          "codes": [
+            "fad_medical"
+          ]
+        }
+      ],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "manual",
+      "field": "business.industry",
+      "value": null,
+      "appliesWhen": {
+        "in": [
+          {
+            "var": "business.industry"
+          },
+          [
+            "aesthetics"
+          ]
+        ]
+      },
+      "severity": "manual_check",
+      "message": "Aesthetic practices: call the lender to discuss",
+      "source": {
+        "page": 1,
+        "quote": "Aesthetic practices: call to discuss."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "not_in",
+      "field": "business.state",
+      "value": [
+        "NV"
+      ],
+      "appliesWhen": null,
+      "severity": "hard",
+      "message": null,
+      "source": {
+        "page": 1,
+        "quote": "We do not finance practices in NV."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "require_docs",
+      "field": null,
+      "value": {
+        "documents": [
+          "Last 2 years of personal tax returns",
+          "Practice profit and loss statement"
+        ]
+      },
+      "appliesWhen": {
+        ">": [
+          {
+            "var": "loan.amount"
+          },
+          150000
+        ]
+      },
+      "severity": "doc_requirement",
+      "message": "Over $150,000: 2 years of personal tax returns and a practice P&L",
+      "source": {
+        "page": 2,
+        "quote": "Loans over $150,000: 2 years of personal tax returns and a practice profit and loss statement."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": "new_practice",
+      "operator": "require_docs",
+      "field": null,
+      "value": {
+        "documents": [
+          "Business plan"
+        ]
+      },
+      "appliesWhen": null,
+      "severity": "doc_requirement",
+      "message": "Business plan",
+      "source": {
+        "page": 2,
+        "quote": "New Practice Program: a business plan."
+      },
+      "terms": [],
+      "modelNotes": []
+    },
+    {
+      "program": null,
+      "operator": "manual",
+      "field": null,
+      "value": null,
+      "appliesWhen": null,
+      "severity": "manual_check",
+      "message": "Every application reviewed individually; the lender may decline any request",
+      "source": {
+        "page": 2,
+        "quote": "Cedar reviews every application individually and may decline any request."
+      },
+      "terms": [],
+      "modelNotes": []
+    }
+  ],
+  "unmapped": [
+    {
+      "source": {
+        "page": 1,
+        "quote": "No judgments over $25,000."
+      },
+      "kind": "field",
+      "term": "judgments over $25,000",
+      "reason": "guarantor.has_judgments is yes/no; it can't hold a $25,000 threshold",
+      "candidatesConsidered": [
+        "guarantor.has_judgments"
+      ],
+      "fairLendingConcern": null
+    },
+    {
+      "source": {
+        "page": 1,
+        "quote": "Applicants receiving public assistance are not eligible."
+      },
+      "kind": "field",
+      "term": "receiving public assistance",
+      "reason": "Asks whether applicants receive public assistance",
+      "candidatesConsidered": [],
+      "fairLendingConcern": "Receipt of public assistance is a protected characteristic under ECOA / Regulation B"
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "Soft costs (installation, training, software) over 20% of the deal: +0.75%."
+      },
+      "kind": "field",
+      "term": "soft costs share",
+      "reason": "No field for the share of the deal that is soft costs",
+      "candidatesConsidered": [],
+      "fairLendingConcern": null
+    }
+  ],
+  "notRequirements": [
+    {
+      "source": {
+        "page": 2,
+        "quote": "Vendor programs available on request."
+      },
+      "kind": "lender_process",
+      "note": "Vendor programs"
+    },
+    {
+      "source": {
+        "page": 2,
+        "quote": "Cedar Medical Finance, LLC. All rights reserved."
+      },
+      "kind": "boilerplate",
+      "note": "Copyright notice"
+    }
+  ],
+  "coreChecklist": [
+    {
+      "field": "business.industry",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "business.state",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "business.start_date",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "business.annual_revenue",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "deal.has_guarantor",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.fico",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_bankruptcy",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.bankruptcy_discharge_date",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_judgments",
+      "status": "ambiguous",
+      "note": "Only judgments over $25,000 are excluded; the field is yes/no"
+    },
+    {
+      "field": "guarantor.has_foreclosures",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_repossessions",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_tax_liens",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.has_collections_last_3y",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "guarantor.is_us_citizen",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "credit.paynet",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "credit.largest_comparable_credit",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "credit.recent_contract_count",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "loan.amount",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "loan.term_months",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "loan.is_sale_leaseback",
+      "status": "not_mentioned",
+      "note": null
+    },
+    {
+      "field": "equipment.type",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "equipment.year",
+      "status": "covered",
+      "note": null
+    },
+    {
+      "field": "equipment.is_private_party",
+      "status": "covered",
+      "note": null
+    }
+  ]
+}

@@ -1,8 +1,11 @@
-// Hatchet workflow definitions (ingest-policy, later underwrite).
+// Hatchet workflow definitions: ingest-policy (later underwrite).
 export { hatchet } from './client';
-export { spikeChild, spikeFanout } from './spike/spike-fanout';
-export type { SpikeInput } from './spike/spike-fanout';
+export { errorMessage } from './error-message';
+export { ensureRateLimits, ingestPolicy, OPENAI_RATE_LIMIT } from './ingest-policy/workflow';
+export { createIngestDeps } from './ingest-policy/create-deps';
+export { startIngestion, type StartDeps, type Started } from './ingest-policy/start-ingestion';
+export { RETRIED_STEPS, type IngestDeps, type IngestInput, type RetriedStep } from './ingest-policy/types';
 
 /** Everything the worker should register. */
-import { spikeChild, spikeFanout } from './spike/spike-fanout';
-export const allWorkflows = [spikeFanout, spikeChild];
+import { ingestPolicy } from './ingest-policy/workflow';
+export const allWorkflows = [ingestPolicy];

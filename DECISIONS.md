@@ -18,13 +18,13 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 | PayNet minimum | Stearns, Apex, Falcon | P0 | `min` on `credit.paynet`; missing gives UNKNOWN, or switches to the lender's fallback tier (Stearns "If no Paynet") | |
 | Minimum time in business | Stearns, Apex, Citizens, Falcon | P0 | `min` on `business.years_in_business` | Apex Medical uses *time licensed* instead (P2 field). |
 | Min/max loan amount | All 5 | P0 | `min` / `max` / `between` on `loan.amount`, per program or amount band | Includes app-only caps (Apex, Citizens, Falcon). |
-| Geographic restrictions | Apex, Citizens | P0 | `not_in` on `business.state` (and `dealer.state` for Citizens) | |
+| Geographic restrictions | Apex, Citizens | P0 | `not_in` on `business.state` (Citizens' dealer-location rule is not modeled) | |
 | Industry exclusions | Stearns, Apex, Citizens, Advantage+, Falcon (trucking overlay) | P0 | `not_in` / `in` on `business.industry` using the curated taxonomy (D-017) | |
 | Equipment type | Apex, Citizens | P0 | `not_in` / `in` on `equipment.type` using the taxonomy | |
 | Equipment age / mileage | Apex, Citizens, Falcon | P1 | `max` on derived `equipment.age_years` and `equipment.mileage`; Citizens' term matrices use `lookup` | |
 | Loan term | Apex, Advantage+, Citizens | P1 | `between` / `max` on `loan.term_months`; Citizens uses `lookup` by equipment class and year/mileage | |
-| Bankruptcy and other derogatory items | Stearns, Advantage+, Citizens, Falcon | P1 | `min_or_none` on years since discharge; `is_false` on judgments, liens, foreclosures, repossessions, collections | |
-| Comparable credit | Stearns, Apex, Falcon, Advantage+ | P1 | `ratio_min` (comparable ÷ requested amount); Stearns' three alternatives use JSONLogic `expression` | |
+| Bankruptcy and other derogatory items | Stearns, Advantage+, Citizens, Falcon | P1 | `min` on `guarantor.years_since_bankruptcy`, applying only when `guarantor.has_bankruptcy` is true (D-032); `is_false` on judgments, liens, foreclosures, repossessions, collections | |
+| Comparable credit | Stearns, Apex, Falcon, Advantage+ | P1 | `min` on the derived `credit.comparable_credit_ratio` (comparable ÷ requested amount); Stearns' three alternatives use JSONLogic `expression` | |
 | Startup / corp-only / trucking variants | Stearns, Apex, Advantage+, Citizens, Falcon | P1 | JSONLogic `applies_when` on rules and programs (D-011) | |
 | Private party / sale-leaseback / refinance | Apex, Citizens, Falcon | P1 | `is_false` (hard), or `pricing` for Falcon | |
 | US citizenship | Advantage+, Citizens | P1 | `is_true` on `guarantor.us_citizen` | |
@@ -42,15 +42,24 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 | Matching never uses an LLM | Eligibility must be deterministic, testable and explainable (D-018) | Clauses we can't model become manual checks, not automated decisions |
 | Pricing is recorded, not quoted | The brief asks for eligibility and fit; rate quoting is out of scope | No rate is shown on the result beyond the program's rate note |
 | Unmapped clauses aren't evaluated | Extraction can't safely invent logic; a reviewer has to promote a clause to a field and rule (D-014) | Until promoted, they appear as "not evaluated by the system" |
+| Text nothing quotes is shown, not blocking | After filtering, it is mostly titles and table headings (D-047) | A requirement the model drops is visible to the reviewer but can be published past |
+| Only rule quotes are checked against the page | Rules decide outcomes; programs and clauses are read by the reviewer anyway (D-047) | A wrong quote on an unmapped clause isn't flagged |
+| Mappings are never learned automatically | A reviewer's mistake would otherwise spread to every later lender (D-038) | Every mapping is reviewed, including ones seen before; confirmed wording only improves search |
 | Per-lender fan-out even though one evaluation takes milliseconds | Demonstrates Hatchet parallelism and retries as the brief asks, and isolates failures per lender (D-004) | The retries mainly protect the database reads and writes around the pure engine |
 
 ## 3. What we would add with more time
 
 - Split long policy documents into sections, extract each one in parallel, and merge with de-duplication.
-- Embedding search (`pgvector`) to suggest taxonomy codes for applicant free text and for reviewers. Suggestions only; never used for matching (D-017).
-- A visual builder for JSONLogic expressions, so reviewers don't edit raw JSON.
+- Reuse the extraction search (D-037) for applicant free text, so typing "semi" in the equipment picker finds Class 8 truck. Suggestions only; matching still compares codes (D-017).
+- Field aliases (TIB, BK, PG, Comp Debt) matched exactly, if extraction mismaps abbreviations; left out for now because the model reads them in the PDF's context (D-037).
+- Auto-accept a mapping only after several independent reviewers confirm it for different lenders (D-038).
 - Test extraction on lender PDFs it hasn't seen, beyond the 5 hand-labelled ones.
 - Move PDF storage to S3 or another object store, behind the existing storage interface (D-021). Supabase is one option: its hosted Postgres works with Drizzle by changing `DATABASE_URL`, and Supabase Storage can serve as the object store.
+- Data enrichment so fewer questions are asked: credit bureau, PayNet, business registry and bank connections, filling the fields marked `enrichableFrom` (D-030).
+- A NAICS crosswalk: give each industry code the NAICS prefixes it covers (e.g. `otr_trucking` → 484121, 484122), so an industry returned by a business-registry or KYB lookup fills `business.industry` and the applicant only confirms it. NAICS stays a lookup aid; lender rules and matching keep our own codes, because lenders don't write in NAICS and some of their categories (cannabis, "Fad Medical", vocational trucks) have no clean NAICS code (D-017).
+- Rank fields by how often they actually decided outcomes in real match runs, not just how often lenders check them (D-031).
+- Rebuild table grids from the PDF's text positions (pdf.js gives x/y for every piece of text), and check that each table value the LLM extracts sits in the cell named by its row and column labels. This would catch a value placed in the wrong row or column, which today only the reviewer catches (D-035). Add OCR for scanned pages, and optionally a commercial layout parser (Azure Document Intelligence, Reducto) behind the same interface.
+- Lookups whose output feeds other rules, like GoRules decision-table outputs (e.g. Falcon's app-only limit by industry), and `contains_any` / `excludes_all` once a field can hold several values (D-029).
 - Learn fit-score weights from funded-deal outcomes. The current score measures policy fit, not the probability of approval.
 
 ## 4. Decision log
@@ -67,12 +76,511 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-049 — The ingest-policy workflow: five steps, IDs between them, safe to re-run  (2026-11-29)
+- **Area:** workflow
+- **Decision:** Implements D-004's `ingest-policy`, with one step added:
+  1. `extract-text`: saves per-page text on the document; 2 retries; marks the run `extracting`.
+  2. `llm-extract`: the extraction with lookup tools (D-036); 4 retries with exponential backoff (up to 60 s), a 5-minute timeout, and the shared `openai` rate limit (10 model steps started per minute). The raw output is saved on the extraction run, and a re-run reuses it instead of calling the model again.
+  3. `validate-draft`: builds the draft (D-047) and marks the run `validating`. No retries: output that isn't a valid policy fails the run at once (`NonRetryableError`).
+  4. `read-back` (new): the read-back check (D-044) as its own step, with 3 retries and the same rate limit. Verdicts are saved on the run and reused on a re-run. If the last attempt fails, the error is recorded and the draft is saved without read-back flags, because the draft is still worth reviewing.
+  5. `save-draft-version`: one transaction that saves programs, rules and clauses as the lender's next draft and marks the run `pending_review`. A unique index allows one draft per extraction run, so a second save returns the first draft.
+
+  More:
+  - **On failure,** a task marks the extraction run `failed` with each failed task's error.
+  - **Concurrency:** one run per document at a time; a second run waits (`GROUP_ROUND_ROBIN`) instead of cancelling the first.
+  - **Data between steps:** steps pass only IDs. Each step that needs the draft rebuilds it from the stored output, page text and catalog, which is pure and deterministic.
+  - **The lender** is the document's, or found or created from the extracted name (by slug), and is then recorded on the document.
+  - **Rules on unknown fields** become unmapped clauses of kind `field`, because a rule's field must exist in the catalog to be stored.
+  - **`startIngestion`** stores the PDF, creates the run, starts the workflow without waiting and records Hatchet's run id. If the start fails, the run is marked failed instead of staying `queued`. Uploading the same file again starts a new run on the same document.
+  - **`failOnce`** in the input makes a retried step fail on its first attempt, for demonstrating retries.
+- **Alternatives considered:**
+  - passing the draft between steps as task output;
+  - running the read-back inside `llm-extract` or `validate-draft`;
+  - failing the whole run when the read-back fails;
+  - dropping rules on unknown fields.
+- **Why:**
+  - **IDs between steps** keep Hatchet's stored outputs small, and keep our database the source of truth (D-004).
+  - **A separate read-back step** retries a cheap call without repeating the expensive extraction. Its failure doesn't lose a minute of extraction work.
+  - **Parking unknown fields** keeps the requirement in front of the reviewer, as D-038 requires that nothing is dropped.
+  - **Measured locally:** a 2-page PDF with a forced `llm-extract` failure completed in 68 s, with 2 attempts of that step. Re-running the same run took 7 s and returned the same draft. A run on a missing document failed after 3 attempts in 7.6 s and was marked failed with the reason.
+- **Consequences:**
+  - The rate limit counts model *steps*, not API calls: one extraction makes up to 5 calls.
+  - A task output of `{ skipped: true }` makes Hatchet skip all later tasks (`docs/hatchet.md`), so steps never return that shape.
+  - The throwaway test workflow is deleted.
+- **Source:** D-004; implementation finding (live runs)
+
+### D-048 — A new draft is compared with the published policy rule by rule  (2026-11-29)
+- **Area:** ui / policy-model
+- **Decision:** When a lender's PDF is extracted again, the review screen shows what changed since the published version. `diffPolicies(published, draft)` in core:
+  - **Matches programs by name** (ignoring case and spacing), because program keys are regenerated on each extraction. A renamed program shows as one removed and one added.
+  - **Treats two rules as the same rule** when they have the same program (by name; lender-wide counts as its own program), operator, field and condition.
+  - **Compares** value, severity, missing-data outcome and message. Review state, flags, quotes, confidence and lender wording are not compared.
+  - **Pairs repeated rules** (several document or manual rules under one condition) with equal ones first, so a reordering isn't reported as a change.
+  - **Reports** programs added, removed and changed (rank, condition, description, rate note), and rules added, removed and changed, plus a count of unchanged rules.
+- **Alternatives considered:**
+  - matching rules by their quote (quotes shift with any rewording);
+  - a text diff of the two documents;
+  - showing the new draft without comparison.
+- **Why:** A lender re-issuing a guide usually changes a few thresholds. A reviewer should confirm those few, not re-read every rule. Identity by program, field and condition is what decides which deals a rule applies to (D-020, D-029), so a change there is a different rule.
+- **Consequences:** A rule whose condition changes appears as removed plus added, not as a change. A renamed program does too.
+- **Source:** discussion; brief (policies are edited and versioned)
+
+### D-047 — Code checks on every extraction, and a coverage check for dropped text  (2026-11-29)
+- **Area:** process
+- **Decision:** Implements D-007's checks as pure functions. Each one adds flags to rules and never changes a rule:
+  - **Quote on its page:** each rule's quote must be in its cited page's text, with words compared after normalising case, dashes, spacing and thousands separators. A quote with 90% of its words on the page also counts, because table text can come out of order. Otherwise the rule gets `quote_wrong_page` (with the page it is on) or `quote_not_found`.
+  - **Numbers in the quote:** every threshold, rate adjustment and condition number must be readable from the quote, in the forms extraction writes (D-043): 60% as 0.6, "over N" as N + 1, "under N" as N − 1, years as months, "$1MM" and "75k", and number words. Zero is skipped ("no liens"). Lookup tables are skipped, since their quote is the table heading. Otherwise `number_not_in_quote`.
+  - **Field exists and fits:** every field a rule reads, including in its condition, must be in the catalog (`unknown_field`), and the operator must suit the field's type (`operator_mismatch`).
+  - **Valid options:** as in D-044 (`invalid_option`).
+  - **Sane values:** each value within its field's `validation` range and whole when the field is (`out_of_range`, `not_whole_number`). Limits come from the field definitions, so FICO's 300–850 isn't hardcoded. A hard minimum above a hard maximum for the same field and deals is `min_above_max`.
+  - **Wording:** a hard rule quoting "prefer", "generally", "typically" or "usually" gets `wording_soft`; a hard or soft rule quoting "case by case", "call to discuss" or "will be considered" gets `wording_manual`.
+  - **Coverage:** each line of page text must be covered by some quote on its page (a rule, program or clause), by a program's rate note or description, or, for a table row, by rules that use all its numbers. Headings (short, no numbers, no closing full stop, no words like "no", "not" or "only") are skipped. Consecutive uncovered lines become one clause of a new category, **`uncovered`**, shown to the reviewer. Uncovered clauses **don't block publishing**.
+  - Free-text model notes become `model_note` flags; only known notes, such as `not_desired`, get their own code.
+- **Alternatives considered:**
+  - a model call to find dropped requirements;
+  - making uncovered text block publishing like unmapped clauses;
+  - hardcoding range limits per field.
+- **Why:**
+  - **Measured on the three test policies:** the answer keys raise no rule flags. Two of the six v2 extractions had real mistakes, and both were caught: an invented field (`deal.has_down_payment`), and "Tax liens is not 1" (an `in` on a yes/no field, with a number not in the quote).
+  - **Coverage noise:** with the filters, coverage reports 0–3 passages per document. They are titles and table headings, such as "Broker Credit Guidelines (effective March 1, 2026)". Dropping a rule from an answer key makes its sentence appear.
+  - **Why uncovered text doesn't block publishing:** it is mostly headings, so blocking would add clicks without protecting much. The reviewer still sees each passage.
+- **Consequences:**
+  - Coverage can't catch a requirement filed as `not_a_requirement`, since that text is quoted. The reviewer sees those collapsed (D-038).
+  - Only rule quotes are checked against the page; program and clause quotes aren't.
+  - A migration adds `uncovered` to the clause category enum.
+- **Source:** discussion; implementation finding (checks run on the saved v2 extractions and the answer keys)
+
+### D-046 — Extraction runs at `medium` effort with prompt v2  (2026-11-29)
+- **Area:** workflow
+- **Decision:** Amends D-042's settings. Extraction runs `gpt-6-luna` at reasoning effort **`medium`**, with prompt **v2** (`extract-policy/v2`). Prompt v2 restructures the instructions:
+  - it opens with **how the rules are used**: each program is checked separately, and lender-wide rules apply to every program;
+  - it gives a **working procedure**: find programs, then go section by section in document order, then batch the lookups, then check nothing was missed;
+  - rule scope comes from the section a rule sits in;
+  - "named program" is defined as one of several alternatives, and the document's title isn't one;
+  - code mapping has positive examples (map) and negative ones (don't widen);
+  - it states valid values and canonical forms (one-code `in`, no parent together with its child, "over N" for whole numbers);
+  - variants that *replace* thresholds are told apart from variants that *add* requirements;
+  - the worked example covers all of these.
+- **Alternatives considered:**
+  - `high` effort;
+  - `gpt-6.1-terra` at `medium` and `high`;
+  - fewer tool rounds;
+  - prompt v1.
+- **Why:** The target is about a minute per policy. Measured on the three synthetic test policies:
+  - **`high` effort.** It was the most accurate on v1, but took 150–175 s.
+    - About 74% of that is the final answer, at around 168 output tokens per second.
+    - Of the final answer, more than half is reasoning (about 10.7k tokens) and the rest is the JSON (about 8.2k tokens).
+    - Tool rounds cost about 15 s at `medium`, and the lookups themselves take milliseconds, so capping tool calls would save little.
+  - **`gpt-6.1-terra`.** It was less accurate on all three documents and no faster. It repeated lender-wide rules on each tier and left more known codes unmapped.
+  - **v1 vs v2 at `medium`,** two runs per document:
+    - exact rules: v1 134/158, v2 138/158;
+    - missing: v1 9, v2 7;
+    - extra: v1 13, v2 8;
+    - time: 55 s vs 51 s on average;
+    - output tokens: 12% fewer with v2.
+    - v2 stopped inventing "PR", mapped "Weapons…" and "Check cashing…" correctly, stopped repeating lender-wide rules per tier, and stopped turning a document's title into a program.
+- **Consequences:**
+  - Some errors remain occasionally, and are left to checks and review:
+    - a PayNet minimum without its "when present" condition;
+    - a dropped lender-wide manual rule;
+    - one invented field key.
+  - An unknown-field check and a coverage check (sentences no item quotes) are the next safeguards.
+  - The v1 prompt isn't kept in the repo.
+- **Source:** user direction (about a minute is fine); implementation finding (timing and accuracy runs)
+
+### D-045 — The model writes only what each operator uses; code builds the core checklist  (2026-11-29)
+- **Area:** workflow / data
+- **Decision:** Amends D-043.
+  - **Per-operator schema.** The strict output schema gives each operator only the properties it uses: `message` for expression, document, pricing and manual rules; `terms` for `in` / `not_in`; no `value` for yes/no and manual rules; no `field` for expression, document and pricing rules. Leaving a property out means the model doesn't write it, and the core schema's defaults fill it in.
+  - **No `whenMissing`.** The model no longer writes `whenMissing`; every rule starts as `unknown` (D-016) and the reviewer can change it.
+  - **Core checklist built in code.** The model writes only `ambiguousCoreFields`, the core fields the document addresses that don't fit cleanly, with a note. Code builds the full checklist:
+    - **covered** when any rule or program reads the field, directly or through a derived field (`business.years_in_business` covers `business.start_date`);
+    - **ambiguous** when the model says so;
+    - **not mentioned** otherwise.
+- **Alternatives considered:** every property on every rule; the model writing all 23 checklist entries.
+- **Why:**
+  - Generating output is most of extraction time (D-046). In strict mode every listed property is written, even when empty, and empty properties were 23% of each rule.
+  - "Covered" can be worked out exactly from the rules, so asking the model for it costs time and can disagree with the rules.
+- **Consequences:** About 12% fewer output tokens. `toPolicy` takes the field catalog so it can build the checklist.
+- **Source:** implementation finding (timing analysis)
+
+### D-044 — Rules are read through one deterministic renderer; extraction is checked by reading rules back  (2026-11-29)
+- **Area:** policy-model / ui / workflow
+- **Decision:**
+  - **One renderer.** Pure code in `packages/core` turns a rule into a plain-English phrase:
+    - severity becomes the lead word: Required, Preferred, Documents, Pricing, Underwriter review;
+    - values are formatted from the field's input type and unit ($, years, months, %, yes/no, code labels);
+    - JSONLogic conditions become words ("when PayNet MasterScore is provided").
+  - **The same phrase is used everywhere:**
+    - verifying an extraction;
+    - the review screen, where operators and JSONLogic stay behind an edit toggle;
+    - later, match explanations.
+  - **Phrases are never stored.** They're rendered on demand, so an edited rule can't show a stale phrase.
+  - **Verification.** After extraction, one small model call (rules, quotes and rendered phrases only, no PDF, `low` reasoning) judges, for each rule, whether the phrase says what the quote says. Disagreements become reviewer flags with the reason, stored in `rules.flags`. Verification never changes a rule.
+  - **Option check, in code.** Every value in an `in` / `not_in` rule must be a valid option for its field: a US state code, an existing taxonomy code, or one of the field's enum options. Anything else is flagged.
+- **Alternatives considered:**
+  - a model-written `meaning` per rule, shown to reviewers;
+  - storing phrases;
+  - a prompt rule about negative wording;
+  - a code check that looks for words like "no" and "not".
+- **Why:**
+  - A model-written meaning shows what the model *intended*, which can hide an encoding mistake. The rendered phrase shows what the rule *does*.
+  - In the first Northwind run, "Repossessions are not desired" was encoded as `is_true` at 96% confidence, and "PR" was invented as a state. Reading the rule back exposes the first: "Repossessions: must be Yes". The option check catches the second.
+  - Reading rules back catches every kind of encoding mistake (min vs max, wrong column, flipped condition, 0.6 vs 60), not just negative wording.
+  - Lenders and reviewers shouldn't have to read operators.
+- **Consequences:** `credit.comparable_credit_ratio` gets the unit `ratio`, so 0.6 reads as 60%. Verification adds roughly 5–10 s per extraction.
+- **Source:** user direction; implementation finding (first Northwind run)
+
+### D-043 — Extraction output: the stored policy plus review information  (2026-11-29)
+- **Area:** policy-model / data
+- **Decision:** The model outputs the stored policy shape (D-040), with these additions:
+  - **Every rule:**
+    - `confidence` (0–100);
+    - `terms`, which holds the lender's wording with its codes and its own confidence, for each code in an `in` / `not_in` value. Code checks that the value equals the union of the terms' codes, so no code lacks lender wording;
+    - `modelNotes`, such as `not_desired`, which become reviewer flags.
+  - **Unmapped clauses:** `kind` (`field`, `code` or `other`), `term`, `candidatesConsidered` (what the model looked at and rejected) and `fairLendingConcern`.
+  - **Not requirements:** `notRequirements` lists boilerplate, broker terms and lender process text, each with its source and category.
+  - **The core-field checklist:** `coreChecklist` gives covered, not mentioned or ambiguous for each of the 23 core fields.
+
+  The model doesn't output review status, code-computed flags or `whenMissing` defaults; code sets those.
+
+  **Storage (one migration):**
+  - `rules.confidence` and `rules.terms`;
+  - on `unmapped_clauses`: `category` (`unmapped` | `not_a_requirement`), `kind`, `term`, `candidates_considered` and `fair_lending_concern`;
+  - `policy_versions.core_checklist`.
+
+  Only `unmapped` items block publishing (D-038). A reviewer can move an item between the two categories.
+- **Alternatives considered:**
+  - confidence per rule only;
+  - a separate table for text that isn't a requirement;
+  - the checklist stored on the extraction run.
+- **Why:**
+  - Rule confidence orders the review list; term confidence covers each mapping (D-038).
+  - Unmapped clauses and non-requirements have the same shape and the same review action.
+  - The checklist describes one version's coverage, and the reviewer updates it on the draft.
+- **Consequences:** The worked example in the prompt (D-042) shows every one of these parts.
+- **Source:** user direction; discussion
+
+### D-042 — What the extraction model receives  (2026-11-29)
+- **Area:** workflow
+- **Decision:** The input, in this order. The parts that never change come first, so prompt caching reuses them across PDFs.
+  1. **Instructions** (D-041), versioned in the repo.
+  2. **Operators and severities:** each operator's value shape, its severity pairing (D-026), and the JSONLogic allow-list.
+  3. **Core and derived fields,** one compact line each. Derived fields are included so rules use `business.years_in_business` instead of date arithmetic.
+  4. **One worked example:** an invented one-page lender policy with its expected output. It covers a tier grid, an "if no PayNet" variant, a "not desired" rule, a document requirement, a discretion disclaimer, a broker line and an unmapped clause.
+  5. **The PDF** as `input_file` (page images plus text).
+  6. **Our extracted page text** (D-035), marked `---- Page N ----`, so quotes are copied from the same text the quote check uses.
+  7. **The lender name,** if given at upload.
+
+  Plus the lookup tools (D-036).
+
+  **Settings:** reasoning effort `medium` (to be compared with `low` on the 5 PDFs); at most 5 tool rounds. The prompt version and the model id are stored on each extraction run.
+- **Alternatives considered:**
+  - one of the 5 sample lenders as the worked example;
+  - giving the model the lender's current published policy on a re-upload;
+  - the PDF without our page text;
+  - core fields only.
+- **Why:**
+  - **Example:** a sample lender as the example would leak its answers into the evaluation, which measures accuracy on those 5 PDFs.
+  - **No previous policy:** passing the old policy anchors the model to the old rules, which defeats re-extraction. The version diff is computed in code, matching programs by name.
+  - **Page text:** shared text avoids false quote mismatches from different PDF readers ("60-months" vs "60 months").
+- **Consequences:** About 1k more tokens per page. The worked example has to be kept in step with the output schema.
+- **Source:** user direction; discussion
+
+### D-041 — How extraction reads programs, severities and lender boilerplate  (2026-11-29)
+- **Area:** policy-model
+- **Decision:** These are instructions in the extraction prompt, and the reviewer can override any of them.
+  - **Programs.** A tier, grid or program becomes a separate program only if the PDF gives it **its own name**. Examples: Citizens' "Start up Program" and "Non Homeowner Program"; Apex's "Medical" and "A+" grids.
+  - **Variants without a name are conditions.** Text that changes an existing tier's thresholds without naming a new program becomes extra rules on that tier, with `applies_when`. Stearns' "If no Paynet" and "If Corp only" grids become per-tier rules that apply when PayNet is missing, or when there's no guarantor.
+  - **Programs are ranked best first;** lender-wide rules have no program. A grid becomes one rule per cell.
+  - **Base rates go in each program's `rateNote`**, e.g. "8.25% ($15,000–$74,999), 7.75% ($75,000+)". Only rate *adjustments* (such as "private-party sales +0.75%") become `rate_adjustment` rules, because that rule type holds adjustments, not base rates.
+  - **A table cell's quote is the whole row as it appears in the page text**, e.g. `"Minimum FICO 720 690 660"`; the column comes from the rule's program. A row label, column header and cell aren't one continuous span, so they can't be quoted together.
+  - **"Not desired"** becomes a **hard** rule with a flag for the reviewer. Examples: Citizens "Mileage over 350,000 not desired", "Cannabis … not desired".
+  - **Policy-wide discretion statements** become **one lender-wide `manual` rule**, and don't soften any other rule. Examples: "These are only guidelines and are subject to lender discretion" (Stearns), "Subject to credit approval" (Falcon).
+  - **Legal or marketing boilerplate** ("Member FDIC", "rates subject to change", "examples are estimates") and **broker terms** (commission and point caps and splits) become `not_a_requirement`.
+- **Alternatives considered:**
+  - a separate program for every variant grid;
+  - "not desired" as soft;
+  - making every rule soft when the PDF has a discretion disclaimer;
+  - a separate notes table;
+  - broker terms as pricing.
+- **Why:**
+  - Unnamed variants are adjustments to one program, not choices an applicant could pick between.
+  - Lenders use "not desired" to mean they won't do the deal.
+  - A blanket disclaimer that softened everything would mean the lender never rejects anyone. A `manual` rule is already shown and never evaluated, is versioned with its quote, and needs no new storage.
+  - Broker terms don't affect the applicant's eligibility.
+- **Consequences:** Every Stearns and Falcon result shows a "subject to lender discretion" note. The reviewer can soften a "not desired" rule.
+- **Source:** user direction; lender PDFs (`stearns_bank.md` p1, `citizens_bank.md` p1–3, `falcon_equipment_finance.md`, `apex_commercial_capital.md` p1)
+
+### D-040 — Extraction outputs the stored rule format, with JSONLogic checked by a strict schema  (2026-11-29)
+- **Area:** policy-model / workflow
+- **Decision:** The extraction model writes rules in the stored format directly, with JSONLogic for conditions and expressions (D-011). There is no intermediate format and no converter.
+  - **Strict shape checking.** The strict output schema describes JSONLogic as a recursive choice of fixed-key options, one per allow-listed operator (`{"var": …}`, `{">=": [node, node]}`, `{"and": [node, …]}`, …), plus plain values. The options are generated from the same allow-list `checkJsonLogic` uses, so the two can't drift apart. OpenAI's limits on schema size and nesting depth are checked when this is built.
+  - **Reviewer editing** uses react-querybuilder, which reads and writes JSONLogic.
+  - **Explanations** come from a small renderer with one function per allow-listed operator, e.g. "time in business ≥ 3".
+- **Alternatives considered:**
+  - a simpler extraction format that code converts to JSONLogic;
+  - our own condition language stored instead of JSONLogic;
+  - JSONLogic returned as an unchecked string.
+- **Why:**
+  - JSONLogic is a published format with evaluators in many languages, and it already covers comparisons between fields, arithmetic and `all`/`some`. The code built on it is tested.
+  - Per-operator options give strict checking without inventing a format.
+  - The library and the renderer cover editing and explanations.
+- **Consequences:** No change to existing code. The "visual JSONLogic builder" item is removed from §3. Null tests stay as in D-028.
+- **Source:** user direction; discussion
+
+### D-039 — Creating a new code or field: duplicate check, LLM draft, reviewer confirms, fair-lending block  (2026-11-29)
+- **Area:** policy-model / process
+- **Decision:** A new taxonomy code or extended field is created only from an unmapped clause, in this order:
+  1. **Duplicate check.** Search (D-037) finds the closest existing codes or fields, plus the other children of the suggested parent. The LLM judges whether any of them means the same thing. If one does, the reviewer either uses it or writes a reason for adding a new one anyway. The reason is saved.
+  2. **LLM draft.**
+     - *Codes:* code, label, kind, parent, description, synonyms (5–10, always including the lender's exact wording), and the vehicle, titled and CDL flags for equipment.
+     - *Fields:* key, label, question, input type, validation, scope and `ask_when`.
+  3. **Reviewer confirms** and can edit everything. A code's kind and parent must be confirmed explicitly, because the parent decides which existing rules cover it (D-017, D-033). Top level is allowed only on purpose.
+  4. **Code checks before saving:** unique code or key; the parent exists; no cycles; no synonym already owned by another code (the database enforces this, D-037).
+  5. **Provenance.** Codes get `created_from_document_id` and `created_note`; fields already have `created_from_document_id`. New items are embedded on save.
+
+  **Fair-lending block.** Every proposed field carries an LLM `fair_lending_concern` flag with a reason. Code also checks its key, label and question against a fixed list of protected-characteristic terms (race, colour, religion, national origin, sex, marital status, age, receipt of public assistance). If either one fires, the field can't be created; the reviewer can only dismiss it or reword it neutrally. Example: Advantage+'s "working spouse/PG" becomes "Does the guarantor have another source of income?", not a marital-status field. US citizenship is allowed (Advantage+, Citizens). This is a safety net for a person to review, not a legal ruling.
+
+  Industry and equipment codes stay independent, with no link between them.
+- **Alternatives considered:** reviewers creating codes and fields freely; a separate LLM classification step for every clause; no fair-lending check.
+- **Why:**
+  - Duplicates split rules across two codes or fields and ask applicants the same question twice.
+  - The parent decides coverage, so it can't be a default.
+  - ECOA and Regulation B bar credit decisions on protected characteristics. The LLM catches paraphrases, and the fixed list doesn't depend on the model remembering.
+- **Consequences:** New columns on both taxonomy tables. The fixed term list gets tests.
+- **Source:** user direction; discussion (`advantage_plus_financing.md` "secondary source(s) of income", `citizens_bank.md` FAQ 13)
+
+### D-038 — Every mapping is reviewed; nothing is learned or accepted automatically  (2026-11-29)
+- **Area:** process / ui
+- **Decision:** Amends D-007 and D-014.
+  - **Every mapping is reviewed.** Each lender term → code and requirement → field mapping from extraction is shown to the reviewer with the LLM's confidence (0–100), lowest first. The match type is not shown for now. Nothing is accepted automatically, including exact matches and mappings confirmed for earlier lenders.
+  - **LLM confidence is shown but never decides anything.** This amends D-007, which keeps decisions on checks done in code.
+  - **Mapping a term to a group code** such as `healthcare` or `trucking` shows a warning.
+  - **Extraction never widens a term to a broader code.** "Excavators" doesn't become all construction equipment; with no fitting code, the answer is none.
+  - **Every clause comes out as something:** a check rule, a document, pricing or manual rule, an unmapped clause, or `not_a_requirement` with a reason, for lender process text such as "We accept DocuSign" or "Lemon Squad is the preferred inspector". `not_a_requirement` items are shown collapsed, so nothing is dropped silently.
+  - **An unmapped term or requirement is resolved** by picking an existing code or field, creating one (D-039), making it a manual check, or dismissing it with a reason. A confirmed lender wording is saved as a synonym, which only improves search.
+  - **Publishing is blocked** while any unmapped clause is unresolved.
+- **Alternatives considered:**
+  - auto-accepting exact or previously confirmed matches;
+  - auto-accepting when the LLM's confidence is 90 or more;
+  - dropping text that isn't a requirement.
+- **Why:**
+  - One reviewer's mistake, auto-applied, would spread to every later lender.
+  - LLM confidence is poorly calibrated: in testing, `gpt-6-luna` mapped "Fad Medical" to `healthcare`, which would have excluded every Apex medical practice.
+  - The publish block guarantees no lender requirement is lost between the PDF and the published policy.
+- **Consequences:** More reviewer clicks per PDF (about 20–40 mappings). Whether confidence tracks correctness is measured in evaluation.
+- **Source:** user direction; implementation finding (lookup tests)
+
+### D-037 — Lookup search: exact match first, then embeddings in pgvector; no trigram  (2026-11-29)
+- **Area:** data / architecture
+- **Decision:** The same design for codes and fields.
+  1. **Exact match first.**
+     - *Codes:* a new `taxonomy_terms` table (`term_normalized` primary key, `term`, `kind`, `code`, `source` as `label`/`lender_pdf`/`generated`/`reviewer`, `document_id`) replaces the `synonyms` arrays. Labels are stored there too, so one lookup covers labels and synonyms.
+     - *Fields:* a unique index on the normalised label.
+     - *How it's queried:* both are B-tree lookups, batched with `= ANY($terms)`. One TypeScript function normalises text both when saving and when searching (lowercase, trim, collapse spaces, strip surrounding punctuation; no stemming).
+  2. **Then meaning.** `text-embedding-3-large` vectors are stored as pgvector `halfvec(3072)` with an HNSW index. The embedded text is a code's kind, label, description and synonyms, or a field's label, question and help text.
+  3. **Results merged** with exact hits first, then the embedding ranking. The LLM sees the top 5–8 candidates.
+
+  Not used: trigram (`pg_trgm`) and field aliases. Docker moves from `postgres:16` to `pgvector/pgvector:pg16`, and one migration creates the extension.
+- **Alternatives considered:**
+  - trigram plus synonyms;
+  - a hybrid of trigram and embeddings merged by rank;
+  - `text-embedding-3-small`;
+  - the standard `vector` type, whose HNSW index stops at 2,000 dimensions, which is below the large model's 3,072;
+  - GIN on lowercased arrays;
+  - aliases for fields.
+- **Why:** Tested at about 40x today's size, with generated distractors (throwaway scripts, not in the repo).
+  - **Codes:** 45 lender and invented terms against 3,034 codes. The right code was in the top 5 for:
+    - trigram plus synonyms: 29 (6 of 22 invented phrases);
+    - the hybrid: 32;
+    - small embeddings: 38;
+    - large embeddings: 40.
+    At 79 codes, embeddings found all 45 and trigram 33. Most remaining misses at scale were more specific distractor codes (`combine_harvester`, `walk_in_cooler`) that a real taxonomy would place under the expected parent.
+  - **Fields:** 39 phrases against 1,014 fields. The top 5 contained the right field for:
+    - trigram: 28;
+    - the hybrid: 32;
+    - small embeddings: 36;
+    - large embeddings: 37.
+    The only misses were abbreviations ("TIB", "Comp Debt"), which the model reads in context. Rewriting phrases with an LLM *without* the PDF made results worse ("Comp Debt" became "business debt").
+  - **Why exact matching stays first:** exact synonym hits kept all 23 verbatim PDF terms in the top 5 at every scale.
+  - **B-tree:** stays well under a millisecond at millions of rows. It also makes "a synonym belongs to one code" a database guarantee.
+  - **No cutoff:** correct and wrong candidates overlap in similarity score (fields 0.00–0.74 correct, up to 0.60 for phrases with no right answer). So search only builds the shortlist, and the LLM and the reviewer decide.
+- **Consequences:**
+  - **Storage.** `industries`, `equipment_types` and `field_definitions` each get three columns: `embedding halfvec(3072)` with an HNSW index (`halfvec_cosine_ops`), `embedding_model`, and `embedding_text_hash`, the sha256 of the exact embedded text.
+  - **What's embedded.** One vector per code: `"{kind}: {label}. {description}. Also called: {synonyms}"`. One vector per field: `"{label}. {question}. {help text}"`. One pure, tested function builds this text. Search queries are embedded at search time and never stored. PDFs, page text, rules and unmapped clauses are not embedded.
+  - **Kept up to date.** Every code and field is written through one repository path. It rebuilds the embedded text and re-embeds whenever the hash or the model differs, which covers new codes and fields from review and edits to labels, descriptions, synonyms or questions. A database test checks that a create or edit leaves no row with a missing or stale vector.
+  - Each search is one embedding call per batch (about 0.3–1 s).
+  - **Seed vectors are committed.** `pnpm db:seed` needs no OpenAI key. `pnpm seed:embed` (which needs a key) regenerates `packages/db/seed-data/embeddings.json`: per code or field, its model, its text hash, and the vector as base64 float16 (about 6 KB each, under 1 MB in total). A test fails if any committed vector's hash doesn't match its current text.
+- **Source:** user direction (pgvector, 100x scale); implementation finding
+
+### D-036 — Extraction looks up codes and fields with tools instead of reading full lists  (2026-11-29)
+- **Area:** policy-model / workflow
+- **Decision:** Supersedes the part of D-017 that puts the whole taxonomy in the prompt.
+  - **One pass.** The extraction model maps terms and requirements while it reads the PDF; there's no separate classification or judging call.
+  - **What's in the prompt:** the instructions and the 23 core fields. That's a fixed set (about 600 tokens), and the core-field checklist needs it (D-013).
+  - **Everything else is looked up with read-only tools:**
+    - `search_taxonomy(queries[])`, where `kind` is `industry`, `equipment` or `any`, default `any`, because lender lists mix both;
+    - `search_fields(queries[])`, for extended fields;
+    - `browse_taxonomy(kind, parent?)`, which walks the tree from the top level;
+    - `list_fields(group)`, which lists one group's fields.
+  - **Search order:** search, then search again in the model's own words, then browse, then "no match".
+  - **What's searched for a field:** both the lender's verbatim phrase and the model's own description, written with the PDF in view.
+  - **Limits:** at most 5 tool rounds. Every tool call and result is logged on the extraction run.
+- **Alternatives considered:**
+  - the full taxonomy and field list in the prompt;
+  - a separate LLM call to judge candidates;
+  - no core fields in the prompt.
+- **Why:**
+  - The prompt stays the same size as the catalog grows 100x.
+  - Long enum lists in strict schemas run into size limits and get less accurate.
+  - The model maps terms with the whole PDF in view.
+  - A throwaway live test on `gpt-6-luna` showed:
+    - with kind `any`, 12 hard terms mapped correctly and identically on 3 runs, in about 12 s and 3 rounds each;
+    - searching one kind only had sent "Fad Medical" (an equipment code) to `healthcare`;
+    - the Responses API accepts function tools together with strict structured output.
+- **Consequences:** The extraction workflow runs a tool loop inside the `llm-extract` task. A retry restarts the loop, which is safe because the tools only read.
+- **Source:** user direction (database lookup tools for the LLM); research (retrieve-then-choose: Ramp; hierarchical navigation: eBay); implementation finding
+
+### D-035 — Uploads are stored by content hash; page text is for checking quotes, not for extraction  (2026-11-28)
+- **Area:** architecture / data
+- **Decision:**
+  - **Storage key.** A PDF is stored under `policies/<sha256>.pdf`, its content hash. Writes go to a temporary file first and are then renamed into place, so a half-written file is never visible.
+  - **Duplicates.** Uploading the same bytes again returns the existing `policy_documents` row instead of storing a second copy, even under a different filename. If two identical uploads race, the unique constraint decides and both callers get the winning row. A duplicate upload still starts a **new extraction run**, so re-uploading a PDF produces a new draft that can be compared with the published version.
+  - **Page text.** Text is extracted per page with `unpdf` (pdf.js) and stored in `policy_documents.pages`. Layout is not reconstructed.
+  - **Database access.** `packages/ingestion` reaches the database only through a `DocumentRepo` interface. `packages/db` implements it with `createDocumentRepo`, and tests use an in-memory fake.
+- **Alternatives considered:** storage keys from the filename or a random id; rejecting duplicate uploads; layout-aware text extraction to rebuild tables.
+- **Why:**
+  - **Content hashing** makes "same file?" a lookup and writing idempotent, and the filename lenders use isn't stable.
+  - **Measured against `.data/lender_guidelines/`:**
+    - Advantage+, Apex and Stearns match 100% of words on every page.
+    - Falcon matches 99%. The only difference is a typo in the guideline file itself.
+    - Citizens pages 2–3 match 100%. Its page 1, with three tables side by side, keeps every word but interleaves the columns, and puts the headings after the numbers.
+
+    So the text is reliable for quote checks (D-007) and for display, but not for reading tables. The LLM reads the PDF file itself (D-006).
+  - **The injected repo** keeps ingestion free of database code and testable without Postgres (AGENTS.md "Write testable code").
+- **Consequences:** Extraction is checked by comparing two readings. The LLM reads the PDF (page images plus text) and understands the structure. The stored page text is an exact copy of the PDF's characters, with nothing guessed. Each quote must be found on its cited page, and each number in a rule must be in its quote (D-007). That catches misread digits and invented values. A value placed in the wrong row or column of a table is left to the reviewer (§3). Quote checks on table cells should match loosely, because cell text can be out of order. `pnpm review:text` reruns this comparison and writes the extracted text to `.data/extracted/`.
+- **Source:** implementation finding; D-021
+
+### D-034 — Extraction model: `gpt-6-luna`  (2026-11-29)
+- **Area:** workflow
+- **Decision:** Extraction uses `gpt-6-luna`, set in `OPENAI_MODEL`. The model id is stored on each extraction run.
+- **Alternatives considered:** `gpt-5.5-2026-04-23` (a pinned snapshot, higher quality); `gpt-5.6-luna`.
+- **Why:** This is a take-home submission, so low cost matters more than the last few points of quality. In the live lookup test it was the fastest of the three (11 s vs 16 s and 21 s), and with tools searching both lists it mapped 12 hard terms correctly.
+- **Consequences:** The API lists no dated snapshot for it, so results can change if the model is updated; the stored model id makes runs traceable. Switching models is a config change.
+- **Source:** user direction; implementation finding
+
+### D-033 — How lender terms are placed in the starting taxonomies  (2026-11-28)
+- **Area:** data / policy-model
+- **Decision:** The starting industry list (37 codes) and equipment list (42 codes) in `packages/db/seed-data/` cover every industry and equipment term in the 5 guideline files. Each entry cites the quotes it comes from. These placements are interpretations:
+  - **Dump trucks sit under vocational trucks.** So Apex A+ "Vocational Trucks" covers them, while Citizens' "Class 8 Truck Terms (excludes dump)" stays a separate code (`class_8_truck`).
+  - **CDL flags** (`requiresCdl`) are set on Class 8 trucks, dump trucks and Class 8 trailers, including reefers, because they're pulled by a CDL tractor. They are not set on medium- or light-duty trucks.
+  - **Titled flags** (`isTitled`) are set on trucks, trailers, electric vehicles, aircraft and boats.
+  - **Aesthetics and med spas sit under personal care, not healthcare.** So Apex's eligible "Medical/Dental/Veterinarian" doesn't take in Stearns' excluded "Aesthetic".
+  - **Compound terms map to several codes.** Stearns' "Beauty/Tanning Salons" becomes `beauty_salon` and `tanning_salon`. A synonym is never shared by two codes.
+  - **Grouping nodes and fallbacks.** Codes like `transportation`, `trucks` and `other` have no source quote; they exist only to group codes or catch anything unlisted.
+  - **Undefined classes stay undefined.** Citizens' heavy, medium and light construction classes, and Apex's "Fad Medical", get codes, but the PDFs don't define them, so the applicant or a reviewer has to choose.
+- **Alternatives considered:** a flat list with no parents; flags inferred by the LLM at match time.
+- **Why:** Matching compares codes and their parents (D-017), so where a term sits in the tree decides which lender rules apply to it.
+- **Consequences:** A test checks that every quote appears in its guideline file. It runs only where `.data/` is present, because the files are gitignored (D-023). The placements above are tested in `starting-data.test.ts`.
+- **Source:** lender PDFs (`apex_commercial_capital.md` p1–2, `citizens_bank.md` p1–2, `stearns_bank.md` Restrictions, `falcon_equipment_finance.md`); discussion
+
+### D-032 — Starting field catalog: bankruptcy as a yes/no plus a date, and a derived titled-asset flag  (2026-11-28)
+- **Area:** data / matching
+- **Decision:** Amends D-022 and D-024. The starting catalog in `packages/db/seed-data/field-definitions.json` has 23 asked core fields and 8 derived ones, and every entry cites the guideline quotes it comes from. Two additions:
+  - **`guarantor.has_bankruptcy`** (core, yes/no) comes before `guarantor.bankruptcy_discharge_date`. The date is asked only when the answer is yes (`ask_when`, D-025). It means discharged *or* dismissed, and it's left blank if the case is still open.
+  - **`equipment.is_titled`** (derived from the equipment type's flag).
+
+  D-022's "21 core fields" was a miscount: its own list had 23.
+- **Alternatives considered:** a discharge date alone, where blank means "never filed".
+- **Why:**
+  - With a date alone, a blank answer can't tell "never filed" from "didn't answer". The first should pass, the second should be UNKNOWN. Advantage+ needs "never" (`advantage_plus_financing.md`: "Do you finance bankruptcies? … No"); Stearns, Citizens and Falcon need the date.
+  - `equipment.is_titled` is needed for Falcon's "Titled assets + 0.50%" pricing and for Citizens' "Private Party Transactions on non-titled equipment is not offered", a hard rule (`citizens_bank.md` p2).
+- **Consequences:** Rules on years since bankruptcy apply only when `has_bankruptcy` is true. A still-open bankruptcy leaves the date blank, so those rules return UNKNOWN and go to follow-up or manual review.
+- **Source:** lender PDFs as cited; discussion
+
+### D-031 — Rank fields by matching impact to keep sign-up short  (2026-11-28)
+- **Area:** matching / ui
+- **Decision:** `fieldImpact` in `packages/core/src/policy/field-impact.ts` ranks fields by how decisive they are across published lenders. Sign-up asks the top `profile` fields; everything else becomes a follow-up question (D-015).
+  - **Per lender** (`lenderFieldImpact`): a field takes its highest weight across its uses, capped at 1, so 20 FICO rules still count as one lender. Weights:
+    - a lender-wide hard rule counts 1;
+    - a hard rule in some programs counts the share of programs it gates;
+    - fields in a rule's `applies_when` count like that rule; fields in a program's `applies_when` gate that program;
+    - soft rules count 0.25, document and pricing rules 0.1, manual checks 0.
+  - **Across lenders** (`rankFieldImpact`): derived fields pass their weight to the input fields they're computed from (`equipment.age_years` → `equipment.year`), recapped at 1 per lender, then summed. Sorted by score, then hard-rule count, then core before extended.
+  - **Cost:** each lender's summary is computed when a version is published, in O(rules in that policy), and stored on `policy_versions.field_impact`. Published versions never change, so it can't go stale. Ranking adds up the summaries, so it grows with lenders × fields per lender, not with rules, and can be cached by the set of published version IDs.
+- **Alternatives considered:** a hand-picked sign-up list; recomputing from every rule each time (O(all rules)); a running total per field, which is fragile under re-publishing; ranking by how often a field actually decided outcomes, which needs match history (§3).
+- **Why:** The goal is the fewest sign-up questions with the most matching impact. Computing the ranking from the policies means it updates itself when a lender is added or changed.
+- **Consequences:** It measures how often lenders *check* a field, not how often it *decides* an outcome. The sign-up threshold is a setting. Tested in `field-impact.test.ts`.
+- **Source:** user direction; discussion
+
+### D-030 — Fields record their scope and where they could be fetched  (2026-11-28)
+- **Area:** data / ui
+- **Decision:** Amends D-012. Each asked field has a `scope`:
+  - `profile` fields describe the business and guarantor. They're asked once at sign-up and reused for every loan request.
+  - `deal` fields describe one loan request (amount, term, equipment).
+
+  Derived fields have no scope. Each field also lists `enrichableFrom` (`credit_bureau`, `paynet`, `business_registry`, `bank_data`, `document`), meaning where its value could be fetched instead of asked. No integrations are built; the list shows which questions will disappear once they exist.
+- **Alternatives considered:** one flat application form per request; leaving enrichment out of the model.
+- **Why:** Lending marketplaces keep forms short by fetching data (credit pulls, business registry lookups, bank connections) and by asking more only when needed (SBA Lender Match asks "a few relevant questions"). Separating profile from deal means a returning business answers only the deal questions.
+- **Consequences:** Enforced by a CHECK constraint (asked fields need a scope; derived fields have none). The application tables, built with matching, split into a business profile and loan requests.
+- **Source:** user direction (minimal sign-up questions); research on lending platforms (Lendflow, Lendio, SBA Lender Match)
+
+### D-029 — Smaller operator set; `whenMissing` on every rule  (2026-11-28)
+- **Area:** policy-model / matching
+- **Decision:** Amends D-011 and D-026. Removes `ratio_min` and `min_or_none`. The checks are now `min`, `max`, `between`, `in`, `not_in`, `is_true`, `is_false`, `lookup` and `expression`, plus `require_docs`, `rate_adjustment` and `manual`.
+  - **Ratios** become derived fields (e.g. `credit.comparable_ratio` with `min 0.7`) or an `expression` using the `ratio` function.
+  - **Every rule has `whenMissing`:** `unknown` (default, D-016), `pass` or `fail`. "No bankruptcy in 7 years" is `min guarantor.years_since_bankruptcy 7` with `whenMissing: pass`. A required field can use `fail`.
+  - These values are named outcomes rather than true/false, because there are three of them and `true` would be ambiguous on yes/no fields.
+- **Alternatives considered:** keeping special-case operators for ratios and "pass if absent"; storing every rule as raw JSONLogic.
+- **Why:** A comparison with rule engines (json-rules-engine, GoRules ZEN, Taktile) and the usual operator categories (comparison, sets, matrix lookup, aggregates, conditionals, ratios) showed:
+  - every category is covered by these operators;
+  - aggregates and ratios belong in derived fields, computed before rules run, as those engines do.
+
+  New lender conditions add rows and fields, not operators.
+- **Consequences:** When matching is built, the matcher can turn typed rules into JSONLogic so there's a single evaluator. The typed form stays for clear messages and fit-score headroom. Not yet covered: a lookup whose output feeds other rules, and `contains_any` for multi-value fields (§3).
+- **Source:** user direction; research on rule engines
+
+### D-028 — A missing field inside a deliberate null test isn't UNKNOWN  (2026-11-28)
+- **Area:** matching
+- **Decision:** When a JSONLogic condition or expression reads a field that's missing, the result is UNKNOWN (D-016), except for fields the expression **compares with null on purpose** (`==`/`!=` against `null`). For those, missing is the answer. This is detected automatically (`nullTestedVars` in `packages/core/src/jsonlogic/vars.ts`).
+- **Alternatives considered:** a manual per-rule list of fields that may be missing; treating every missing field as UNKNOWN.
+- **Why:** Stearns' "If no Paynet" tiers are written as `{"==": [{"var": "credit.paynet"}, null]}`. With no PayNet score, that condition must be true so the no-PayNet cutoffs apply, not UNKNOWN (`stearns_bank.md`, "If no Paynet").
+- **Consequences:** Tested in `jsonlogic/__tests__/vars.test.ts`. Other fields in the same expression are still reported as missing.
+- **Source:** lender PDF (`stearns_bank.md`); implementation finding
+
+### D-027 — Derived fields are computed in code; the catalog only describes them  (2026-11-28)
+- **Area:** policy-model / data
+- **Decision:** Refines D-012. `field_definitions.tier` is `core`, `extended` or **`derived`**. For derived fields, `derived_from` is `{fields, description}`, recording which fields it's computed from and how in words, rather than a JSONLogic formula. The computation lives in the feature-derivation code, built with matching.
+- **Alternatives considered:** a JSONLogic formula per derived field, as D-012 suggested.
+- **Why:** The derived fields need date arithmetic against the run date (years in business from `business.start_date`, equipment age, years since bankruptcy) or taxonomy lookups (industry group, CDL-required equipment), which plain JSONLogic can't do. A third tier also makes "never ask this" explicit.
+- **Consequences:** Adding a derived field needs code. Adding core or extended fields still doesn't.
+- **Source:** implementation finding
+
+### D-026 — Document, pricing and manual rules are their own operators, each tied to one severity  (2026-11-28)
+- **Area:** policy-model
+- **Decision:** Alongside the typed checks and `expression` (D-011), three operators carry the non-check severities. Each pairs with exactly one severity, enforced by Zod and by a database CHECK constraint:
+  - `require_docs` with `doc_requirement`;
+  - `rate_adjustment` with `pricing`;
+  - `manual` with `manual_check`.
+
+  Every other operator must be `hard` or `soft`. Their trigger goes in `applies_when`, for example `loan.amount > 200000` for Apex's financials requirement. Typed checks must name a field; `expression`, `require_docs` and `rate_adjustment` must not.
+
+  Supporting rules:
+  - `lookup` returns the maximum allowed value from the first matching row, and `max: null` means "not offered".
+  - A rule's program must belong to the same policy version (a composite foreign key).
+  - Renaming a field cascades to its rules, and deleting a field that's in use is blocked.
+- **Alternatives considered:** letting any operator take any severity.
+- **Why:** "Documents needed over $200K" or "+1.00% for private party" aren't pass/fail checks, so giving them their own shapes stops a pricing note from rejecting an application. It also keeps the matcher's handling of each severity simple.
+- **Consequences:** Tested in `rule.test.ts` and `schema.db.test.ts`.
+- **Source:** lender PDFs (`apex_commercial_capital.md` p1 app-only limits, `falcon_equipment_finance.md` buy-rate adjustments, `advantage_plus_financing.md` underwriting call); implementation finding
+
 ### D-025 — Fields can be asked conditionally (`ask_when`)  (2026-11-28)
 - **Area:** data / ui
 - **Decision:** `field_definitions` gets an optional `ask_when` JSONLogic condition over other fields. A field is asked on the form, or included in follow-up questions, only when its `ask_when` is true or absent. Examples: `equipment.mileage` only when the equipment type is in the vehicle group; `guarantor.has_cdl` only when the equipment needs a CDL; Advantage+'s startup security deposit only when the business is a startup. If a rule needs a field whose `ask_when` is false, the rule doesn't apply. That isn't UNKNOWN, because a truck's mileage can't matter for a forklift deal.
 - **Alternatives considered:** asking every field always; hard-coding the show/hide logic in the form.
 - **Why:** Lets commonly needed but context-specific fields be core without making the form long. The conditions are data like everything else, so a new lender's field can carry its own condition.
-- **Consequences:** Adds the `ask_when` column (M1 step 3) and seeds it for core fields (step 4). `ask_when` uses the same JSONLogic helpers and allow-list as rules (D-011). The form and follow-up-question logic in M2 must evaluate it.
+- **Consequences:** Adds the `ask_when` column, which is filled in for core fields in the starting field data. `ask_when` uses the same JSONLogic helpers and allow-list as rules (D-011). The application form and follow-up-question logic must evaluate it.
 - **Source:** user direction; research on public lender criteria pages (mileage and CDL rules apply only to vehicle and trucking deals)
 
 ### D-024 — Store business start date; derive time in business and startup status  (2026-11-28)
@@ -93,7 +601,7 @@ Newest first. Each entry uses this format:
 
 ### D-022 — Seed only core fields; extended fields come from the PDFs  (2026-11-28)
 - **Area:** process / data
-- **Decision:** The starting `field_definitions` hold only the 21 core fields (business: industry, state, years in business, annual revenue, startup flag; deal: has guarantor; guarantor: FICO, bankruptcy discharge date, judgments, foreclosures, repossessions, tax liens, collections in the last 3 years, US citizen; credit: PayNet, largest comparable credit, trade-line count; loan/equipment: amount, term, equipment type, equipment year, private party, sale-leaseback) and 5 derived fields (equipment age, comparable-credit ratio, years since bankruptcy, industry group, CDL-required equipment). Extended fields are created during seed review (M1 step 13): the LLM proposes them from unmapped clauses, and the reviewer approves them or merges them into an existing field.
+- **Decision:** The starting `field_definitions` hold only the 21 core fields (business: industry, state, years in business, annual revenue, startup flag; deal: has guarantor; guarantor: FICO, bankruptcy discharge date, judgments, foreclosures, repossessions, tax liens, collections in the last 3 years, US citizen; credit: PayNet, largest comparable credit, trade-line count; loan/equipment: amount, term, equipment type, equipment year, private party, sale-leaseback) and 5 derived fields (equipment age, comparable-credit ratio, years since bankruptcy, industry group, CDL-required equipment). Extended fields are created while reviewing the 5 seed lenders: the LLM proposes them from unmapped clauses, and the reviewer approves them or merges them into an existing field.
 - **Alternatives considered:** pre-seeding all ~45 fields the 5 PDFs touch.
 - **Why:** Tests the onboarding loop on real PDFs instead of a pre-filled list, and guarantees every extended field traces to an actual lender rule (AGENTS.md "Lender policy accuracy").
 - **Consequences:** More review work during seeding, about 20 field approvals or merges. Field names proposed for different lenders must be merged (for example `industry_experience_years` for Advantage+ and Citizens). Falcon's credit rating (A–E) and Citizens' "total relationship" exposure are not modeled as fields (see §5).
@@ -164,7 +672,7 @@ Newest first. Each entry uses this format:
   Answers are saved through `POST /applications/:id/answers`, which starts an underwriting run for that lender only. A combined view orders questions by how many lenders each one affects.
 - **Alternatives considered:** one long form with every possible field; LLM-generated questions at runtime.
 - **Why:** Lender-specific requirements, such as Apex's "50% revolving available" or Citizens' "5 years at current residence", only matter to applicants pursuing that lender. Asking them up front makes the form long for everyone.
-- **Consequences:** Planned for M2, when matching is built. It depends on D-012 and D-016.
+- **Consequences:** Built together with matching. It depends on D-012 and D-016.
 - **Source:** user direction (asking applicants about lender-specific checks later) and discussion (the algorithm)
 
 ### D-014 — Unmapped clauses become fields, manual checks or notes  (2026-11-28)
@@ -193,7 +701,7 @@ Newest first. Each entry uses this format:
   - Core fields are typed columns on the application tables. Extended fields' answers go in `application_field_values (application_id, field_key, value, source, answered_at)`.
 - **Alternatives considered:** a field enum in code, which needs a deploy for every new field; new columns for each new field, which needs a migration.
 - **Why:** Adding a new kind of lender check should mean adding a field row and a rule row, and the field is then automatically askable. That is the extensibility the brief grades.
-- **Consequences:** Feature derivation merges typed columns and the extended answers into one flat map. Rendering the form from the registry is planned for M2.
+- **Consequences:** Feature derivation merges typed columns and the extended answers into one flat map. Rendering the form from the registry is built with the application form.
 - **Source:** user direction (priority fields plus questions asked later) and discussion; it also adopts the `field_definitions` idea from a shared architecture draft
 
 ### D-011 — Typed operators, with JSONLogic for conditions and as a fallback  (2026-11-28)
@@ -264,12 +772,12 @@ Newest first. Each entry uses this format:
 - **Consequences:** The LLM provider is still open: Claude or Gemini, both of which accept PDFs. Ingestion needs an API key; matching doesn't (D-018).
 - **Source:** discussion; lender PDFs: `apex_commercial_capital.md` p1, `citizens_bank.md` p1, `stearns_bank.md`
 
-### D-005 — Milestone 1: upload a PDF and extract a normalized policy  (2026-11-28)
+### D-005 — Build lender onboarding first: upload a PDF and extract a normalized policy  (2026-11-28)
 - **Area:** process
-- **Decision:** M1 is an app where a user uploads a lender PDF, the system extracts a normalized draft policy (D-006, D-007), a person reviews and edits it (D-008), and publishes it as a version (D-010). M1 has no application form or matching; those start in M2. The milestone file is written after discussion and approved before code.
+- **Decision:** The first build phase is an app where a user uploads a lender PDF, the system extracts a normalized draft policy (D-006, D-007), a person reviews and edits it (D-008), and publishes it as a version (D-010). The application form and matching come in the next phase.
 - **Alternatives considered:** building matching first against hand-written seed policies.
-- **Why:** Onboarding lenders from PDFs is the brief's hardest requirement, and every later milestone depends on having good policy data.
-- **Consequences:** M1 must deliver the policy schema, the field registry, the taxonomy and the ingestion workflow on Hatchet.
+- **Why:** Onboarding lenders from PDFs is the brief's hardest requirement, and everything after it depends on having good policy data.
+- **Consequences:** This phase delivers the policy schema, the field registry, the taxonomy and the ingestion workflow on Hatchet.
 - **Source:** user direction
 
 ### D-004 — Use Hatchet for orchestration  (2026-11-28)
@@ -338,4 +846,5 @@ Newest first. Each entry uses this format:
 - **Credit-score providers:** treat TransUnion (Citizens) and FICO v5 (Advantage+) as one field, `guarantor.fico`?
 - **Advantage+ "Non-Trucking":** read as excluding trucking (`advantage_plus_financing.md` header).
 - **Falcon credit rating (A–E):** the PDF doesn't say how a rating is assigned, so the "A/B credits only" trucking rule can't be evaluated yet (`falcon_equipment_finance.md`).
+- **Applicant picks a group code** (e.g. `trucking`) and a rule names only a child (`otr_trucking`): parent coverage only flows downward, so today that rule passes. Either let the form offer only the most specific codes plus "Other", or return UNKNOWN when the applicant's code is an ancestor of a code in the rule (D-017, D-033).
 - **"Start-up" without a definition** (Advantage+, Citizens): read as under 2 years in business (D-024). Revisit if a lender clarifies.

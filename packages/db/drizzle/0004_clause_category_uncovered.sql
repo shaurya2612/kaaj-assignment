@@ -1,0 +1,1 @@
+ALTER TYPE "public"."clause_category" ADD VALUE 'uncovered';

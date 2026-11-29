@@ -1,0 +1,464 @@
+{
+ "lender": {
+  "name": "Example Capital"
+ },
+ "programs": [
+  {
+   "key": "prime",
+   "name": "Prime",
+   "rank": 1,
+   "appliesWhen": null,
+   "description": null,
+   "rateNote": null,
+   "source": {
+    "page": 1,
+    "quote": "Requirement Prime Standard"
+   }
+  },
+  {
+   "key": "standard",
+   "name": "Standard",
+   "rank": 2,
+   "appliesWhen": null,
+   "description": null,
+   "rateNote": null,
+   "source": {
+    "page": 1,
+    "quote": "Requirement Prime Standard"
+   }
+  },
+  {
+   "key": "startup",
+   "name": "Startup Program",
+   "rank": 3,
+   "appliesWhen": {
+    "==": [
+     {
+      "var": "business.is_startup"
+     },
+     true
+    ]
+   },
+   "description": "Businesses under 2 years old",
+   "rateNote": null,
+   "source": {
+    "page": 2,
+    "quote": "Startup Program (under 2 years in business)"
+   }
+  }
+ ],
+ "rules": [
+  {
+   "program": "prime",
+   "operator": "min",
+   "field": "guarantor.fico",
+   "value": 720,
+   "appliesWhen": {
+    "!=": [
+     {
+      "var": "credit.paynet"
+     },
+     null
+    ]
+   },
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "FICO 720 680"
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": "standard",
+   "operator": "min",
+   "field": "guarantor.fico",
+   "value": 680,
+   "appliesWhen": {
+    "!=": [
+     {
+      "var": "credit.paynet"
+     },
+     null
+    ]
+   },
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "FICO 720 680"
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": "prime",
+   "operator": "min",
+   "field": "business.years_in_business",
+   "value": 4,
+   "appliesWhen": null,
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "Years in business 4 2"
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": "standard",
+   "operator": "min",
+   "field": "business.years_in_business",
+   "value": 2,
+   "appliesWhen": null,
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "Years in business 4 2"
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": "prime",
+   "operator": "max",
+   "field": "loan.amount",
+   "value": 300000,
+   "appliesWhen": null,
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "Maximum amount $300,000 $150,000"
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": "standard",
+   "operator": "max",
+   "field": "loan.amount",
+   "value": 150000,
+   "appliesWhen": null,
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "Maximum amount $300,000 $150,000"
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": "prime",
+   "operator": "min",
+   "field": "guarantor.fico",
+   "value": 740,
+   "appliesWhen": {
+    "==": [
+     {
+      "var": "credit.paynet"
+     },
+     null
+    ]
+   },
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "If no PayNet: FICO 740 700"
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": "standard",
+   "operator": "min",
+   "field": "guarantor.fico",
+   "value": 700,
+   "appliesWhen": {
+    "==": [
+     {
+      "var": "credit.paynet"
+     },
+     null
+    ]
+   },
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "If no PayNet: FICO 740 700"
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": null,
+   "operator": "min",
+   "field": "loan.amount",
+   "value": 20000,
+   "appliesWhen": null,
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "Minimum deal size $20,000 for all tiers."
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": null,
+   "operator": "min",
+   "field": "business.years_in_business",
+   "value": 8,
+   "appliesWhen": {
+    "==": [
+     {
+      "var": "deal.has_guarantor"
+     },
+     false
+    ]
+   },
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "Business-only deals (no personal guarantee): 8 years in business."
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": null,
+   "operator": "not_in",
+   "field": "business.industry",
+   "value": [
+    "gambling"
+   ],
+   "terms": [
+    {
+     "term": "Gaming",
+     "codes": [
+      "gambling"
+     ],
+     "confidence": 92
+    }
+   ],
+   "appliesWhen": null,
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "Restricted: Gaming; Tow trucks; Crypto mining."
+   },
+   "confidence": 90,
+   "modelNotes": []
+  },
+  {
+   "program": null,
+   "operator": "not_in",
+   "field": "business.state",
+   "value": [
+    "HI"
+   ],
+   "terms": [],
+   "appliesWhen": null,
+   "severity": "hard",
+   "source": {
+    "page": 1,
+    "quote": "Not available in HI or Guam."
+   },
+   "confidence": 97,
+   "modelNotes": []
+  },
+  {
+   "program": "startup",
+   "operator": "min",
+   "field": "guarantor.fico",
+   "value": 750,
+   "appliesWhen": null,
+   "severity": "hard",
+   "source": {
+    "page": 2,
+    "quote": "Minimum FICO 750."
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": "startup",
+   "operator": "max",
+   "field": "loan.amount",
+   "value": 75000,
+   "appliesWhen": null,
+   "severity": "hard",
+   "source": {
+    "page": 2,
+    "quote": "Maximum amount $75,000."
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": null,
+   "operator": "min",
+   "field": "guarantor.years_since_bankruptcy",
+   "value": 4,
+   "appliesWhen": {
+    "==": [
+     {
+      "var": "guarantor.has_bankruptcy"
+     },
+     true
+    ]
+   },
+   "severity": "hard",
+   "source": {
+    "page": 2,
+    "quote": "No bankruptcy discharged in the last 4 years."
+   },
+   "confidence": 90,
+   "modelNotes": []
+  },
+  {
+   "program": null,
+   "operator": "is_false",
+   "field": "guarantor.has_repossessions",
+   "appliesWhen": null,
+   "severity": "hard",
+   "source": {
+    "page": 2,
+    "quote": "Repossessions are not desired."
+   },
+   "confidence": 88,
+   "modelNotes": [
+    "not_desired"
+   ]
+  },
+  {
+   "program": null,
+   "operator": "require_docs",
+   "value": {
+    "documents": [
+     "Last 2 years of tax returns"
+    ]
+   },
+   "appliesWhen": {
+    ">": [
+     {
+      "var": "loan.amount"
+     },
+     100000
+    ]
+   },
+   "severity": "doc_requirement",
+   "message": "Over $100,000: 2 years of tax returns",
+   "source": {
+    "page": 2,
+    "quote": "Over $100,000: 2 years of tax returns."
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": null,
+   "operator": "rate_adjustment",
+   "value": {
+    "minPct": 1.0,
+    "maxPct": 1.0
+   },
+   "appliesWhen": {
+    "==": [
+     {
+      "var": "equipment.is_private_party"
+     },
+     true
+    ]
+   },
+   "severity": "pricing",
+   "message": "Private-party sale: +1.00%",
+   "source": {
+    "page": 2,
+    "quote": "Private party: +1.00%"
+   },
+   "confidence": 95,
+   "modelNotes": []
+  },
+  {
+   "program": null,
+   "operator": "manual",
+   "field": null,
+   "appliesWhen": null,
+   "severity": "manual_check",
+   "message": "All deals subject to the lender's credit approval",
+   "source": {
+    "page": 2,
+    "quote": "All deals subject to Example Capital's credit approval."
+   },
+   "confidence": 95,
+   "modelNotes": []
+  }
+ ],
+ "unmapped": [
+  {
+   "source": {
+    "page": 1,
+    "quote": "Tow trucks"
+   },
+   "kind": "code",
+   "term": "Tow trucks",
+   "reason": "No tow-truck code; vocational_truck also covers dump and refuse trucks, so mapping would widen the exclusion",
+   "candidatesConsidered": [
+    "vocational_truck"
+   ],
+   "fairLendingConcern": null
+  },
+  {
+   "source": {
+    "page": 1,
+    "quote": "Crypto mining"
+   },
+   "kind": "code",
+   "term": "Crypto mining",
+   "reason": "No industry code for cryptocurrency mining",
+   "candidatesConsidered": [
+    "money_services"
+   ],
+   "fairLendingConcern": null
+  },
+  {
+   "source": {
+    "page": 1,
+    "quote": "Not available in HI or Guam."
+   },
+   "kind": "other",
+   "term": "Guam",
+   "reason": "Guam is not a US state code that business.state accepts",
+   "candidatesConsidered": [],
+   "fairLendingConcern": null
+  },
+  {
+   "source": {
+    "page": 2,
+    "quote": "Homeowners only."
+   },
+   "kind": "field",
+   "term": "homeownership",
+   "reason": "No field for whether the guarantor owns their home",
+   "candidatesConsidered": [
+    "guarantor.has_foreclosures"
+   ],
+   "fairLendingConcern": null
+  }
+ ],
+ "notRequirements": [
+  {
+   "source": {
+    "page": 2,
+    "quote": "Brokers may earn up to 5 points."
+   },
+   "kind": "broker_terms",
+   "note": "Broker compensation cap"
+  }
+ ],
+ "ambiguousCoreFields": [
+  {
+   "field": "credit.paynet",
+   "note": "Only its absence changes the FICO minimums; no PayNet minimum is given"
+  }
+ ]
+}

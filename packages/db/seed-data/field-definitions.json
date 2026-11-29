@@ -1,0 +1,425 @@
+[
+  {
+    "key": "business.industry",
+    "label": "Industry",
+    "question": "What does your business do?",
+    "helpText": "Pick the closest match. Lenders exclude some industries outright.",
+    "inputType": "select",
+    "optionsSource": "taxonomy:industry",
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["business_registry"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Excluded Industry/Equipment List" },
+      { "file": "stearns_bank.md", "quote": "Restrictions" },
+      { "file": "falcon_equipment_finance.md", "quote": "all trucking and logging related industries" },
+      { "file": "advantage_plus_financing.md", "quote": "Non-Trucking Applications" }
+    ]
+  },
+  {
+    "key": "business.state",
+    "label": "State",
+    "question": "Which state is your business based in?",
+    "inputType": "select",
+    "optionsSource": "us_states",
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["business_registry"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Apex does not lend in: CA, NV, ND, VT" },
+      { "file": "citizens_bank.md", "quote": "applicants/ dealers in the State of California" }
+    ]
+  },
+  {
+    "key": "business.start_date",
+    "label": "Business start date",
+    "question": "When did your business start operating?",
+    "helpText": "Use the date on your formation documents if you're not sure. Lenders use it to work out time in business.",
+    "inputType": "date",
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["business_registry"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "5 years time in business" },
+      { "file": "stearns_bank.md", "quote": "TIB 3 3 2" },
+      { "file": "falcon_equipment_finance.md", "quote": "3+ Years in business" },
+      { "file": "citizens_bank.md", "quote": "2 years time in business" },
+      { "file": "advantage_plus_financing.md", "quote": "Do you do startup businesses? Yes." }
+    ]
+  },
+  {
+    "key": "business.annual_revenue",
+    "label": "Annual sales",
+    "question": "What are your business's annual sales?",
+    "helpText": "Total revenue for the last full year.",
+    "inputType": "currency",
+    "unit": "USD",
+    "validation": { "min": 0 },
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["bank_data", "document"],
+    "sources": [{ "file": "apex_commercial_capital.md", "quote": "Annual sales must be at least $3MM" }]
+  },
+  {
+    "key": "deal.has_guarantor",
+    "label": "Personal guarantee",
+    "question": "Will an owner personally guarantee this loan?",
+    "helpText": "A personal guarantee makes the owner personally responsible if the business can't pay. Some lenders have separate, stricter terms for business-only (\"corp only\") deals.",
+    "inputType": "boolean",
+    "tier": "core",
+    "scope": "deal",
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "STANDARD PRICING GUIDELINES WITH PERSONAL GUARANTEE" },
+      { "file": "apex_commercial_capital.md", "quote": "Corp. Only Guidelines" },
+      { "file": "stearns_bank.md", "quote": "If Corp only:" }
+    ]
+  },
+  {
+    "key": "guarantor.fico",
+    "label": "Guarantor credit score",
+    "question": "What is the guarantor's personal credit score?",
+    "helpText": "The FICO score of the owner who will guarantee the loan.",
+    "inputType": "number",
+    "validation": { "min": 300, "max": 850, "integer": true },
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["credit_bureau"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "700+ FICO" },
+      { "file": "stearns_bank.md", "quote": "FICO 725 710 700" },
+      { "file": "falcon_equipment_finance.md", "quote": "Minimum FICO Requirement 680+" },
+      { "file": "citizens_bank.md", "quote": "700+ Transunion Credit Score" },
+      { "file": "advantage_plus_financing.md", "quote": "680 FICO v5 (Equifax)" }
+    ]
+  },
+  {
+    "key": "guarantor.has_bankruptcy",
+    "label": "Past bankruptcy",
+    "question": "Has the guarantor ever filed for bankruptcy?",
+    "inputType": "boolean",
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["credit_bureau"],
+    "sources": [
+      { "file": "advantage_plus_financing.md", "quote": "Do you finance bankruptcies?" },
+      { "file": "stearns_bank.md", "quote": "No BK in last 7 years" },
+      { "file": "citizens_bank.md", "quote": "Applicants with previous bankruptcy" },
+      { "file": "falcon_equipment_finance.md", "quote": "Bankruptcies dismissed or discharged 15+ years ago" }
+    ]
+  },
+  {
+    "key": "guarantor.bankruptcy_discharge_date",
+    "label": "Bankruptcy discharge date",
+    "question": "When was the most recent bankruptcy discharged or dismissed?",
+    "helpText": "Leave this blank if it hasn't been discharged or dismissed yet.",
+    "inputType": "date",
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["credit_bureau"],
+    "askWhen": { "==": [{ "var": "guarantor.has_bankruptcy" }, true] },
+    "sources": [
+      { "file": "citizens_bank.md", "quote": "must be over 5 years' discharged" },
+      { "file": "falcon_equipment_finance.md", "quote": "Bankruptcies dismissed or discharged 15+ years ago" },
+      { "file": "stearns_bank.md", "quote": "No BK in last 7 years" }
+    ]
+  },
+  {
+    "key": "guarantor.has_judgments",
+    "label": "Judgments",
+    "question": "Has the guarantor ever had a court judgment against them?",
+    "inputType": "boolean",
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["credit_bureau"],
+    "sources": [{ "file": "advantage_plus_financing.md", "quote": "Do you extend credit with judgements in the history? No" }]
+  },
+  {
+    "key": "guarantor.has_foreclosures",
+    "label": "Foreclosures",
+    "question": "Has the guarantor ever had a foreclosure?",
+    "inputType": "boolean",
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["credit_bureau"],
+    "sources": [{ "file": "advantage_plus_financing.md", "quote": "Do you extend credit with foreclosures in the history? No" }]
+  },
+  {
+    "key": "guarantor.has_repossessions",
+    "label": "Repossessions",
+    "question": "Has the guarantor ever had anything repossessed?",
+    "inputType": "boolean",
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["credit_bureau"],
+    "sources": [{ "file": "advantage_plus_financing.md", "quote": "Do you extend credit with repossessions in the history? No" }]
+  },
+  {
+    "key": "guarantor.has_tax_liens",
+    "label": "Tax liens",
+    "question": "Does the guarantor or the business have any tax liens on record?",
+    "inputType": "boolean",
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["credit_bureau"],
+    "sources": [{ "file": "advantage_plus_financing.md", "quote": "No tax liens." }]
+  },
+  {
+    "key": "guarantor.has_collections_last_3y",
+    "label": "Recent collections or charge-offs",
+    "question": "Has the guarantor had any accounts sent to collections or charged off in the last 3 years?",
+    "inputType": "boolean",
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["credit_bureau"],
+    "sources": [{ "file": "advantage_plus_financing.md", "quote": "No collections or charge-offs in the past 3 years." }]
+  },
+  {
+    "key": "guarantor.is_us_citizen",
+    "label": "US citizen",
+    "question": "Is the guarantor a US citizen?",
+    "inputType": "boolean",
+    "tier": "core",
+    "scope": "profile",
+    "sources": [
+      { "file": "advantage_plus_financing.md", "quote": "US Citizen only" },
+      { "file": "citizens_bank.md", "quote": "Customers must be US Citizen." }
+    ]
+  },
+  {
+    "key": "credit.paynet",
+    "label": "PayNet MasterScore",
+    "question": "What is your business's PayNet MasterScore?",
+    "helpText": "Leave this blank if you don't know it or your business has no PayNet score. Some lenders use different cut-offs when there's no score.",
+    "inputType": "number",
+    "validation": { "min": 0, "integer": true },
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["paynet"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "660+ PayNet" },
+      { "file": "stearns_bank.md", "quote": "Paynet 685 675 665" },
+      { "file": "stearns_bank.md", "quote": "If no Paynet:" },
+      { "file": "falcon_equipment_finance.md", "quote": "Minimum PayNet Requirement 660+" }
+    ]
+  },
+  {
+    "key": "credit.largest_comparable_credit",
+    "label": "Largest comparable business credit",
+    "question": "What is the largest equipment loan, lease or other business installment loan your business has had in good standing?",
+    "helpText": "The original amount. Lenders compare it with the amount you're asking for now.",
+    "inputType": "currency",
+    "unit": "USD",
+    "validation": { "min": 0 },
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["paynet", "credit_bureau"],
+    "sources": [
+      { "file": "falcon_equipment_finance.md", "quote": "Comparable commercial installment credit repayment at least 70% of the requested amount" },
+      { "file": "apex_commercial_capital.md", "quote": "Comparable business borrowing required for requests" },
+      { "file": "stearns_bank.md", "quote": "Any single open account equal to or greater than requested amount" },
+      { "file": "advantage_plus_financing.md", "quote": "80% comparable credit" }
+    ]
+  },
+  {
+    "key": "credit.recent_contract_count",
+    "label": "Recent equipment contracts",
+    "question": "How many equipment loans or leases of $10,000 or more has your business made payments on in the last 12 months?",
+    "inputType": "number",
+    "validation": { "min": 0, "integer": true },
+    "tier": "core",
+    "scope": "profile",
+    "enrichableFrom": ["paynet"],
+    "sources": [
+      { "file": "stearns_bank.md", "quote": "3 or more contracts ($10K minimum) with payment activity in the last 12 months" }
+    ]
+  },
+  {
+    "key": "loan.amount",
+    "label": "Loan amount",
+    "question": "How much do you want to finance?",
+    "inputType": "currency",
+    "unit": "USD",
+    "validation": { "min": 1 },
+    "tier": "core",
+    "scope": "deal",
+    "enrichableFrom": ["document"],
+    "sources": [
+      { "file": "advantage_plus_financing.md", "quote": "$10,000 loan minimum" },
+      { "file": "apex_commercial_capital.md", "quote": "App-only up to $200,000" },
+      { "file": "citizens_bank.md", "quote": "Tier 1: $75,000 ALL IN" },
+      { "file": "falcon_equipment_finance.md", "quote": "$14,999 and below - call for rates" }
+    ]
+  },
+  {
+    "key": "loan.term_months",
+    "label": "Term",
+    "question": "Over how many months do you want to repay?",
+    "inputType": "number",
+    "unit": "months",
+    "validation": { "min": 1, "integer": true },
+    "tier": "core",
+    "scope": "deal",
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "24-60 months" },
+      { "file": "advantage_plus_financing.md", "quote": "What is the maximum loan term (in months)? 60" },
+      { "file": "citizens_bank.md", "quote": "Class 8 Truck Terms" }
+    ]
+  },
+  {
+    "key": "loan.is_sale_leaseback",
+    "label": "Sale-leaseback or cash-out",
+    "question": "Do you already own this equipment and want to borrow against it (a sale-leaseback or cash-out)?",
+    "inputType": "boolean",
+    "tier": "core",
+    "scope": "deal",
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Sale-Leasebacks" },
+      { "file": "citizens_bank.md", "quote": "Sale leaseback or cash out transactions are not offered." }
+    ]
+  },
+  {
+    "key": "equipment.type",
+    "label": "Equipment type",
+    "question": "What equipment are you financing?",
+    "inputType": "select",
+    "optionsSource": "taxonomy:equipment",
+    "tier": "core",
+    "scope": "deal",
+    "enrichableFrom": ["document"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Eligible Industries/Equipment Types" },
+      { "file": "citizens_bank.md", "quote": "Other Equipment (terms based on age, type of equipment and overall condition" },
+      { "file": "falcon_equipment_finance.md", "quote": "Class 8 trucks and trailers need to be 10 years and newer" }
+    ]
+  },
+  {
+    "key": "equipment.year",
+    "label": "Model year",
+    "question": "What model year is the equipment?",
+    "helpText": "For new equipment, use the current model year.",
+    "inputType": "number",
+    "validation": { "min": 1900, "integer": true },
+    "tier": "core",
+    "scope": "deal",
+    "enrichableFrom": ["document"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Equipment over 15 years old" },
+      { "file": "citizens_bank.md", "quote": "Year Model" },
+      { "file": "falcon_equipment_finance.md", "quote": "reefer trailers under 7 years old" }
+    ]
+  },
+  {
+    "key": "equipment.is_private_party",
+    "label": "Private-party sale",
+    "question": "Are you buying from a private seller rather than a dealer?",
+    "helpText": "Consignment sales count as private-party sales.",
+    "inputType": "boolean",
+    "tier": "core",
+    "scope": "deal",
+    "enrichableFrom": ["document"],
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Private Party Sales" },
+      { "file": "citizens_bank.md", "quote": "Consignment transactions will be considered but will be treated as a private party transaction." },
+      { "file": "falcon_equipment_finance.md", "quote": "Private party sale +1.00%" }
+    ]
+  },
+
+  {
+    "key": "business.years_in_business",
+    "label": "Years in business",
+    "question": "Years from the business start date to the evaluation date.",
+    "inputType": "number",
+    "unit": "years",
+    "tier": "derived",
+    "derivedFrom": { "fields": ["business.start_date"], "description": "Whole and fractional years from business.start_date to the evaluation date (D-024)." },
+    "sources": [
+      { "file": "stearns_bank.md", "quote": "TIB 3 3 2" },
+      { "file": "falcon_equipment_finance.md", "quote": "Must have 5+ years in business" }
+    ]
+  },
+  {
+    "key": "business.is_startup",
+    "label": "Startup",
+    "question": "Whether the business has been operating for under 2 years.",
+    "inputType": "boolean",
+    "tier": "derived",
+    "derivedFrom": { "fields": ["business.start_date"], "description": "True when years in business is under 2. Used where a PDF says \"start-up\" without defining it (D-024)." },
+    "sources": [
+      { "file": "advantage_plus_financing.md", "quote": "700+ for Start-Ups" },
+      { "file": "citizens_bank.md", "quote": "Start up Program" }
+    ]
+  },
+  {
+    "key": "business.industry_group",
+    "label": "Industry group",
+    "question": "The top-level group of the business's industry, e.g. Transportation for OTR trucking.",
+    "inputType": "select",
+    "optionsSource": "taxonomy:industry",
+    "tier": "derived",
+    "derivedFrom": { "fields": ["business.industry"], "description": "The top ancestor of business.industry in the industry taxonomy." },
+    "sources": [{ "file": "falcon_equipment_finance.md", "quote": "Manufacturing related Transactions (Machine Tools, Woodworking)" }]
+  },
+  {
+    "key": "guarantor.years_since_bankruptcy",
+    "label": "Years since bankruptcy",
+    "question": "Years from the most recent bankruptcy discharge to the evaluation date.",
+    "inputType": "number",
+    "unit": "years",
+    "tier": "derived",
+    "derivedFrom": { "fields": ["guarantor.bankruptcy_discharge_date"], "description": "Years from guarantor.bankruptcy_discharge_date to the evaluation date." },
+    "sources": [
+      { "file": "citizens_bank.md", "quote": "must be over 5 years' discharged" },
+      { "file": "stearns_bank.md", "quote": "No BK in last 7 years" }
+    ]
+  },
+  {
+    "key": "equipment.age_years",
+    "label": "Equipment age",
+    "question": "The evaluation year minus the equipment's model year.",
+    "inputType": "number",
+    "unit": "years",
+    "tier": "derived",
+    "derivedFrom": { "fields": ["equipment.year"], "description": "Evaluation year minus equipment.year, never below 0." },
+    "sources": [
+      { "file": "apex_commercial_capital.md", "quote": "Max Age of Collateral = 5 years" },
+      { "file": "falcon_equipment_finance.md", "quote": "Aged Equipment" }
+    ]
+  },
+  {
+    "key": "credit.comparable_credit_ratio",
+    "label": "Comparable credit ratio",
+    "question": "The largest comparable credit divided by the requested amount (0.7 means 70%).",
+    "inputType": "number",
+    "unit": "ratio",
+    "tier": "derived",
+    "derivedFrom": { "fields": ["credit.largest_comparable_credit", "loan.amount"], "description": "credit.largest_comparable_credit / loan.amount." },
+    "sources": [
+      { "file": "falcon_equipment_finance.md", "quote": "at least 70% of the requested amount" },
+      { "file": "apex_commercial_capital.md", "quote": "(75% of amount being requested)" },
+      { "file": "advantage_plus_financing.md", "quote": "80% comparable credit" }
+    ]
+  },
+  {
+    "key": "equipment.requires_cdl",
+    "label": "Needs a CDL",
+    "question": "Whether operating the equipment needs a commercial driver's licence.",
+    "inputType": "boolean",
+    "tier": "derived",
+    "derivedFrom": { "fields": ["equipment.type"], "description": "The requiresCdl flag of equipment.type in the equipment taxonomy." },
+    "sources": [
+      { "file": "citizens_bank.md", "quote": "Non-CDL Owners buying CDL required equipment must have a minimum of 10 units." }
+    ]
+  },
+  {
+    "key": "equipment.is_titled",
+    "label": "Titled asset",
+    "question": "Whether the equipment is a titled asset, such as a truck or trailer.",
+    "inputType": "boolean",
+    "tier": "derived",
+    "derivedFrom": { "fields": ["equipment.type"], "description": "The isTitled flag of equipment.type in the equipment taxonomy." },
+    "sources": [
+      { "file": "falcon_equipment_finance.md", "quote": "Titled assets + 0.50%" },
+      { "file": "citizens_bank.md", "quote": "Private Party Transactions on non-titled equipment is not offered." }
+    ]
+  }
+]

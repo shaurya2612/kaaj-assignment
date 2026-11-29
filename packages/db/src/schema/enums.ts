@@ -1,0 +1,35 @@
+/** Postgres enums, built from the arrays in @lender-match/core so the two can't drift apart. */
+import {
+  CLAUSE_CATEGORIES,
+  CLAUSE_KINDS,
+  ENRICHMENT_SOURCES,
+  EXTRACTION_STATUSES,
+  FIELD_SCOPES,
+  FIELD_TIERS,
+  INPUT_TYPES,
+  OPERATORS,
+  POLICY_VERSION_STATUSES,
+  REVIEW_STATUSES,
+  SEVERITIES,
+  TAXONOMY_KINDS,
+  TERM_SOURCES,
+  UNMAPPED_RESOLUTIONS,
+  WHEN_MISSING,
+} from '@lender-match/core';
+import { pgEnum } from 'drizzle-orm/pg-core';
+
+export const operatorEnum = pgEnum('rule_operator', OPERATORS);
+export const severityEnum = pgEnum('rule_severity', SEVERITIES);
+export const whenMissingEnum = pgEnum('when_missing', WHEN_MISSING);
+export const reviewStatusEnum = pgEnum('review_status', REVIEW_STATUSES);
+export const policyVersionStatusEnum = pgEnum('policy_version_status', POLICY_VERSION_STATUSES);
+export const extractionStatusEnum = pgEnum('extraction_status', EXTRACTION_STATUSES);
+export const unmappedResolutionEnum = pgEnum('unmapped_resolution', UNMAPPED_RESOLUTIONS);
+export const fieldTierEnum = pgEnum('field_tier', FIELD_TIERS);
+export const fieldScopeEnum = pgEnum('field_scope', FIELD_SCOPES);
+export const inputTypeEnum = pgEnum('input_type', INPUT_TYPES);
+export const enrichmentSourceEnum = pgEnum('enrichment_source', ENRICHMENT_SOURCES);
+export const clauseCategoryEnum = pgEnum('clause_category', CLAUSE_CATEGORIES);
+export const clauseKindEnum = pgEnum('clause_kind', CLAUSE_KINDS);
+export const taxonomyKindEnum = pgEnum('taxonomy_kind', TAXONOMY_KINDS);
+export const termSourceEnum = pgEnum('term_source', TERM_SOURCES);

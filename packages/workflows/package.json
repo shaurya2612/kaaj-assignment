@@ -3,19 +3,22 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Hatchet workflow definitions (ingest-policy, later underwrite).",
+  "description": "Hatchet workflow definitions: ingest-policy (later underwrite).",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
-    "spike:run": "tsx --env-file=../../.env src/spike/run-spike.ts"
+    "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "~6.0.3"
   },
   "dependencies": {
-    "@hatchet-dev/typescript-sdk": "1.49.1"
+    "@hatchet-dev/typescript-sdk": "1.49.1",
+    "@lender-match/core": "workspace:^",
+    "@lender-match/db": "workspace:^",
+    "@lender-match/ingestion": "workspace:^",
+    "openai": "^7.65.0"
   }
 }
