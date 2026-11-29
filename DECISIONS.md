@@ -76,6 +76,39 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-049 — The ingest-policy workflow: five steps, IDs between them, safe to re-run  (2026-11-29)
+- **Area:** workflow
+- **Decision:** Implements D-004's `ingest-policy`, with one step added:
+  1. `extract-text`: saves per-page text on the document; 2 retries; marks the run `extracting`.
+  2. `llm-extract`: the extraction with lookup tools (D-036); 4 retries with exponential backoff (up to 60 s), a 5-minute timeout, and the shared `openai` rate limit (10 model steps started per minute). The raw output is saved on the extraction run, and a re-run reuses it instead of calling the model again.
+  3. `validate-draft`: builds the draft (D-047) and marks the run `validating`. No retries: output that isn't a valid policy fails the run at once (`NonRetryableError`).
+  4. `read-back` (new): the read-back check (D-044) as its own step, with 3 retries and the same rate limit. Verdicts are saved on the run and reused on a re-run. If the last attempt fails, the error is recorded and the draft is saved without read-back flags, because the draft is still worth reviewing.
+  5. `save-draft-version`: one transaction that saves programs, rules and clauses as the lender's next draft and marks the run `pending_review`. A unique index allows one draft per extraction run, so a second save returns the first draft.
+
+  More:
+  - **On failure,** a task marks the extraction run `failed` with each failed task's error.
+  - **Concurrency:** one run per document at a time; a second run waits (`GROUP_ROUND_ROBIN`) instead of cancelling the first.
+  - **Data between steps:** steps pass only IDs. Each step that needs the draft rebuilds it from the stored output, page text and catalog, which is pure and deterministic.
+  - **The lender** is the document's, or found or created from the extracted name (by slug), and is then recorded on the document.
+  - **Rules on unknown fields** become unmapped clauses of kind `field`, because a rule's field must exist in the catalog to be stored.
+  - **`startIngestion`** stores the PDF, creates the run, starts the workflow without waiting and records Hatchet's run id. If the start fails, the run is marked failed instead of staying `queued`. Uploading the same file again starts a new run on the same document.
+  - **`failOnce`** in the input makes a retried step fail on its first attempt, for demonstrating retries.
+- **Alternatives considered:**
+  - passing the draft between steps as task output;
+  - running the read-back inside `llm-extract` or `validate-draft`;
+  - failing the whole run when the read-back fails;
+  - dropping rules on unknown fields.
+- **Why:**
+  - **IDs between steps** keep Hatchet's stored outputs small, and keep our database the source of truth (D-004).
+  - **A separate read-back step** retries a cheap call without repeating the expensive extraction. Its failure doesn't lose a minute of extraction work.
+  - **Parking unknown fields** keeps the requirement in front of the reviewer, as D-038 requires that nothing is dropped.
+  - **Measured locally:** a 2-page PDF with a forced `llm-extract` failure completed in 68 s, with 2 attempts of that step. Re-running the same run took 7 s and returned the same draft. A run on a missing document failed after 3 attempts in 7.6 s and was marked failed with the reason.
+- **Consequences:**
+  - The rate limit counts model *steps*, not API calls: one extraction makes up to 5 calls.
+  - A task output of `{ skipped: true }` makes Hatchet skip all later tasks (`docs/hatchet.md`), so steps never return that shape.
+  - The throwaway test workflow is deleted.
+- **Source:** D-004; implementation finding (live runs)
+
 ### D-048 — A new draft is compared with the published policy rule by rule  (2026-11-29)
 - **Area:** ui / policy-model
 - **Decision:** When a lender's PDF is extracted again, the review screen shows what changed since the published version. `diffPolicies(published, draft)` in core:
