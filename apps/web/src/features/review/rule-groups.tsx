@@ -3,6 +3,7 @@ import { renderCondition } from '@lender-match/core/browser';
 import type { Program, ReviewRule } from '@/lib/api-types';
 import type { Catalog } from '@/lib/catalog';
 import { PageLink } from './pdf-pane';
+import { RenameProgram } from './rename-program';
 import { RuleCard } from './rule-card';
 
 type Props = {
@@ -30,6 +31,7 @@ export function RuleGroups({ rules, programs, catalog, versionId, readOnly, show
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-semibold tracking-tight">{g.title}</h3>
             {g.program?.source && <PageLink page={g.program.source.page} />}
+            {g.program && !readOnly && <RenameProgram program={g.program} programs={programs} versionId={versionId} />}
           </div>
           {g.program && <ProgramFacts program={g.program} catalog={catalog} />}
         </header>

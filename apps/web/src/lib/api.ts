@@ -3,7 +3,7 @@
  * call throws an ApiError carrying the API's error code, message and field problems (D-050).
  */
 
-import type { Field, FieldReview, LenderSummary, ReviewRule, Resolution, Taxonomy, Version, VersionDiff } from './api-types';
+import type { Field, FieldReview, LenderSummary, Program, ReviewRule, Resolution, Taxonomy, Version, VersionDiff } from './api-types';
 
 export type ApiErrorBody = { code: string; message: string; fields?: { path: string; message: string }[] };
 
@@ -62,6 +62,8 @@ export const api = {
   /** Adds a policy rule to a draft; without a PDF sentence it needs `reviewerSource` (D-059). */
   addRule: (versionId: string, rule: Record<string, unknown>) => request<ReviewRule>(`/versions/${versionId}/rules`, json('POST', rule)),
   deleteRule: (id: string) => request<null>(`/rules/${id}`, json('DELETE')),
+  /** Changes a draft's program, e.g. its name (D-070). */
+  updateProgram: (id: string, patch: Record<string, unknown>) => request<Program>(`/programs/${id}`, json('PATCH', patch)),
   /** Checks a new question for a rule added without a sentence, against the reviewer's note (D-059). */
   addDraftQuestion: (versionId: string, field: Record<string, unknown>, reviewerSource: string, useAnyway = false) =>
     request<{ field: Field | null; review: FieldReview }>(`/versions/${versionId}/new-field`, json('POST', { field, reviewerSource, useAnyway })),

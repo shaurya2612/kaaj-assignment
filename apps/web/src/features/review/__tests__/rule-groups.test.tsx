@@ -27,8 +27,12 @@ describe('RuleGroups', () => {
     expect(onSelect).toHaveBeenCalledWith('r2', true);
   });
 
-  it('offers no selection on a published version', () => {
+  it('offers renaming each program on a draft, and no selection or renaming on a published version', () => {
+    const { unmount } = groups({ showEmpty: true });
+    expect(screen.getByRole('button', { name: 'Rename Established Practice' })).toBeInTheDocument();
+    unmount();
     groups({ showEmpty: true, readOnly: true });
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Rename/ })).not.toBeInTheDocument();
   });
 });
