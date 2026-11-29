@@ -20,7 +20,10 @@ pnpm hatchet:token   # creates a Hatchet API token and writes it into .env
 pnpm db:migrate      # applies database migrations
 pnpm db:seed         # loads the starting field catalog, taxonomies and their search vectors
 pnpm check           # lint + typecheck + tests (database tests need infra:up)
+pnpm dev             # the API, the worker and the web app; open http://localhost:5173
 ```
+
+Reading PDFs needs `OPENAI_API_KEY` in `.env`.
 
 | Service | URL | Notes |
 |---|---|---|
@@ -28,6 +31,7 @@ pnpm check           # lint + typecheck + tests (database tests need infra:up)
 | Hatchet dashboard | http://localhost:8888 | Default login `admin@example.com` / `Admin123!!` |
 | Hatchet gRPC | `localhost:7077` | Used by the worker |
 | API | http://localhost:3001 | `pnpm api`; OpenAPI docs at `/docs` |
+| Web app | http://localhost:5173 | `pnpm web` (or `pnpm dev` for everything) |
 
 Stop everything with `pnpm infra:down`. Add `-v` to `docker compose down` to also delete the data volumes.
 
@@ -37,7 +41,7 @@ Stop everything with `pnpm infra:down`. Add `-v` to `docker compose down` to als
 apps/
   api/          Fastify HTTP API: routes only
   worker/       Hatchet worker process
-  web/          React app
+  web/          React app for reviewers (Vite, Tailwind, shadcn/ui)
 packages/
   core/         Policy schema and the pure matching engine, with no I/O
   ingestion/    PDF → draft policy; the only module that calls an LLM
@@ -73,5 +77,7 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 | `pnpm typecheck` | `tsc` in every package |
 | `pnpm infra:up` / `pnpm infra:down` | Start or stop Postgres and Hatchet Lite |
 | `pnpm hatchet:token` | Create a Hatchet API token and write it into `.env` |
+| `pnpm dev` | Start the API, the worker and the web app together (run `pnpm infra:up` first) |
+| `pnpm web` | Run the web app on port 5173; it talks to the API through `/api` |
 | `pnpm api` | Run the HTTP API on port 3001, with OpenAPI docs at `/docs`. See [docs/api.md](docs/api.md) |
 | `pnpm worker` | Run the Hatchet worker (reloads on code changes). See [docs/hatchet.md](docs/hatchet.md) |
