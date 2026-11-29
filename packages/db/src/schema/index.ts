@@ -12,3 +12,8 @@ export * from './policy-versions';
 export * from './programs';
 export * from './rules';
 export * from './unmapped-clauses';
+export * from './businesses';
+export * from './loan-applications';
+export * from './field-values';
+export * from './underwriting-runs';
+export * from './match-results';

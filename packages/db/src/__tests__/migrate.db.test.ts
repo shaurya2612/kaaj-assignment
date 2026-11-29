@@ -20,16 +20,21 @@ describe('runMigrations', () => {
       const tables = await db.execute<{ table_name: string }>(sql`
         SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name`);
       expect(tables.map((t) => t.table_name)).toEqual([
+        'businesses',
         'equipment_types',
         'extraction_runs',
         'field_definitions',
+        'field_values',
         'industries',
         'lenders',
+        'loan_applications',
+        'match_results',
         'policy_documents',
         'policy_versions',
         'programs',
         'rules',
         'taxonomy_terms',
+        'underwriting_runs',
         'unmapped_clauses',
       ]);
     } finally {

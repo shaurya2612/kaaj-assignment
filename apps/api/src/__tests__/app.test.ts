@@ -9,7 +9,22 @@ describe('buildApp', () => {
   it('serves OpenAPI docs listing every route (D-050)', async () => {
     const a = await app();
     const spec = (await a.inject({ url: '/docs/json' })).json();
-    expect(Object.keys(spec.paths)).toEqual(expect.arrayContaining(['/documents', '/versions/{id}', '/versions/{id}/publish', '/rules/{id}', '/unmapped/{id}/resolve', '/lenders', '/taxonomy']));
+    expect(Object.keys(spec.paths)).toEqual(
+      expect.arrayContaining([
+        '/documents',
+        '/versions/{id}',
+        '/versions/{id}/publish',
+        '/rules/{id}',
+        '/unmapped/{id}/resolve',
+        '/lenders',
+        '/taxonomy',
+        '/form-fields',
+        '/businesses',
+        '/businesses/{id}/applications',
+        '/applications',
+        '/applications/{id}/withdraw',
+      ]),
+    );
     expect((await a.inject({ url: '/health' })).json()).toEqual({ ok: true });
     await a.close();
   });
