@@ -26,7 +26,8 @@
     "api": "pnpm --filter @lender-match/api dev",
     "web": "pnpm --filter @lender-match/web dev",
     "dev": "pnpm --parallel --filter @lender-match/api --filter @lender-match/worker --filter @lender-match/web dev",
-    "db:export-lender": "pnpm --filter @lender-match/db db:export-lender"
+    "db:export-lender": "pnpm --filter @lender-match/db db:export-lender",
+    "eval:extraction": "pnpm --filter @lender-match/worker eval:extraction"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

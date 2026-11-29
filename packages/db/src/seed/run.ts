@@ -15,7 +15,7 @@ try {
     `Seeded ${counts.fields} field definitions, ${counts.industries} industries, ${counts.equipmentTypes} equipment types, ${counts.terms} taxonomy terms, ${counts.vectors} vectors.`,
   );
   for (const r of await seedLenders(db, readLenderSeeds())) {
-    console.log(`${r.slug}: ${r.outcome === 'published' ? 'published' : 'already up to date'}${r.fieldsAdded ? `, ${r.fieldsAdded} new questions` : ''}.`);
+    console.log(`${r.slug}: ${r.outcome === 'published' ? 'published' : 'already up to date'}${r.fieldsAdded ? `, ${r.fieldsAdded} new question${r.fieldsAdded === 1 ? '' : 's'}` : ''}.`);
   }
 } finally {
   await close();

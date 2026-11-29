@@ -14,7 +14,8 @@
     "review:text": "tsx --env-file=../../.env src/scripts/review-sample-text.ts",
     "seed:embed": "tsx --env-file=../../.env src/scripts/embed-seed-data.ts",
     "extract": "tsx --env-file=../../.env src/scripts/extract-document.ts",
-    "ingest": "tsx --env-file=../../.env src/scripts/ingest.ts"
+    "ingest": "tsx --env-file=../../.env src/scripts/ingest.ts",
+    "eval:extraction": "tsx --env-file=../../.env src/scripts/eval-extraction.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

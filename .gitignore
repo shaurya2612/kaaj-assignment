@@ -16,7 +16,7 @@ coverage/
 .DS_Store
 
 # Uploaded PDFs (local storage, D-021)
-storage/
+/storage/
 
 # Logs
 *.log

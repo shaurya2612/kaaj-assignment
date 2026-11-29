@@ -83,6 +83,37 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-072 — The app starts and reviews without an OpenAI key  (2026-11-29)
+- **Area:** architecture / api
+- **Decision:** The API creates its model client only when the one action that needs it first runs: checking a reviewer's new question (D-055). Without `OPENAI_API_KEY`, that request answers **503** `model_unavailable`, and the app tells the reviewer to pick an existing question. Everything else works: the lenders, review, publishing and seeding. The worker already builds its client on its first task. A PDF read without a key fails with a plain message saying the server isn't connected to the reading service.
+- **Alternatives considered:**
+  - requiring the key at startup;
+  - a fake reviewer that approves every question.
+- **Why:** A fresh clone should run from the README with only Docker. The seed data exists so the app works without the model (D-063).
+- **Consequences:**
+  - Found while checking a fresh clone, along with an ignore rule for uploads (`storage/`) that also hid the PDF storage source folder. It's now anchored to the repo root (`/storage/`).
+  - A fresh clone is checked by hand: clone, install, migrate, seed, start the API.
+- **Source:** implementation finding
+
+### D-071 — Extraction is scored against the reviewed seed policies; one smoke test covers upload to draft  (2026-11-29)
+- **Area:** process
+- **Decision:**
+  - **`pnpm eval:extraction`** compares the model's output for each lender with that lender's reviewed seed policy (D-063), rule by rule, using the scorer that compared prompt versions.
+    - A rule is **exact** when program, field, operator, value, condition and strictness all match, after aligning program keys by name and rank. It's **close** when program, field and operator match.
+    - **Precision** is exact rules over rules extracted; **recall** is exact rules over rules in the reviewed policy.
+    - By default it scores each lender's latest stored run, so it costs nothing and needs no PDFs. `--live` reads the PDFs again.
+  - **The smoke test** (`steps.db.test.ts` in workflows) runs an uploaded PDF through every ingest-policy step against a real Postgres, the real repositories and local storage. Only the model calls are faked, with the prompt's worked example as the answer. It checks that a draft ready for review comes out, with the run marked ready.
+- **Alternatives considered:**
+  - a separate hand-labelled answer key;
+  - scoring on every `pnpm test` (needs the model, or committed model outputs that contain lender contact details);
+  - an HTTP-level smoke test through Hatchet.
+- **Why:**
+  - **The reviewed policy is the truth we ship,** so scoring against it measures how much review work the model leaves.
+  - **Rules the reviewer added count as misses on purpose**: they're work the model didn't do.
+  - **Hatchet is left out of the smoke test** because each step is a plain function (D-049). Running it would need the Hatchet engine in CI without testing anything of ours.
+- **Consequences:** Recall is lowered by review choices as well as model misses, e.g. Falcon's five rating programs folded into one (D-066). Results from 2026-11-29 are in the README.
+- **Source:** user direction; implementation finding
+
 ### D-070 — Edited rules can be approved, programs can be renamed, and long pages have "Back to top"  (2026-11-29)
 - **Area:** ui
 - **Decision:**

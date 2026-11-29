@@ -2,7 +2,7 @@ import { ConflictError, InvalidError, NotFoundError } from '@lender-match/db';
 import { InvalidPdfError } from '@lender-match/ingestion';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { mapError, ValidationError } from '../errors';
+import { mapError, ModelUnavailableError, ValidationError } from '../errors';
 
 describe('mapError', () => {
   it('maps each known error to its status and code (D-050)', () => {
@@ -10,6 +10,7 @@ describe('mapError', () => {
     expect(mapError(new ConflictError('not_draft', 'published'))).toEqual({ status: 409, code: 'not_draft', message: 'published' });
     expect(mapError(new InvalidError('bad program'))).toMatchObject({ status: 422, code: 'invalid' });
     expect(mapError(new InvalidPdfError('nope'))).toMatchObject({ status: 422, code: 'invalid_pdf' });
+    expect(mapError(new ModelUnavailableError())).toMatchObject({ status: 503, code: 'model_unavailable' });
     expect(mapError(Object.assign(new Error('too big'), { statusCode: 413, code: 'FST_REQ_FILE_TOO_LARGE' }))).toEqual({ status: 413, code: 'fst_req_file_too_large', message: 'too big' });
   });
 

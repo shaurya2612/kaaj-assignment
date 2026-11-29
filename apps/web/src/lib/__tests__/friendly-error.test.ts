@@ -8,6 +8,7 @@ describe('friendlyError', () => {
     expect(friendlyError(mismatch)).toBe('This file was already uploaded for a different lender. Choose that lender, or upload a different file.');
     expect(friendlyError(new ApiError(500, { code: 'internal', message: 'stack…' }))).toBe('Something went wrong. Try again in a moment.');
     expect(friendlyError(new TypeError('Failed to fetch'))).toMatch(/Couldn’t connect/);
+    expect(friendlyError(new ApiError(503, { code: 'model_unavailable', message: 'needs OPENAI_API_KEY' }))).toMatch(/Pick an existing question instead/);
   });
 
   it('explains review conflicts: a published version, and sentences still open', () => {
@@ -20,6 +21,7 @@ describe('friendlyFailure', () => {
   it('explains a run that did not finish in plain words', () => {
     expect(friendlyFailure('llm-extract: 429 rate limit')).toMatch(/busy/);
     expect(friendlyFailure("validate-draft: the model's output isn't a valid policy: rules.0")).toMatch(/couldn’t be turned into policy rules/);
+    expect(friendlyFailure('llm-extract: Missing credentials. Please set the OPENAI_API_KEY environment variable.')).toMatch(/isn’t connected to the reading service/);
     expect(friendlyFailure(null)).toBe('Something went wrong while reading this policy. Try again.');
   });
 });

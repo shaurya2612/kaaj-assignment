@@ -14,6 +14,7 @@ const BY_CODE: Record<string, string> = {
   already_resolved: 'Someone already decided on this sentence. Refresh the page to see the latest.',
   not_resolved: 'This sentence is already open again. Refresh the page to see the latest.',
   duplicate: 'A question with this name already exists. Pick it from the list instead.',
+  model_unavailable: 'New questions can’t be checked on this server yet: it isn’t connected to the reading service. Pick an existing question instead, or ask whoever runs the server to add an OpenAI key.',
   fst_req_file_too_large: 'This file is too large. Upload a PDF smaller than 25 MB.',
 };
 
@@ -29,6 +30,9 @@ export function friendlyFailure(error: string | null): string {
   if (/rate limit|429|timed out|timeout|overloaded|503/.test(e)) return 'The reading service was busy, so this policy didn’t finish. Try again in a few minutes.';
   if (e.includes('not a valid policy') || e.includes("isn't a valid policy")) {
     return 'This document couldn’t be turned into policy rules. It may be a scan or have an unusual layout. Try again, and if it fails again, enter its rules by hand.';
+  }
+  if (e.includes('openai_api_key') || e.includes('missing credentials')) {
+    return 'This server isn’t connected to the reading service, so policies can’t be read yet. Ask whoever runs the server to add an OpenAI key, then try again.';
   }
   if (e.includes('not found')) return 'The uploaded file couldn’t be found. Upload it again.';
   return 'Something went wrong while reading this policy. Try again.';
