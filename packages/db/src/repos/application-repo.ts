@@ -1,8 +1,8 @@
 /** Loan requests belonging to businesses and their deal-level answers. */
 import { groupAnswers, toBriefModels, type FieldTier } from '@lender-match/core';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import type { Database } from '../client';
-import { businesses, fieldDefinitions, loanApplications } from '../schema';
+import { businesses, fieldDefinitions, fieldValues, loanApplications } from '../schema';
 import { readFieldValues, readFieldValuesForMany, writeFieldValues, type FieldValueWrite } from './field-values';
 import { ConflictError, NotFoundError } from './versions/errors';
 
@@ -88,12 +88,15 @@ export function createApplicationRepo(db: Database) {
       return this.get(id);
     },
 
-    /** Deletes a draft loan request; refuses submitted or withdrawn requests (409). */
+    /** Deletes a draft loan request and its field answers; refuses submitted or withdrawn requests (409). */
     async remove(id: string) {
       const [row] = await db.select().from(loanApplications).where(eq(loanApplications.id, id));
       if (!row) throw new NotFoundError('application', id);
       if (row.status !== 'draft') throw new ConflictError('not_draft', `application is ${row.status}; only drafts can be deleted`);
-      await db.delete(loanApplications).where(eq(loanApplications.id, id));
+      await db.transaction(async (tx) => {
+        await tx.delete(fieldValues).where(and(eq(fieldValues.ownerType, 'application'), eq(fieldValues.ownerId, id)));
+        await tx.delete(loanApplications).where(eq(loanApplications.id, id));
+      });
     },
 
     /** Marks a loan request withdrawn so automated policy updates stop re-checking it. */

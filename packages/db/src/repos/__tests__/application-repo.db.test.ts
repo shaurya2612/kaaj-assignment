@@ -4,6 +4,7 @@ import { loanApplications } from '../../schema';
 import { useTestDb } from '../../../test/helpers';
 import { createApplicationRepo } from '../application-repo';
 import { createBusinessRepo } from '../business-repo';
+import { readFieldValues } from '../field-values';
 
 describe('createApplicationRepo', () => {
   const db = useTestDb();
@@ -39,5 +40,6 @@ describe('createApplicationRepo', () => {
     const removable = await apps.create(biz.id, { set: { 'loan.amount': 25000 } });
     await apps.remove(removable.id);
     await expect(apps.get(removable.id)).rejects.toMatchObject({ name: 'NotFoundError' });
+    expect(await readFieldValues(db, 'application', removable.id)).toEqual({});
   });
 });

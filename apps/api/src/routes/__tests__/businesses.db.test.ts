@@ -1,5 +1,7 @@
+import { FieldDefinition } from '@lender-match/core';
+import { createCatalogRepo } from '@lender-match/db';
 import { describe, expect, it } from 'vitest';
-import { useApi } from '../../../test/helpers';
+import { saveDraft, useApi } from '../../../test/helpers';
 
 describe('businessRoutes', () => {
   const api = useApi();
@@ -45,5 +47,31 @@ describe('businessRoutes', () => {
     ]);
 
     expect((await api.app.inject({ url: '/businesses/00000000-0000-4000-8000-000000000000' })).statusCode).toBe(404);
+  });
+
+  it('hides and rejects provisional fields from unpublished drafts (D-056)', async () => {
+    const draftId = await saveDraft(api.db);
+    await createCatalogRepo(api.db).createField(
+      FieldDefinition.parse({
+        key: 'guarantor.draft_only_flag',
+        label: 'Draft only flag',
+        question: 'Draft only?',
+        inputType: 'boolean',
+        tier: 'extended',
+        scope: 'profile',
+      }),
+      draftId,
+    );
+
+    const formFields = (await api.app.inject({ url: '/form-fields?scope=profile' })).json();
+    expect(formFields.map((f: { key: string }) => f.key)).not.toContain('guarantor.draft_only_flag');
+
+    const rejected = await api.app.inject({
+      method: 'POST',
+      url: '/businesses',
+      payload: { name: 'Isolated Co', answers: { 'guarantor.draft_only_flag': true } },
+    });
+    expect(rejected.statusCode).toBe(422);
+    expect(rejected.json().error.fields[0].path).toBe('body.answers.guarantor.draft_only_flag');
   });
 });
