@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FieldDefinition } from '../../fields/field-definition';
-import { evaluateCondition, matchTaxonomyCode } from '../condition';
+import { evaluateCondition } from '../condition';
 
 const taxonomy = {
   industries: [
@@ -35,15 +35,6 @@ const catalog = new Map<string, FieldDefinition>([
     },
   ],
 ]);
-
-describe('matchTaxonomyCode', () => {
-  it('matches exact and child codes, rejects unrelated, and marks ancestors ambiguous', () => {
-    expect(matchTaxonomyCode('otr_trucking', ['trucking'], taxonomy.industries)).toBe('match');
-    expect(matchTaxonomyCode('dental_practice', ['healthcare'], taxonomy.industries)).toBe('match');
-    expect(matchTaxonomyCode('healthcare', ['trucking'], taxonomy.industries)).toBe('no_match');
-    expect(matchTaxonomyCode('trucking', ['otr_trucking'], taxonomy.industries)).toBe('ambiguous');
-  });
-});
 
 describe('evaluateCondition', () => {
   it('supports taxonomy hierarchy inside in and == checks', () => {

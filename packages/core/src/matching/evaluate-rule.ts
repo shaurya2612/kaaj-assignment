@@ -34,7 +34,7 @@ export function evaluateRule(rule: Rule, ctx: OperatorContext, vocab: RenderVoca
   const isInfo = INFO_SEVERITIES.has(rule.severity);
 
   if (rule.appliesWhen !== null) {
-    const cond = evaluateCondition(rule.appliesWhen, ctx.features, ctx.taxonomy, ctx.catalog);
+    const cond = evaluateCondition(rule.appliesWhen, ctx.features, ctx.taxonomy, ctx.catalog, ctx);
     if (cond.status === 'missing') {
       return resultOf(rule, isInfo ? 'not_applicable' : 'unknown', { missingFields: isInfo ? [] : cond.fields }, vocab);
     }
@@ -44,7 +44,7 @@ export function evaluateRule(rule: Rule, ctx: OperatorContext, vocab: RenderVoca
   if (rule.field !== null) {
     const def = ctx.catalog.get(rule.field);
     if (def) {
-      const play = inPlayStatus(def, ctx.features, ctx.taxonomy, ctx.catalog);
+      const play = inPlayStatus(def, ctx.features, ctx.taxonomy, ctx.catalog, ctx);
       if (play.state === 'not_in_play') return resultOf(rule, 'not_applicable', {}, vocab);
       if (play.state === 'unknown') {
         return resultOf(rule, isInfo ? 'not_applicable' : 'unknown', { missingFields: isInfo ? [] : play.missingFields }, vocab);

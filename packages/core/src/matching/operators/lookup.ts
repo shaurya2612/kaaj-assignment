@@ -1,4 +1,4 @@
-import { matchTaxonomyCode, taxonomyNodesFor } from '../condition';
+import { matchTaxonomyCode, taxonomyIndexFor, taxonomyNodesFor } from '../taxonomy-match';
 import type { LookupTable } from '../../policy/lookup-table';
 import { maxHeadroom } from './headroom';
 import { missingOutcome } from './missing';
@@ -12,7 +12,7 @@ function matcherHolds(
 ): boolean {
   if ('eq' in matcher) {
     const nodes = typeof matcher.eq === 'string' ? taxonomyNodesFor(dim, ctx.catalog, ctx.taxonomy) : null;
-    if (nodes) return matchTaxonomyCode(String(val), [String(matcher.eq)], nodes) === 'match';
+    if (nodes) return matchTaxonomyCode(String(val), [String(matcher.eq)], nodes, taxonomyIndexFor(dim, ctx.catalog, ctx.taxonomyIndex)) === 'match';
     return val === matcher.eq;
   }
   const [lo, hi] = matcher.between;
@@ -28,7 +28,7 @@ function ambiguousLookupDims(table: LookupTable, ctx: OperatorContext): string[]
       .map((r) => r.when[i]!)
       .filter((m): m is { eq: string } => 'eq' in m && typeof m.eq === 'string')
       .map((m) => m.eq);
-    if (codes.length && matchTaxonomyCode(String(ctx.features[dim]), codes, nodes) === 'ambiguous') out.push(dim);
+    if (codes.length && matchTaxonomyCode(String(ctx.features[dim]), codes, nodes, taxonomyIndexFor(dim, ctx.catalog, ctx.taxonomyIndex)) === 'ambiguous') out.push(dim);
   });
   return [...new Set(out)];
 }

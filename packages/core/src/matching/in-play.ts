@@ -1,7 +1,7 @@
 /** Determines whether a field is in play for an application given its `askWhen` condition (D-025). */
 import type { FieldDefinition } from '../fields/field-definition';
 import { evaluateJsonLogic } from '../jsonlogic/evaluate';
-import { evaluateCondition } from './condition';
+import { evaluateCondition, type ConditionOptions } from './condition';
 import type { FeatureMap, TaxonomyCatalog } from './types';
 
 export type InPlayStatus =
@@ -15,12 +15,13 @@ export function inPlayStatus(
   features: FeatureMap,
   taxonomy?: TaxonomyCatalog,
   catalogMap?: ReadonlyMap<string, FieldDefinition>,
+  options?: ConditionOptions,
 ): InPlayStatus {
   if (field.askWhen === null) return { state: 'in_play' };
   const result =
     taxonomy && catalogMap
-      ? evaluateCondition(field.askWhen, features, taxonomy, catalogMap)
-      : evaluateJsonLogic(field.askWhen, features);
+      ? evaluateCondition(field.askWhen, features, taxonomy, catalogMap, options)
+      : evaluateJsonLogic(field.askWhen, features, options);
   if (result.status === 'missing') return { state: 'unknown', missingFields: result.fields };
   return result.value ? { state: 'in_play' } : { state: 'not_in_play' };
 }
@@ -31,6 +32,7 @@ export function isFieldAsked(
   features: FeatureMap,
   taxonomy?: TaxonomyCatalog,
   catalogMap?: ReadonlyMap<string, FieldDefinition>,
+  options?: ConditionOptions,
 ): boolean {
-  return inPlayStatus(field, features, taxonomy, catalogMap).state === 'in_play';
+  return inPlayStatus(field, features, taxonomy, catalogMap, options).state === 'in_play';
 }

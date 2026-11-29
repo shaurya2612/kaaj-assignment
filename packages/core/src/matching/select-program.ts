@@ -96,6 +96,10 @@ export function selectPrograms(policy: Policy, ctx: OperatorContext, vocab: Rend
   const criteria = closest?.criteria ?? lenderWide;
   const fails = closest?.hardFails ?? lenderWide.filter((c) => c.severity === 'hard' && c.outcome === 'fail');
   const summary =
-    fails.length === 1 ? fails[0]!.message : fails.length > 1 ? `Not eligible (${fails.length} requirements not met).` : 'No program fits this request.';
+    fails.length === 1
+      ? fails[0]!.message
+      : fails.length > 1
+        ? `Not eligible (${fails.length} requirements not met).`
+        : 'No programs apply to this deal.';
   return selection('ineligible', summary, criteria, {});
 }

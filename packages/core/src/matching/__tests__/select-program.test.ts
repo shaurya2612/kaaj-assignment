@@ -68,4 +68,17 @@ describe('selectPrograms', () => {
     expect(res.fitScore).toBe(0);
     expect(res.criteria.some((c) => c.outcome === 'fail')).toBe(true);
   });
+
+  it('returns ineligible with a plain reason when zero candidate programs apply (e.g. corp-only on guarantor-only lender)', () => {
+    const pgOnly = Policy.parse({
+      lender: { slug: 'pg-lender', name: 'PG Lender' },
+      programs: [{ key: 'pg', name: 'Standard PG', rank: 1, appliesWhen: { '==': [{ var: 'deal.has_guarantor' }, true] } }],
+      rules: [{ program: 'pg', operator: 'min', field: 'guarantor.fico', value: 700, severity: 'hard' }],
+    });
+    const res = selectPrograms(pgOnly, { features: { 'deal.has_guarantor': false }, taxonomy, catalog }, vocab);
+    expect(res.status).toBe('ineligible');
+    expect(res.eligible).toBe(false);
+    expect(res.fitScore).toBe(0);
+    expect(res.summary).toBe('No programs apply to this deal.');
+  });
 });

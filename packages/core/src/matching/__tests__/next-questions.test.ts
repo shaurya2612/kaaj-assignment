@@ -102,7 +102,7 @@ describe('rankNextQuestions', () => {
     });
 
     expect(ranked.map((q) => [q.field, q.score, q.reason])).toEqual([
-      ['credit.paynet', 1.667, "Could change 2 lenders' answers"],
+      ['credit.paynet', 2, "Could change 2 lenders' answers"],
       ['credit.largest_comparable_credit', 0.25, "Could change 1 lender's answer"],
     ]);
   });

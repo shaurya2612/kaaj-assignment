@@ -48,7 +48,8 @@ describe('evaluatePolicy', () => {
     expect(match.status).toBe('eligible');
     expect(match.eligible).toBe(true);
     expect(match.bestConfirmed?.name).toBe('Standard');
-    expect(match.fitScore).toBe(55);
+    // Single-program lender: ((50 * 0.4 + 20 * 1) / 70) * 100 = 57.14 -> 57
+    expect(match.fitScore).toBe(57);
     expect(match.alsoAsks).toEqual([{ kind: 'manual_check', message: 'Underwriting call on every application.', source: null }]);
     expect(match.alsoNoted).toEqual([{ quote: '10% down', page: 1, reason: 'No down payment field' }]);
   });

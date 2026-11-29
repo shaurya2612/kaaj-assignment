@@ -3,8 +3,11 @@ import { z } from 'zod';
 import { OPERATORS, SEVERITIES } from '../enums';
 import type { FieldDefinition } from '../fields/field-definition';
 import type { EquipmentType, Industry } from '../fields/taxonomy';
+import type { CompiledJsonLogic } from '../jsonlogic/evaluate';
+import type { JsonLogic } from '../jsonlogic/schema';
 import type { Policy } from '../policy/policy';
 import { SourceRef } from '../policy/rule-parts';
+import type { TaxonomyIndex } from './compile';
 
 export const MatchStatus = z.enum(['eligible', 'needs_info', 'ineligible']);
 export type MatchStatus = z.output<typeof MatchStatus>;
@@ -85,6 +88,9 @@ export type EvaluatePolicyInput = {
   policy: Policy;
   answers: FeatureMap;
   features?: FeatureMap;
+  nested?: Record<string, unknown>;
+  compiled?: ReadonlyMap<JsonLogic, CompiledJsonLogic>;
+  taxonomyIndex?: TaxonomyIndex;
   asOf: string | Date;
   taxonomy: TaxonomyCatalog;
   catalog: readonly FieldDefinition[];

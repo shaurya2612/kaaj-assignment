@@ -1,6 +1,14 @@
 export * from './types';
 export * from './derive';
-export { evaluateCondition, matchTaxonomyCode, taxonomyNodesFor, type TaxonomyMatch } from './condition';
+export {
+  buildTaxonomyIndex,
+  compilePolicy,
+  type CompiledPolicy,
+  type TaxonomyIndex,
+  type TaxonomyLookupIndex,
+} from './compile';
+export { evaluateCondition, type ConditionOptions } from './condition';
+export { matchTaxonomyCode, taxonomyIndexFor, taxonomyNodesFor, type TaxonomyMatch } from './taxonomy-match';
 export { inPlayStatus, isFieldAsked, type InPlayStatus } from './in-play';
 export { checkCompleteness, OPTIONAL_CORE_FIELDS, type CompletenessResult, type MissingRequiredField } from './completeness';
 export * from './operators';

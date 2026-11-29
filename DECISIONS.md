@@ -93,18 +93,20 @@ Newest first. Each entry uses this format:
 - **Consequences:** Derived unknowns expand to their missing askable inputs (`askedSourcesFor`), so `credit.comparable_credit_ratio` or `guarantor.years_since_bankruptcy` map directly to the question the user needs to answer.
 - **Source:** user direction; D-015, D-016, D-031, D-032
 
-### D-079 — Fit-score formula: 50% headroom, 30% program position (0.5 for single-program lenders), 20% soft rules  (2026-11-29)
+### D-079 — Fit-score formula: 50% headroom, 30% program position (redistributed for single-program lenders), 20% soft rules  (2026-11-29)
 - **Area:** matching
 - **Decision:** Settles the §5 fit-score question. `ineligible` lenders score `0`. Otherwise, `computeFitScore` scores the winning program (`bestConfirmed`, or `pendingBetter` marked `provisional` for `needs_info`) out of `100`:
-  - **50 × average headroom** across passing `min`, `max`, `between`, and `lookup` checks, each normalized and clamped to `[0, 1]` (scales: `100` for `guarantor.fico` and `credit.paynet`, `5` for `years` fields, `1.0` for `ratio` fields, and `max(|limit|, 1)` for amounts, equipment ages, terms, and mileage; `0.5` if none apply).
-  - **30 × program position:** `1 − positionIndex / distinctRanks.length` when the policy has multiple distinct ranks, and **`0.5`** when a policy has one program (or no programs).
-  - **20 × soft-rule share:** passed applicable `soft` rules divided by total applicable `soft` rules (`1` when none).
+  - **Multi-rank lenders (`distinctRanks > 1`):**
+    - **50 × average headroom** across passing `min`, `max`, `between`, and `lookup` checks, each normalized and clamped to `[0, 1]` (scales: `100` for `guarantor.fico` and `credit.paynet`, `5` for `years` fields, `1.0` for `ratio` fields, and `max(|limit|, 1)` for amounts, equipment ages, terms, and mileage; `0.5` if none apply).
+    - **30 × program position:** `1 − rankIndex / (distinctRanks − 1)` where `rankIndex` is 0-based among distinct ranks (so best rank = `1.0`, worst rank = `0.0`, and shared ranks such as Apex `Standard A` and `Medical A` tie cleanly).
+    - **20 × soft-rule share:** passed applicable `soft` rules divided by total applicable `soft` rules (`1` when none).
+  - **Single-program / single-rank lenders (`distinctRanks === 1`, e.g. Falcon, Advantage+):** redistribute the 30 program-position points proportionally across headroom and soft rules — `((50 × headroom + 20 × soft) / 70) × 100` — so they are not artificially capped at `85/100`.
 - **Alternatives considered:**
-  - giving single-program lenders `1.0` for program position (which flattered Falcon and Advantage+ above multi-tier lenders' Tier 2);
-  - giving single-program lenders `0` (which unfairly penalized them).
-- **Why:** `0.5` puts a single-program lender in the middle of the position scale so headroom and soft rules decide its ranking against multi-tier lenders.
-- **Consequences:** Tested in `fit-score.test.ts` and `seed-scenarios.test.ts`.
-- **Source:** discussion; implementation finding (Falcon single-program flattening)
+  - fixing single-program lenders at `0.5` program position (which capped their maximum score at `85/100` even on ideal deals);
+  - giving single-program lenders `0` (which unfairly penalized them) or `1.0` (which inflated weak deals).
+- **Why:** Proportional redistribution lets single-program lenders reach up to `100` on strong deals while multi-rank lenders span the full `0.0–1.0` tier scale.
+- **Consequences:** Threshold headroom measures policy comfort (margin above published minimums), not rate quality or approval probability, so a lenient credit box can outscore a prime lender until funded-deal weights replace it (§2, §3). Tested in `fit-score.test.ts` and `seed-scenarios.test.ts`.
+- **Source:** discussion; implementation finding (Falcon and Advantage+ single-program scoring)
 
 ### D-078 — Program selection shows a better pending program beside the best confirmed one; `eligible` is true only when confirmed  (2026-11-29)
 - **Area:** matching
@@ -129,7 +131,7 @@ Newest first. Each entry uses this format:
 
 ### D-076 — Typed operators are checked directly through a registry; JSONLogic handles conditions and expressions  (2026-11-29)
 - **Area:** matching / architecture
-- **Decision:** Check operators (`min`, `max`, `between`, `in`, `not_in`, `is_true`, `is_false`, `lookup`, `expression`) are evaluated directly via a strongly typed registry (`OPERATOR_EVALUATORS` in `packages/core/src/matching/operators/registry.ts`), one module per operator, rather than compiling typed rules into JSONLogic. JSONLogic (`evaluateCondition`) is used for `appliesWhen`, `askWhen`, and `expression` rules, extended with taxonomy hierarchy matching and short-circuiting `and` / `or` evaluation so an unused missing branch does not block a satisfied alternative (e.g. Stearns' Comp Debt).
+- **Decision:** Check operators (`min`, `max`, `between`, `in`, `not_in`, `is_true`, `is_false`, `lookup`, `expression`) are evaluated directly via a strongly typed registry (`OPERATOR_EVALUATORS` in `packages/core/src/matching/operators/registry.ts`), one module per operator, rather than compiling typed rules into JSONLogic. JSONLogic (`evaluateJsonLogic` / `evaluateCondition`) handles `appliesWhen`, `askWhen`, and `expression` rules with Kleene 3-valued short-circuiting (`true OR unknown → true`, `false AND unknown → false`, e.g. Stearns' Comp Debt) and taxonomy hierarchy matching. `toNested(features)` is built once per evaluation, and `compilePolicy` / `buildTaxonomyIndex` precompile expressions (`engine.build()` + cached vars) and ancestor maps for worker reuse.
 - **Alternatives considered:** converting typed rules into JSONLogic before evaluation (considered in D-029).
 - **Why:** Direct typed evaluation preserves exact `actual` and `limit` values for plain-English explanations (`explainCriterion`), keeps normalized headroom calculation clean, and enforces at compile time that every check operator has an implementation and test.
 - **Consequences:** Adding a new check operator means adding one enum entry, one Zod variant, one operator file + test, and registering it in `OPERATOR_EVALUATORS`.
@@ -1439,7 +1441,7 @@ Newest first. Each entry uses this format:
 - **Guarantors:** one per application, or several with the weakest evaluated? Citizens requires every owner with 10%+ ownership to guarantee (`citizens_bank.md` p2).
 - ~~**Term above the lookup maximum** (Citizens)~~: decided in D-075 (fails and names the maximum).
 - ~~**Best program with a hard UNKNOWN**~~: decided in D-078 (surfaces `pendingBetter` beside `bestConfirmed`; `eligible` is `true` only when confirmed).
-- ~~**Fit-score formula**~~: decided in D-079 (single-program lenders get `0.5` for program position).
+- ~~**Fit-score formula**~~: decided in D-079 (multi-rank `1 − rankIndex / (distinctRanks − 1)`; single-program lenders redistribute program-position weight proportionally across headroom and soft rules).
 - ~~**Credit-score providers**~~: decided in D-077 (shared `guarantor.fico` field).
 - ~~**Advantage+ "Non-Trucking"**~~: decided in D-067 (excludes the trucking group).
 - ~~**Falcon credit rating (A–E)**~~: decided in D-066 (one program; trucking A/B is an underwriter check).

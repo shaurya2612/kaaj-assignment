@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { JsonLogic } from '../schema';
-import { evaluateJsonLogic, toNested } from '../evaluate';
+import { compileJsonLogic, evaluateJsonLogic, toNested } from '../evaluate';
 
 describe('toNested', () => {
   it('turns dotted keys into nested objects', () => {
@@ -43,5 +43,34 @@ describe('evaluateJsonLogic', () => {
     expect(evaluateJsonLogic(ratio, features)).toEqual({ status: 'ok', value: true });
     const lower = { ...features, 'credit.largest_comparable_credit': 50000 };
     expect(evaluateJsonLogic(ratio, lower)).toEqual({ status: 'ok', value: false });
+  });
+
+  it('uses Kleene 3-valued short-circuiting for and/or and supports precompiled expressions', () => {
+    const orExpr: JsonLogic = {
+      or: [
+        { '>=': [{ var: 'credit.largest_comparable_credit' }, { var: 'loan.amount' }] },
+        { '>=': [{ var: 'credit.recent_contract_count' }, 3] },
+      ],
+    };
+    expect(evaluateJsonLogic(orExpr, { 'credit.largest_comparable_credit': 120000, 'loan.amount': 100000 })).toEqual({
+      status: 'ok',
+      value: true,
+    });
+
+    const andExpr: JsonLogic = {
+      and: [
+        { '>=': [{ var: 'guarantor.fico' }, 700] },
+        { '>=': [{ var: 'credit.paynet' }, 660] },
+      ],
+    };
+    expect(evaluateJsonLogic(andExpr, { 'guarantor.fico': 620 })).toEqual({ status: 'ok', value: false });
+
+    const leaf: JsonLogic = { '>=': [{ var: 'guarantor.fico' }, 700] };
+    const compiled = new Map([[leaf, compileJsonLogic(leaf)]]);
+    const features = { 'guarantor.fico': 730 };
+    expect(evaluateJsonLogic(leaf, features, { nested: toNested(features), compiled })).toEqual({
+      status: 'ok',
+      value: true,
+    });
   });
 });

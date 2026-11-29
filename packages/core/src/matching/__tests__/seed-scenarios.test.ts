@@ -287,4 +287,68 @@ describe('seed lender scenarios', () => {
     expect(falconOtr.criteria.some((c) => c.field === 'business.years_in_business' && c.outcome === 'fail' && c.limit === 5)).toBe(true);
     expect(falconOtr.criteria.some((c) => c.field === 'equipment.age_years' && c.outcome === 'fail' && c.limit === 6)).toBe(true);
   });
+
+  it('evaluates Stearns Comp Debt with Kleene 3-valued or when recent_contract_count is blank', () => {
+    const { 'credit.recent_contract_count': _omit, ...withoutContracts } = riveraExcavation;
+    const stearns = evaluatePolicy({
+      lenderId: 'stearns-bank',
+      policyVersionId: 'v-stearns',
+      policy: loaded['stearns-bank'].policy,
+      answers: withoutContracts,
+      asOf: AS_OF,
+      taxonomy,
+      catalog,
+    });
+    expect(stearns.status).toBe('eligible');
+    expect(stearns.bestConfirmed?.key).toBe('tier_2');
+  });
+
+  it('reports missing equipment.mileage (not loan.term_months) on Citizens Class 8 truck lookup', () => {
+    const class8NoMileage: FeatureMap = {
+      ...riveraExcavation,
+      'equipment.type': 'class_8_truck',
+      'equipment.year': 2022,
+      'loan.amount': 60000,
+      'guarantor.owns_home': true,
+      'guarantor.years_at_residence': 6,
+      'guarantor.industry_experience_years': 6,
+    };
+    const citizens = evaluatePolicy({
+      lenderId: 'citizens-bank',
+      policyVersionId: 'v-citizens',
+      policy: loaded['citizens-bank'].policy,
+      answers: class8NoMileage,
+      asOf: AS_OF,
+      taxonomy,
+      catalog,
+    });
+    expect(citizens.status).toBe('needs_info');
+    expect(citizens.missingFields).toContain('equipment.mileage');
+    expect(citizens.missingFields).not.toContain('loan.term_months');
+  });
+
+  it('lets single-program lenders exceed 85 fit score on strong deals', () => {
+    const strongSmallDeal: FeatureMap = {
+      ...riveraExcavation,
+      'business.start_date': '2012-01-01',
+      'guarantor.fico': 800,
+      'credit.paynet': 780,
+      'credit.largest_comparable_credit': 150000,
+      'loan.amount': 25000,
+      'loan.term_months': 24,
+      'equipment.year': 2026,
+      'guarantor.industry_experience_years': 12,
+    };
+    const adv = evaluatePolicy({
+      lenderId: 'advantage-financing',
+      policyVersionId: 'v-adv',
+      policy: loaded['advantage-financing'].policy,
+      answers: strongSmallDeal,
+      asOf: AS_OF,
+      taxonomy,
+      catalog,
+    });
+    expect(adv.status).toBe('eligible');
+    expect(adv.fitScore).toBeGreaterThan(85);
+  });
 });

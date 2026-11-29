@@ -53,7 +53,7 @@ export function evaluateCandidates(
   for (const program of programs) {
     let conditionMissing: string[] = [];
     if (program.appliesWhen !== null) {
-      const cond = evaluateCondition(program.appliesWhen, ctx.features, ctx.taxonomy, ctx.catalog);
+      const cond = evaluateCondition(program.appliesWhen, ctx.features, ctx.taxonomy, ctx.catalog, ctx);
       if (cond.status === 'ok' && !cond.value) continue;
       if (cond.status === 'missing') conditionMissing = resolveMissing(cond.fields, ctx);
     }
