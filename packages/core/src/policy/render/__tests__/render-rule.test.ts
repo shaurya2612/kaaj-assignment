@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Rule, type RuleInput } from '../../rule';
-import { renderRule } from '../render-rule';
+import { renderRule, ruleParts } from '../render-rule';
 import { vocabularyFrom } from '../vocabulary';
 
 const vocab = vocabularyFrom(
@@ -61,5 +61,13 @@ describe('renderRule', () => {
 
   it('marks soft rules as preferences', () => {
     expect(render({ operator: 'min', field: 'guarantor.fico', value: 700, severity: 'soft' })).toBe('Preferred: Guarantor credit score at least 700');
+  });
+});
+
+describe('ruleParts', () => {
+  it('splits the phrase into strictness, what is checked, and when (D-057)', () => {
+    const rule = Rule.parse({ program: null, operator: 'min', field: 'guarantor.fico', value: 700, severity: 'soft', appliesWhen: { '!=': [{ var: 'credit.paynet' }, null] } });
+    expect(ruleParts(rule, vocab)).toEqual({ lead: 'Preferred', body: expect.stringContaining('at least 700'), when: expect.stringContaining('is provided') });
+    expect(ruleParts({ ...rule, appliesWhen: null }, vocab).when).toBeNull();
   });
 });

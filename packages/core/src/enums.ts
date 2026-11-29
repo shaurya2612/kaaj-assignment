@@ -84,6 +84,13 @@ export type TaxonomyKind = (typeof TAXONOMY_KINDS)[number];
 export const TERM_SOURCES = ['label', 'lender_pdf', 'generated', 'reviewer'] as const;
 export type TermSource = (typeof TERM_SOURCES)[number];
 
+/**
+ * Whether a field is in use (D-056). A question a reviewer adds while reviewing a draft is
+ * `provisional`: visible only inside that draft until the draft is published, when it becomes `active`.
+ */
+export const FIELD_STATUSES = ['active', 'provisional'] as const;
+export type FieldStatus = (typeof FIELD_STATUSES)[number];
+
 /** Field tiers (D-012, D-022): core is on the main form, extended is asked when needed, derived is computed. */
 export const FIELD_TIERS = ['core', 'extended', 'derived'] as const;
 export type FieldTier = (typeof FIELD_TIERS)[number];
