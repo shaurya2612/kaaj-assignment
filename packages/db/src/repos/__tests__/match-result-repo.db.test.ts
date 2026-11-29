@@ -56,10 +56,26 @@ describe('createMatchResultRepo', () => {
       },
     ]);
 
+    await runs.setStatus(run1.id, 'completed');
+    await runs.setStatus(run2.id, 'completed');
+
     const { latest, history } = await results.latestForApplication(app.id);
     expect(latest).toHaveLength(1);
     expect(latest[0]!.result).toMatchObject({ status: 'eligible', eligible: true, fitScore: 84 });
     expect(history).toHaveLength(1);
     expect(history[0]!.result).toMatchObject({ status: 'needs_info', fitScore: 50 });
+
+    // A newer run that was cancelled, and one still checking lenders, never replace finished results (D-086).
+    const cancelled = await runs.create({ applicationId: app.id, kind: 'submit' });
+    const running = await runs.create({ applicationId: app.id, kind: 'submit' });
+    const partial = { lenderId: draft.lenderId, policyVersionId: draft.policyVersionId, status: 'ineligible' as const, eligible: false, summary: 'old answers', fitScore: 0, provisional: false };
+    await results.upsertBatch(cancelled.id, [partial]);
+    await results.upsertBatch(running.id, [partial]);
+    await runs.setStatus(cancelled.id, 'cancelled');
+    await runs.setStatus(running.id, 'evaluating');
+
+    const after = await results.latestForApplication(app.id);
+    expect(after.latest[0]!.result).toMatchObject({ runId: run2.id, status: 'eligible' });
+    expect(after.history.map((h) => h.result.runId)).toEqual([run1.id]);
   });
 });

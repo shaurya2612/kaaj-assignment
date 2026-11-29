@@ -10,6 +10,7 @@ export { evaluateLenderChild, underwrite } from './underwrite/workflow';
 export { createUnderwriteDeps } from './underwrite/create-deps';
 export { createPolicyCache, type PolicyCache } from './underwrite/policy-cache';
 export {
+  refuseWhileRunning,
   startUnderwriting,
   type StartUnderwritingDeps,
   type StartUnderwritingOptions,

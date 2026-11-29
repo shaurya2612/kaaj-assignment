@@ -18,7 +18,8 @@ export class ConflictError extends Error {
       | 'already_resolved'
       | 'not_resolved'
       | 'duplicate'
-      | 'withdrawn',
+      | 'withdrawn'
+      | 'run_in_progress',
     message: string,
   ) {
     super(message);

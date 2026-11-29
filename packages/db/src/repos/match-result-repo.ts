@@ -1,5 +1,5 @@
 /** Persists and reads per-lender match results, keeping latest results and history. */
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import type { Database } from '../client';
 import { lenders, matchResults, policyVersions, underwritingRuns } from '../schema';
 
@@ -51,7 +51,10 @@ export function createMatchResultRepo(db: Database) {
         .where(eq(matchResults.runId, runId));
     },
 
-    /** Returns the latest result per lender and any earlier results across runs of an application. */
+    /**
+     * Returns the latest result per lender and earlier results, from completed runs only. A cancelled
+     * or still-running run's partial results never mix with finished ones (D-086).
+     */
     async latestForApplication(applicationId: string) {
       const rows = await db
         .select({
@@ -67,7 +70,7 @@ export function createMatchResultRepo(db: Database) {
         .innerJoin(underwritingRuns, eq(underwritingRuns.id, matchResults.runId))
         .innerJoin(lenders, eq(lenders.id, matchResults.lenderId))
         .innerJoin(policyVersions, eq(policyVersions.id, matchResults.policyVersionId))
-        .where(eq(underwritingRuns.applicationId, applicationId))
+        .where(and(eq(underwritingRuns.applicationId, applicationId), eq(underwritingRuns.status, 'completed')))
         .orderBy(desc(underwritingRuns.createdAt), desc(matchResults.createdAt));
 
       const seen = new Set<string>();

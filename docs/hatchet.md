@@ -69,7 +69,7 @@ Starting a run (`runNoWait`) returns in 35–60 ms.
 ## `underwrite` and `recheck-lender` workflows
 
 - **`underwrite`** (`packages/workflows/src/underwrite/`):
-  - **Concurrency:** one run per `input.applicationId` with `CANCEL_IN_PROGRESS`, so editing and re-submitting a loan request cancels the in-flight run.
+  - **Concurrency:** one run per `input.applicationId` with `CANCEL_IN_PROGRESS`, so editing and re-submitting a loan request cancels the in-flight run. A scoped follow-up run is refused (409) while another run is unfinished, rather than cancelling it (D-086). Results are read from `completed` runs only.
   - **Steps:**
     1. `validate-application` (0 retries): checks required core fields in play; throws `NonRetryableError` if incomplete so the run fails immediately with the missing field messages.
     2. `derive-features` (2 retries): computes derived features once as of `as_of`, saves the snapshot and `total_lenders` on `underwriting_runs`, and resolves the published lender targets (all published lenders, or scoped `lenderIds`).
@@ -78,4 +78,4 @@ Starting a run (`runNoWait`) returns in 35–60 ms.
   - **`onFailure`:** marks the run `failed` with the cleaned error message.
 - **`recheck-lender`** (`packages/workflows/src/recheck-lender/`):
   - Triggered by `POST /versions/:id/publish` with `{ lenderId, versionId, previousVersionId }`.
-  - Uses `diffPolicies` (D-048) to classify open submitted applications: carries over unaffected applications (recording `carried_from_version_id`, and refreshing `also_asks` for info-only changes) and fans out affected applications in parallel `recheck-lender-batch` child tasks (3 retries) that create new `recheck` runs so earlier results remain in history.
+  - Uses `diffPolicies` (D-048) to classify open submitted applications: carries over unaffected applications (recording `carried_from_version_id`, and refreshing `also_asks` for info-only changes) and fans out affected applications in parallel `recheck-lender-batch` child tasks (3 retries) that create new `recheck` runs so earlier results remain in history. Each `recheck` run is unique per application and published version (`recheck_version_id`), so a retried batch skips the runs it already finished (D-086).

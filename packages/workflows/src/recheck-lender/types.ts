@@ -23,7 +23,7 @@ export type RecheckBatchInput = {
 export type RecheckDecision = 'recheck' | 'carry_over' | 'carry_over_info';
 
 export type RecheckDeps = {
-  runs: Pick<RunRepo, 'create' | 'saveFeatures' | 'setStatus' | 'incrementCompleted'>;
+  runs: Pick<RunRepo, 'claimRecheckRun' | 'saveFeatures' | 'setStatus' | 'incrementCompleted'>;
   results: Pick<MatchResultRepo, 'upsertBatch'>;
   loadCatalog(): Promise<MatchingCatalog>;
   loadVersionPolicy(versionId: string): Promise<Policy>;

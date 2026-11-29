@@ -84,6 +84,28 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-086 — Results come from finished checks only; a scoped check waits for a running one; demo failures are opt-in  (2026-11-29)
+- **Area:** matching / workflow / api
+- **Decision:** Fixes found when reviewing the underwriting work (D-083, D-084):
+  - **Finished checks only:** a lender's latest result, its earlier results, and the result a policy re-check carries over all come from `completed` runs. A cancelled run's partial results, or a run still checking lenders, never mix with finished ones.
+  - **While a check runs:** `GET /applications/:id/results` keeps the last finished results and adds `checking` (`runId`, status, lenders done out of total).
+  - **Answers edited after a check:** the same response lists them in `answersChangedSinceCheck`. It compares the current answers with the features the newest finished check saved, asked fields only, since derived values move with the date.
+  - **A scoped check waits:** a follow-up check (`POST /applications/:id/answers`) is refused with **409** `run_in_progress` while another check on the same loan request is unfinished. The refusal comes before anything is saved. Only a full submit cancels a check in progress.
+  - **One re-check per version:** a `recheck` run records `recheck_version_id`, unique per loan request (migration `0011`). A retried `recheck-lender-batch`, or a repeated publish trigger, finds the runs it already finished and skips them.
+  - **Demo failures are opt-in:** the submit route accepts `failOnceLender` and `alwaysFailLender` only when the API runs with `ENABLE_FAULT_INJECTION=1`. Otherwise it answers **422** naming the setting.
+  - **Viewing results loads no policy,** except for eligible lenders with a better pending program. Ranking the next questions needs their tier list.
+- **Alternatives considered:**
+  - showing a running check's results as they arrive, mixed with older ones;
+  - letting a follow-up cancel the full check, or queueing it behind it;
+  - ignoring the demo switches silently when the setting is off.
+- **Why:**
+  - **Mixed results mislead:** after an edit, a page could show some lenders checked with the new credit score and others with the old one, and nothing said so.
+  - **Cancelling hurts:** a follow-up that cancels a full check leaves the lenders it hadn't reached unchecked.
+  - **Retries:** a retried re-check batch wrote duplicate history.
+  - **Shared servers:** anyone could make real checks fail on one.
+- **Consequences:** A newly submitted loan request shows no results until its first check finishes. The screen shows progress from `checking` instead. A follow-up answer sent during a check has to be sent again after it finishes.
+- **Source:** implementation finding (review of the underwriting work)
+
 ### D-084 — Automated diff-scoped re-checking when a lender publishes a new policy version  (2026-11-29)
 - **Area:** workflow / matching
 - **Decision:** Publishing a policy version (`POST /versions/:id/publish`) triggers the `recheck-lender` Hatchet workflow with `{ lenderId, versionId, previousVersionId }`. For every open `submitted` application (skipping `draft` and `withdrawn`):

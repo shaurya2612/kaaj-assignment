@@ -1,0 +1,3 @@
+ALTER TABLE "underwriting_runs" ADD COLUMN "recheck_version_id" uuid;--> statement-breakpoint
+ALTER TABLE "underwriting_runs" ADD CONSTRAINT "underwriting_runs_recheck_version_id_policy_versions_id_fk" FOREIGN KEY ("recheck_version_id") REFERENCES "public"."policy_versions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "underwriting_runs_app_recheck_version_uq" ON "underwriting_runs" USING btree ("application_id","recheck_version_id");

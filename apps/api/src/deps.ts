@@ -15,4 +15,6 @@ export type ApiDeps = {
   triggerRecheck: (input: RecheckLenderInput) => Promise<string>;
   /** Checks a reviewer's new question before it is saved (D-055). */
   fieldReviewer: FieldReviewer;
+  /** Accept the submit route's forced-failure switches (ENABLE_FAULT_INJECTION=1; demos only). */
+  faultInjection?: boolean;
 };

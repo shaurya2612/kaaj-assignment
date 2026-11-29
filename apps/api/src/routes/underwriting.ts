@@ -8,12 +8,13 @@ import {
   markApplicationSubmitted,
   NotFoundError,
 } from '@lender-match/db';
-import { startUnderwriting } from '@lender-match/workflows';
+import { refuseWhileRunning, startUnderwriting } from '@lender-match/workflows';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { ApiDeps } from '../deps';
 import { errors, IdParams, Json } from '../schemas';
 import { buildApplicationResults } from '../services/application-results';
+import { faultOptions } from '../services/fault-options';
 import { saveFollowUpAnswers } from '../services/follow-up-answers';
 
 const SubmitBody = z
@@ -40,7 +41,7 @@ export const underwritingRoutes = (deps: ApiDeps): FastifyPluginAsyncZod => asyn
     {
       schema: {
         tags: ['underwriting'],
-        summary: 'Start underwriting against every published lender (returns 202 with runId)',
+        summary: 'Start underwriting against every published lender (returns 202 with runId); cancels a check in progress',
         params: IdParams,
         body: SubmitBody,
         response: { 202: z.object({ runId: z.uuid(), hatchetRunId: z.string() }), ...errors(404, 409, 422) },
@@ -50,8 +51,7 @@ export const underwritingRoutes = (deps: ApiDeps): FastifyPluginAsyncZod => asyn
       const started = await startUnderwriting(startDeps, {
         applicationId: request.params.id,
         kind: 'submit',
-        failOnceLender: request.body?.failOnceLender ?? null,
-        alwaysFailLender: request.body?.alwaysFailLender ?? null,
+        ...faultOptions(request.body, deps.faultInjection ?? false),
       });
       return reply.status(202).send(started);
     },
@@ -96,6 +96,8 @@ export const underwritingRoutes = (deps: ApiDeps): FastifyPluginAsyncZod => asyn
     '/applications/:id/answers',
     { schema: { tags: ['underwriting'], summary: 'Save follow-up profile/deal answers and re-check only affected lenders', params: IdParams, body: FollowUpAnswersBody, response: { 200: Json, 202: Json, ...errors(404, 409, 422) } } },
     async (request, reply) => {
+      // Refuse before saving, so answers are never stored without the check they should start (D-086).
+      await refuseWhileRunning(startDeps, request.params.id);
       const { record, savedKeys, affectedLenderIds } = await saveFollowUpAnswers(deps.db, request.params.id, request.body.answers);
       if (record.status === 'submitted' && affectedLenderIds.length) {
         const started = await startUnderwriting(startDeps, { applicationId: record.id, kind: 'follow_up', lenderIds: affectedLenderIds });

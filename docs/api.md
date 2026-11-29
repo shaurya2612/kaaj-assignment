@@ -26,11 +26,11 @@
 | `POST /businesses/:id/applications`, `GET /applications`, `GET /applications/:id`, `PATCH /applications/:id` | Create draft loan requests, list (optionally filtered by `?businessId=`), read merged profile + deal answers, and update deal answers |
 | `DELETE /applications/:id` | Delete a draft loan request (**409** `not_draft` once submitted or withdrawn) |
 | `POST /applications/:id/withdraw` | Withdraw a loan request so future policy updates no longer re-check it |
-| `POST /applications/:id/submit` | Start underwriting against every published lender (optional `{ failOnceLender, alwaysFailLender }`). Returns **202** `{ runId, hatchetRunId }` |
+| `POST /applications/:id/submit` | Start underwriting against every published lender, cancelling a check in progress. Returns **202** `{ runId, hatchetRunId }`. `{ failOnceLender, alwaysFailLender }` force a lender check to fail for demos, and are accepted only when the API runs with `ENABLE_FAULT_INJECTION=1` (otherwise **422**) |
 | `GET /runs/:id` | Underwriting run status and progress (`completedLenders` out of `totalLenders`) |
-| `GET /applications/:id/results` | Latest result per lender (ranked eligible → needs info → not eligible → error), `earlierResults` history, policy-update flags, and ranked `nextQuestions` |
+| `GET /applications/:id/results` | Latest result per lender from finished checks only (ranked eligible → needs info → not eligible → error), `earlierResults` history, policy-update flags, ranked `nextQuestions`, `checking` (progress of a check still running, or `null`) and `answersChangedSinceCheck` (answers edited after the check the results came from) |
 | `GET /applications/:id/lenders/:lenderId/questions` | Per-lender follow-up questions ordered by tier impact (D-015) |
-| `POST /applications/:id/answers` | Save follow-up profile/deal answers to their owners and start a scoped re-check (**202**) for only the affected lenders |
+| `POST /applications/:id/answers` | Save follow-up profile/deal answers to their owners and start a scoped re-check (**202**) for only the affected lenders. **409** `run_in_progress` while another check on the loan request is unfinished; nothing is saved |
 
 Any change to a published or archived version answers **409** `not_draft`.
 
@@ -45,7 +45,7 @@ Every error has one shape:
 | Status | Codes |
 |---|---|
 | 404 | `not_found` |
-| 409 | `not_draft`, `publish_blocked`, `not_resolved`, `program_in_use`, `already_resolved`, `duplicate`, `lender_mismatch`, `withdrawn` |
+| 409 | `not_draft`, `publish_blocked`, `not_resolved`, `program_in_use`, `already_resolved`, `duplicate`, `lender_mismatch`, `withdrawn`, `run_in_progress` |
 | 422 | `validation_failed` (with `fields`), `invalid`, `invalid_pdf` |
 | 500 | `internal` (details are logged, not returned) |
 

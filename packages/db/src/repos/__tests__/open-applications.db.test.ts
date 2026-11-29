@@ -49,7 +49,17 @@ describe('open-applications helpers', () => {
       { lenderId: lender.id, policyVersionId: version.id, status: 'eligible', eligible: true, summary: 'Yes', fitScore: 82 },
     ]);
 
+    await runs.setStatus(run1.id, 'completed');
+    await runs.setStatus(run2.id, 'completed');
+
     const latest = await listLatestResultsForLender(db, lender.id);
     expect(latest.get(app1.id)).toMatchObject({ status: 'eligible', fitScore: 82 });
+
+    // A newer run that hasn't finished is never carried over to a new policy version (D-086).
+    const run3 = await runs.create({ applicationId: app1.id });
+    await results.upsertBatch(run3.id, [
+      { lenderId: lender.id, policyVersionId: version.id, status: 'ineligible', eligible: false, summary: 'Partial', fitScore: 0 },
+    ]);
+    expect((await listLatestResultsForLender(db, lender.id)).get(app1.id)).toMatchObject({ runId: run2.id, fitScore: 82 });
   });
 });

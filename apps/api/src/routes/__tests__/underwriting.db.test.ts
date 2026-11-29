@@ -1,4 +1,4 @@
-import { readLenderSeeds, seedLenders } from '@lender-match/db';
+import { createBusinessRepo, readLenderSeeds, seedLenders } from '@lender-match/db';
 import { createUnderwriteDeps, deriveFeaturesStep, evaluateBatchStep, rankAndPersistStep } from '@lender-match/workflows';
 import { describe, expect, it } from 'vitest';
 import { useApi } from '../../../test/helpers';
@@ -94,5 +94,30 @@ describe('underwritingRoutes', () => {
     const ranked = await api.app.inject({ url: '/form-fields?scope=profile&tier=extended&ranked=true' });
     expect(ranked.statusCode).toBe(200);
     expect(ranked.json()[0]).toHaveProperty('lendersChecked');
+  });
+
+  it('refuses forced failures unless the demo setting is on, and refuses follow-up answers while a check runs', async () => {
+    await seedLenders(api.db, readLenderSeeds());
+    const biz = (await api.app.inject({ method: 'POST', url: '/businesses', payload: { name: 'Cedar Haulers', answers: { 'guarantor.fico': 690 } } })).json();
+    const appRec = (await api.app.inject({ method: 'POST', url: `/businesses/${biz.id}/applications`, payload: { answers: { 'loan.amount': 90000 } } })).json();
+
+    const forced = await api.app.inject({ method: 'POST', url: `/applications/${appRec.id}/submit`, payload: { alwaysFailLender: 'falcon-equipment-finance' } });
+    expect(forced.statusCode).toBe(422);
+    expect(forced.json().error.fields[0]).toMatchObject({ path: 'body.alwaysFailLender', message: expect.stringContaining('ENABLE_FAULT_INJECTION=1') });
+    expect(api.underwriteStarted).toHaveLength(0);
+
+    const sub = await api.app.inject({ method: 'POST', url: `/applications/${appRec.id}/submit` });
+    expect(sub.statusCode).toBe(202);
+
+    // The run hasn't finished: a follow-up answer is refused and nothing is saved (D-086).
+    const followUp = await api.app.inject({ method: 'POST', url: `/applications/${appRec.id}/answers`, payload: { answers: { 'credit.paynet': 680 } } });
+    expect(followUp.statusCode).toBe(409);
+    expect(followUp.json().error.code).toBe('run_in_progress');
+    expect((await createBusinessRepo(api.db).get(biz.id)).answers['credit.paynet']).toBeUndefined();
+    expect(api.underwriteStarted).toHaveLength(1);
+
+    const results = (await api.app.inject({ url: `/applications/${appRec.id}/results` })).json();
+    expect(results.checking).toMatchObject({ runId: sub.json().runId, status: 'queued' });
+    expect(results.results).toEqual([]);
   });
 });
