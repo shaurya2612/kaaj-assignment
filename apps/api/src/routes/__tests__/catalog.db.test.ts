@@ -33,4 +33,13 @@ describe('catalogRoutes', () => {
     });
     expect(derived.statusCode).toBe(422);
   });
+
+  it('lists active form fields filtered by scope and tier, excluding derived fields', async () => {
+    const profileCore = await api.app.inject({ url: '/form-fields?scope=profile&tier=core' });
+    expect(profileCore.statusCode).toBe(200);
+    const keys = profileCore.json().map((f: { key: string }) => f.key);
+    expect(keys).toContain('guarantor.fico');
+    expect(keys).not.toContain('loan.amount');
+    expect(keys).not.toContain('business.years_in_business');
+  });
 });

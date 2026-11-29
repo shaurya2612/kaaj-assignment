@@ -44,6 +44,22 @@ export const catalogRoutes = (deps: ApiDeps): FastifyPluginAsyncZod => async (ap
   );
 
   app.get(
+    '/form-fields',
+    {
+      schema: {
+        tags: ['catalog'],
+        summary: 'Active applicant questions, optionally filtered by scope (profile|deal) and tier (core|extended)',
+        querystring: z.object({
+          scope: z.enum(['profile', 'deal']).optional(),
+          tier: z.enum(['core', 'extended']).optional(),
+        }),
+        response: { 200: z.array(Json), ...errors(422) },
+      },
+    },
+    async (request) => catalog.listFormFields(request.query),
+  );
+
+  app.get(
     '/taxonomy',
     { schema: { tags: ['catalog'], summary: 'Industry and equipment codes with their parents', response: { 200: Json } } },
     async () => catalog.taxonomy(),

@@ -68,6 +68,7 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 - Highlight the quoted text in the PDF (pdf.js text layer) instead of only opening its page, and edit a requirement's conditions in words (D-053).
 - Authentication and per-reviewer audit on the API (who approved, edited or published what).
 - Learn fit-score weights from funded-deal outcomes. The current score measures policy fit, not the probability of approval.
+- Support multiple guarantors per application (evaluating minimum FICO and union of derogatory items across owners with 10%+ equity, as Citizens requires).
 
 ## 4. Decision log
 
@@ -82,6 +83,31 @@ Newest first. Each entry uses this format:
 - **Consequences:** what it makes easy or hard; follow-ups.
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
+
+### D-082 — Businesses and loan-applications REST API with grouped answers and brief models  (2026-11-29)
+- **Area:** api / data
+- **Decision:** Exposes business profile and loan request CRUD endpoints (`/businesses`, `/businesses/:id`, `/businesses/:id/applications`, `/applications`, `/applications/:id`, `/applications/:id/withdraw`, plus active-only `/form-fields?scope=&tier=`). Core validates submitted values against active `field_definitions` and returns 422 `{ error: { code: "validation_failed", fields } }` on invalid options, ranges, dates, derived keys, or mismatched scopes. Read endpoints return flat `answers`, `grouped` (`{ business, guarantor, credit, loan, equipment, extended }`, where `deal.*` shares the `loan` bucket and `extended` holds `tier === 'extended'` keys), and typed brief models (`BusinessProfile`, `Guarantor`, `BusinessCredit`, `LoanRequest`, `MatchResult` in `packages/core/src/applications/`):
+  - `BusinessProfile` ← core `business.*` fields + `extra`
+  - `Guarantor` ← core `guarantor.*` fields + `extra`
+  - `BusinessCredit` ← core `credit.*` fields + `extra`
+  - `LoanRequest` ← core `deal.*`, `loan.*`, and `equipment.*` fields + `extra`
+  - `MatchResult` ← persisted `match_results` row extending `LenderMatch` with `error` status support and `carriedFromVersionId`
+- **Alternatives considered:**
+  - flat key/value responses only without grouped brief models;
+  - separate endpoints for saving extended follow-up fields before applications exist.
+- **Why:** Matches the data model entities asked for in the brief while keeping the API's dynamic catalog write path and validation uniform.
+- **Consequences:** `DELETE /applications/:id` refuses submitted or withdrawn applications (`409 not_draft`); editing a withdrawn request returns `409 withdrawn`. `loadPublishedPolicies(db, lenderIds?)` loads published lender policies in at most three SQL queries so matching never touches drafts or archived versions (D-056).
+- **Source:** brief (API specification and data model considerations); D-050, D-056
+
+### D-081 — Registry-driven `field_values` table and single guarantor per business  (2026-11-29)
+- **Area:** data / policy-model
+- **Decision:** Supersedes D-012's proposal to store core application attributes in typed columns and settles the §5 guarantor question. All profile answers (`owner_type = 'business'`) and request answers (`owner_type = 'application'`) live in one `field_values` table keyed by `(owner_type, owner_id, field_key)` referencing `field_definitions.key`, alongside `businesses`, `loan_applications`, `underwriting_runs`, and `match_results`. Each business models one primary personal guarantor for now; supporting multiple equity-holder guarantors is deferred to §3.
+- **Alternatives considered:**
+  - typed SQL columns on `businesses` and `loan_applications` for the 23 core fields plus a JSONB overflow bag;
+  - a child `business_guarantors` array table from day one.
+- **Why:** Forms are generated dynamically from `field_definitions` and reviewers add new extended fields when onboarding lenders (D-055). One `field_values` write path validates every field uniformly and lets new questions work without database migrations, while keeping per-business profile fields reusable across requests (D-030).
+- **Consequences:** Cross-applicant SQL filtering on arbitrary fields would require JSONB expressions or materialized columns later (§3). Only active fields are accepted for writes and form listings (D-056).
+- **Source:** user direction; D-012, D-030, D-056
 
 ### D-080 — Core questions first (with PayNet and open bankruptcy date optional) and impact-ranked follow-up questions  (2026-11-29)
 - **Area:** matching / ui
@@ -1438,7 +1464,7 @@ Newest first. Each entry uses this format:
 
 ## 5. Open questions (not yet decided)
 
-- **Guarantors:** one per application, or several with the weakest evaluated? Citizens requires every owner with 10%+ ownership to guarantee (`citizens_bank.md` p2).
+- ~~**Guarantors:** one per application, or several with the weakest evaluated?~~: decided in D-081 (one guarantor per business; multiple guarantors noted in §3).
 - ~~**Term above the lookup maximum** (Citizens)~~: decided in D-075 (fails and names the maximum).
 - ~~**Best program with a hard UNKNOWN**~~: decided in D-078 (surfaces `pendingBetter` beside `bestConfirmed`; `eligible` is `true` only when confirmed).
 - ~~**Fit-score formula**~~: decided in D-079 (multi-rank `1 − rankIndex / (distinctRanks − 1)`; single-program lenders redistribute program-position weight proportionally across headroom and soft rules).

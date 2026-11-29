@@ -10,6 +10,8 @@ import Fastify from 'fastify';
 import { jsonSchemaTransform, serializerCompiler, validatorCompiler, type ZodTypeProvider } from 'fastify-type-provider-zod';
 import type { ApiDeps } from './deps';
 import { errorHandler, notFoundHandler } from './errors';
+import { applicationRoutes } from './routes/applications';
+import { businessRoutes } from './routes/businesses';
 import { catalogRoutes } from './routes/catalog';
 import { documentFileRoutes } from './routes/document-file';
 import { documentRoutes } from './routes/documents';
@@ -42,6 +44,8 @@ export async function buildApp(deps: ApiDeps, options: { logger?: boolean } = {}
         { name: 'unmapped', description: 'Resolve clauses that are not rules yet' },
         { name: 'lenders', description: 'Lenders and their versions' },
         { name: 'catalog', description: 'Fields and taxonomies' },
+        { name: 'businesses', description: 'Businesses and their reusable profiles' },
+        { name: 'applications', description: 'Loan requests and withdrawal' },
       ],
     },
     transform: jsonSchemaTransform,
@@ -49,7 +53,19 @@ export async function buildApp(deps: ApiDeps, options: { logger?: boolean } = {}
   await app.register(swaggerUi, { routePrefix: '/docs' });
 
   app.get('/health', { schema: { hide: true } }, async () => ({ ok: true }));
-  for (const routes of [documentRoutes, documentFileRoutes, versionRoutes, ruleRoutes, programRoutes, unmappedRoutes, newFieldRoutes, lenderRoutes, catalogRoutes]) {
+  for (const routes of [
+    documentRoutes,
+    documentFileRoutes,
+    versionRoutes,
+    ruleRoutes,
+    programRoutes,
+    unmappedRoutes,
+    newFieldRoutes,
+    lenderRoutes,
+    catalogRoutes,
+    businessRoutes,
+    applicationRoutes,
+  ]) {
     await app.register(routes(deps));
   }
   return app;

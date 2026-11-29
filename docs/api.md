@@ -21,6 +21,11 @@
 | `POST /unmapped/:id/resolve` | `{ "resolution": "dismissed", "note": "…" }`, `{ "resolution": "manual_check" }` or `{ "resolution": "new_field", "rule": { … } }` |
 | `GET /lenders`, `POST /lenders`, `GET /lenders/:id/versions` | Lenders and their versions |
 | `GET /field-definitions`, `POST /field-definitions`, `GET /taxonomy` | The field catalog and the industry and equipment codes. `GET /field-definitions` lists active fields; `?versionId=` adds that draft's provisional questions (D-056). `POST /field-definitions` isn't checked; it's for scripts and seed data. The review screen adds questions through `/unmapped/:id/new-field` |
+| `GET /form-fields` | Active applicant questions (`?scope=profile|deal&tier=core|extended`), excluding provisional and derived fields (D-056) |
+| `POST /businesses`, `GET /businesses`, `GET /businesses/:id`, `PATCH /businesses/:id` | Create, list, read (with grouped answers and brief models), and update businesses and their reusable profile answers |
+| `POST /businesses/:id/applications`, `GET /applications`, `GET /applications/:id`, `PATCH /applications/:id` | Create draft loan requests, list (optionally filtered by `?businessId=`), read merged profile + deal answers, and update deal answers |
+| `DELETE /applications/:id` | Delete a draft loan request (**409** `not_draft` once submitted or withdrawn) |
+| `POST /applications/:id/withdraw` | Withdraw a loan request so future policy updates no longer re-check it |
 
 Any change to a published or archived version answers **409** `not_draft`.
 
@@ -35,7 +40,7 @@ Every error has one shape:
 | Status | Codes |
 |---|---|
 | 404 | `not_found` |
-| 409 | `not_draft`, `publish_blocked`, `not_resolved`, `program_in_use`, `already_resolved`, `duplicate`, `lender_mismatch` |
+| 409 | `not_draft`, `publish_blocked`, `not_resolved`, `program_in_use`, `already_resolved`, `duplicate`, `lender_mismatch`, `withdrawn` |
 | 422 | `validation_failed` (with `fields`), `invalid`, `invalid_pdf` |
 | 500 | `internal` (details are logged, not returned) |
 
@@ -66,4 +71,37 @@ curl -s -X POST localhost:3001/versions/<version>/publish
 curl -s -X PATCH localhost:3001/rules/<rule> -H 'content-type: application/json' -d '{"value":700}'
 # → 409 {"error":{"code":"not_draft","message":"version 1 is published; clone it into a new draft to make changes"}}
 curl -s -X POST localhost:3001/versions/<version>/clone
+```
+
+### Walk-through: businesses and loan requests
+
+```sh
+# 1. Inspect core profile and deal questions
+curl -s 'localhost:3001/form-fields?scope=profile&tier=core'
+curl -s 'localhost:3001/form-fields?scope=deal&tier=core'
+
+# 2. Add a business with core profile answers (note: answers are validated against active field definitions)
+curl -s -X POST localhost:3001/businesses \
+  -H 'content-type: application/json' \
+  -d '{
+    "name": "Rivera Excavation",
+    "answers": {
+      "business.industry": "construction",
+      "business.state": "TX",
+      "business.start_date": "2020-04-01",
+      "guarantor.fico": 715
+    }
+  }'
+# → {"id":"<business>","name":"Rivera Excavation","grouped":{"business":{...},"guarantor":{...},"credit":{},"loan":{},"equipment":{},"extended":{}},...}
+
+# 3. Create a draft loan request for that business and update deal answers
+curl -s -X POST localhost:3001/businesses/<business>/applications \
+  -H 'content-type: application/json' \
+  -d '{"answers":{"deal.has_guarantor":true,"loan.amount":120000,"equipment.type":"construction_equipment_heavy"}}'
+curl -s -X PATCH localhost:3001/applications/<application> \
+  -H 'content-type: application/json' \
+  -d '{"answers":{"loan.term_months":48}}'
+
+# 4. Withdraw when no longer needed
+curl -s -X POST localhost:3001/applications/<application>/withdraw
 ```
