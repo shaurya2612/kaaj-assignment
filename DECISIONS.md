@@ -14,8 +14,8 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 
 | Requirement | Lenders | Priority | Modeled as | Notes |
 |---|---|---|---|---|
-| Guarantor credit score (FICO) minimum | All 5 | P0 | `min` on `guarantor.fico`, per program/tier | Citizens uses TransUnion and Advantage+ uses FICO v5 (Equifax). Whether to treat these as one field is an open question. |
-| PayNet minimum | Stearns, Apex, Falcon | P0 | `min` on `credit.paynet`; missing gives UNKNOWN, or switches to the lender's fallback tier (Stearns "If no Paynet") | |
+| Guarantor credit score (FICO) minimum | All 5 | P0 | `min` on `guarantor.fico`, per program/tier | Citizens uses TransUnion and Advantage+ uses FICO v5 (Equifax); all bureaus share the one field (D-077). Answers must be 300–850 (D-089). |
+| PayNet minimum | Stearns, Apex, Falcon | P0 | `min` on `credit.paynet`; missing gives UNKNOWN, or switches to the lender's fallback tier (Stearns "If no Paynet") | Optional on the form (D-080); answers must be 0–800 (D-090). |
 | Minimum time in business | Stearns, Apex, Citizens, Falcon | P0 | `min` on `business.years_in_business` | Apex Medical uses *time licensed* instead (P2 field). |
 | Min/max loan amount | All 5 | P0 | `min` / `max` / `between` on `loan.amount`, per program or amount band | Includes app-only caps (Apex, Citizens, Falcon). |
 | Geographic restrictions | Apex, Citizens | P0 | `not_in` on `business.state` (Citizens' dealer-location rule is not modeled) | |
@@ -49,6 +49,11 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 | Mappings are never learned automatically | A reviewer's mistake would otherwise spread to every later lender (D-038) | Every mapping is reviewed, including ones seen before; confirmed wording only improves search |
 | Lenders' own credit grades aren't computed | Falcon's A–E and Advantage+'s A to B- aren't defined in their PDFs (D-066, D-067) | Grade-dependent terms are underwriter checks; Falcon results show its whole rate table |
 | Citizens' "total relationship" is the requested amount | We don't ask about an applicant's other debt with each lender (D-069) | An applicant with existing Citizens debt can pass a tier the bank would decline |
+| One operator manages every business; no sign-in or per-business accounts | The brief asks for matching, not onboarding; the business portal mirrors the lender portal (D-073) | Anyone who can open the app sees every business |
+| Only core questions up front; extended questions offered afterwards, ranked | A long form loses applicants, and most extended questions matter to one lender (D-080) | A first check often says "Needs more information" until the top one or two questions are answered |
+| One guarantor per business | Most deals in the sample policies have one owner-guarantor (D-081) | Citizens' "every 10%+ owner guarantees" is read as "has a guarantor" |
+| Re-checks on publish go by field, not by threshold | Simple to show correct: any request with an answer for a field the changed rules read is re-checked (D-084) | Raising a FICO minimum by 10 points re-checks every request, not just those near the old limit |
+| The demo seed and the end-to-end test run the `underwrite` steps in-process | Neither needs a Hatchet engine; the steps are the same code (D-091) | Hatchet's retries and concurrency are shown in the dashboard, not in those runs |
 | Per-lender fan-out even though one evaluation takes milliseconds | Demonstrates Hatchet parallelism and retries as the brief asks, and isolates failures per lender (D-004) | The retries mainly protect the database reads and writes around the pure engine |
 
 ## 3. What we would add with more time
@@ -69,6 +74,13 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 - Authentication and per-reviewer audit on the API (who approved, edited or published what).
 - Learn fit-score weights from funded-deal outcomes. The current score measures policy fit, not the probability of approval.
 - Support multiple guarantors per application (evaluating minimum FICO and union of derogatory items across owners with 10%+ equity, as Citizens requires).
+- "How do I qualify" plans: for a lender that says no, the smallest change that would make it yes (a lower amount, a shorter term, a newer machine).
+- Counter-offers: where a lender's limit is the only failure, offer the largest amount or longest term it would approve.
+- Let lenders see the loan requests that match them, with sign-in and a consent step for businesses.
+- A test bench before publishing: check a draft policy against saved requests and show whose answers would change.
+- Threshold-range re-checks: when a minimum moves from 700 to 710, re-check only requests with scores from 700 to 709 (D-084).
+- A per-rule outcome cache keyed by the rule's content and the answers it reads, so a re-check skips rules that didn't change.
+- A knockout index: lender-wide hard limits (amount, states, industries) stored at publish time, so a database query drops clear rejections before any rules are loaded. Worth it at hundreds of lenders; at 5, a check takes under a millisecond.
 
 ## 4. Decision log
 
@@ -83,6 +95,35 @@ Newest first. Each entry uses this format:
 - **Consequences:** what it makes easy or hard; follow-ups.
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
+
+### D-091 — Three demo businesses, checked by the real `underwrite` steps run in-process  (2026-11-29)
+- **Area:** data / workflow / process
+- **Decision:**
+  - **`pnpm db:seed` ends with `pnpm seed:demo`.** It adds three made-up businesses, each with a submitted loan request checked against every published lender. Each one tells a different story:
+    - **Rivera Excavation** is eligible at 4 lenders. Advantage+ says no on amount.
+    - **Cedar Landscaping** has no PayNet score, so Apex and Falcon need more information.
+    - **Harbor Auto Repair** has a FICO of 600 and is not eligible at 4 lenders.
+  - **The demo businesses answer the extended questions lenders check most** (home ownership, years at the address, industry experience), so the demo isn't all "Needs more information".
+  - **Harbor stays eligible at Citizens' Tier 3.** The policy says deals "that don't fit in the above tiers will be considered with full financials" and sets no credit-score minimum for that tier (D-069). The demo shows that as it is, instead of changing the business to hide it.
+  - **`runUnderwriteInline`** runs the four `underwrite` steps in-process: validate, derive, evaluate (children in parallel, without retries) and rank and persist. Like the workflow's failure handler, it marks the run failed with its message. The demo seed and the end-to-end API test both use it, so neither needs a Hatchet engine.
+  - **Seeding again leaves an existing business alone,** matched by name.
+  - **The demo seed is imported from `@lender-match/workflows/demo`,** which doesn't load the Hatchet client.
+  - **The end-to-end test** (`apps/api/src/__tests__/app.db.test.ts`) runs, over HTTP: create a business → create a request → submit → run status → ranked results → answer PayNet → scoped re-check → withdraw.
+- **Alternatives considered:**
+  - writing match results straight into the database (they could drift from what the engine says);
+  - requiring Hatchet for seeding;
+  - a FICO 600 business with a loan over $1,000,000, so that Citizens' Tier 3 also says no.
+- **Why:** A reviewer opening the business portal after `pnpm db:seed` should see all three outcomes at once. Running the real steps means the demo can't show a result the engine wouldn't give.
+- **Consequences:** Hatchet's retries and concurrency are shown in the dashboard (`pnpm dev`, then Check lenders), not by the seed. If a seed policy changes, the demo test says which story broke.
+- **Source:** the step functions in `packages/workflows/src/underwrite/steps.ts`; `citizens_bank.md` p2 (Tier 3).
+
+### D-090 — A PayNet score is at most 800  (2026-11-29)
+- **Area:** data / ui / api
+- **Decision:** `credit.paynet` accepts whole numbers from 0 to 800. The form and the API say "Enter a number from 0 to 800." Supersedes D-089's "PayNet keeps only "0 or more"".
+- **Alternatives considered:** no maximum (D-089); a 500–800 range.
+- **Why:** user direction: the PayNet MasterScore tops out at 800 in the USA. A higher number is a typing mistake, and catching it stops a lender passing on a score that can't exist. The lowest published score isn't settled, so the minimum stays 0.
+- **Consequences:** existing databases pick up the limit on the next `pnpm db:seed`. Every PayNet minimum in the seed policies (660–685) is inside the range.
+- **Source:** user direction; `packages/db/seed-data/field-definitions.json` (`credit.paynet`).
 
 ### D-089 — Answers are checked before saving, and a check that stops on missing answers links to where they go  (2026-11-29)
 - **Area:** ui / api / data
