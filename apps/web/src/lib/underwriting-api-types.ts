@@ -1,0 +1,88 @@
+/** Underwriting run, match result, and follow-up API shapes for the business portal. */
+import type { CriterionResult, InfoNote, PendingProgram, ProgramRef, UnmappedNote } from '@lender-match/core';
+import type { Field } from './api-types';
+
+export type UnderwritingStatus = 'queued' | 'validating' | 'evaluating' | 'completed' | 'failed' | 'cancelled';
+export type MatchResultStatus = 'eligible' | 'needs_info' | 'ineligible' | 'error';
+
+export type UnderwritingRun = {
+  id: string;
+  applicationId: string;
+  kind: 'submit' | 'follow_up' | 'recheck';
+  status: UnderwritingStatus;
+  totalLenders: number;
+  completedLenders: number;
+  asOf: string;
+  hatchetRunId: string | null;
+  error: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  createdAt: string;
+};
+
+export type EarlierResult = {
+  runId: string;
+  runKind: UnderwritingRun['kind'];
+  runAsOf: string;
+  policyVersionId: string;
+  policyPublishedAt: string | null;
+  status: MatchResultStatus;
+  eligible: boolean;
+  summary: string;
+  bestConfirmed: ProgramRef | null;
+  pendingBetter: PendingProgram | null;
+  fitScore: number;
+  provisional: boolean;
+  createdAt: string;
+};
+
+export type LenderResult = {
+  id: string;
+  runId: string;
+  lenderId: string;
+  lenderName: string;
+  lenderSlug: string;
+  policyVersionId: string;
+  status: MatchResultStatus;
+  eligible: boolean;
+  summary: string;
+  bestConfirmed: ProgramRef | null;
+  pendingBetter: PendingProgram | null;
+  fitScore: number;
+  provisional: boolean;
+  criteria: CriterionResult[];
+  missingFields: string[];
+  alsoAsks: InfoNote[];
+  alsoNoted: UnmappedNote[];
+  carriedFromVersionId: string | null;
+  error: string | null;
+  runKind: UnderwritingRun['kind'];
+  runAsOf: string;
+  policyPublishedAt: string | null;
+  updatedAfterPolicyChange: boolean;
+  earlierResults: EarlierResult[];
+};
+
+export type NextQuestionItem = {
+  field: string;
+  score: number;
+  lendersAffected: number;
+  lenderIds: string[];
+  reason: string;
+  definition: Field | null;
+};
+
+export type ApplicationResults = {
+  applicationId: string;
+  businessId: string;
+  status: 'draft' | 'submitted' | 'withdrawn';
+  latestRun: UnderwritingRun | null;
+  results: LenderResult[];
+  nextQuestions: NextQuestionItem[];
+};
+
+export type LenderFollowUpResponse = {
+  lenderId: string;
+  lenderName: string;
+  questions: { field: string; unlocksProgram: string; unlocksRank: number; hard: boolean; definition: Field | null }[];
+};

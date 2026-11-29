@@ -33,14 +33,14 @@ export type DocumentStatus = { id: string; filename: string; lenderName: string 
 export type Started = { documentId: string; extractionRunId: string; duplicateDocument: boolean };
 export type * from './api-types';
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, init);
   if (res.ok) return (res.status === 204 ? null : await res.json()) as T;
   const body = (await res.json().catch(() => null)) as { error?: ApiErrorBody } | null;
   throw new ApiError(res.status, body?.error ?? { code: 'network', message: `The server answered ${res.status}.` });
 }
 
-const json = (method: string, body?: unknown): RequestInit => ({
+export const json = (method: string, body?: unknown): RequestInit => ({
   method,
   ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
 });
