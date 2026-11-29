@@ -13,6 +13,14 @@ const field = (key: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
+describe('loadStartingData', () => {
+  it('limits credit scores to their published ranges: FICO 300–850 and PayNet up to 800', () => {
+    const validation = (key: string) => loadStartingData().fields.find((f) => f.value.key === key)!.value.validation;
+    expect(validation('guarantor.fico')).toMatchObject({ min: 300, max: 850 });
+    expect(validation('credit.paynet')).toMatchObject({ min: 0, max: 800 });
+  });
+});
+
 describe('parseStartingData', () => {
   it('splits sources off and applies schema defaults', () => {
     const data = parseStartingData({

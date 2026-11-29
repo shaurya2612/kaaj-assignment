@@ -107,6 +107,30 @@ curl -s -X PATCH localhost:3001/applications/<application> \
   -H 'content-type: application/json' \
   -d '{"answers":{"loan.term_months":48}}'
 
-# 4. Withdraw when no longer needed
+# 4. Check lenders: returns at once; the worker checks every published lender in parallel
+curl -s -X POST localhost:3001/applications/<application>/submit
+# → 202 {"runId":"<run>","hatchetRunId":"…"}
+# A request with a required answer missing fails at once: the run's error says
+# "2 answers are missing: A and B. Answer them, then check lenders again."
+
+# 5. Follow progress: queued → validating → evaluating → completed
+curl -s localhost:3001/runs/<run>
+# → {"status":"evaluating","completedLenders":3,"totalLenders":5,…}
+
+# 6. Read the ranked results and the questions worth answering next
+curl -s localhost:3001/applications/<application>/results
+# → {"results":[{"lenderName":"Stearns Bank","status":"eligible","eligible":true,"bestConfirmed":{"name":"Tier 3",…},
+#      "pendingBetter":null,"fitScore":41,"criteria":[{"outcome":"pass","message":"…","source":{"page":1,"quote":"…"}},…]},…],
+#    "nextQuestions":[{"field":"credit.paynet","reason":"Could change 2 lenders' answers",…}],…}
+
+# 7. Answer a follow-up question: re-checks only the lenders that read it
+curl -s -X POST localhost:3001/applications/<application>/answers \
+  -H 'content-type: application/json' \
+  -d '{"answers":{"credit.paynet":700}}'
+# → 202 {"savedKeys":["credit.paynet"],"affectedLenderIds":[…],"runId":"<run>","hatchetRunId":"…"}
+
+# 8. Withdraw when no longer needed: policy updates stop re-checking it
 curl -s -X POST localhost:3001/applications/<application>/withdraw
 ```
+
+`apps/api/src/__tests__/app.db.test.ts` runs this walk-through end to end against the test database, with the `underwrite` steps run in-process in place of Hatchet (D-091).

@@ -13,6 +13,12 @@ describe('answerProblem', () => {
     expect(answerProblem(fico, 850, today)).toBeNull();
   });
 
+  it('keeps a PayNet score within 0 to 800', () => {
+    const paynet = num({ min: 0, max: 800, integer: true });
+    expect(answerProblem(paynet, 801, today)).toBe('Enter a number from 0 to 800.');
+    expect(answerProblem(paynet, 800, today)).toBeNull();
+  });
+
   it('never accepts a negative number or amount, even when a field sets no minimum', () => {
     expect(answerProblem(num(null), -1, today)).toBe('Enter a number of 0 or more.');
     expect(answerProblem(num({ min: 1 }, 'currency'), 0, today)).toBe('Enter an amount of at least $1.');

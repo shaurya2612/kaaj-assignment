@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach } from 'vitest';
 import { useTestDb } from '../../../packages/db/test/helpers';
 import { memoryStorage } from '../../../packages/ingestion/test/helpers';
 import { buildApp, type App } from '../src/app';
-import type { IngestInput, RecheckLenderInput, UnderwriteInput } from '@lender-match/workflows';
+import { createUnderwriteDeps, runUnderwriteInline, type IngestInput, type RecheckLenderInput, type UnderwriteInput } from '@lender-match/workflows';
 import type { FieldReview } from '@lender-match/ingestion';
 import type { FieldReviewer } from '../src/services/field-reviewer';
 
@@ -39,8 +39,11 @@ export const draftPolicy = (): PolicyInput => ({
   unmapped: [{ source: { page: 1, quote: 'Homeowners only.' }, reason: 'no field', kind: 'field', term: 'homeownership' }],
 });
 
-/** The app on the test database, with the starting catalog seeded and every workflow start recorded. */
-export function useApi() {
+/**
+ * The app on the test database, with the starting catalog seeded and every workflow start recorded.
+ * With `underwrite: 'inline'`, starting `underwrite` also runs its real steps in-process (no Hatchet engine).
+ */
+export function useApi(options: { underwrite?: 'record' | 'inline' } = {}) {
   const db = useTestDb();
   const started: IngestInput[] = [];
   const underwriteStarted: UnderwriteInput[] = [];
@@ -65,6 +68,7 @@ export function useApi() {
       },
       triggerUnderwrite: async (input) => {
         underwriteStarted.push(input);
+        if (options.underwrite === 'inline') await runUnderwriteInline(createUnderwriteDeps(db), input);
         return `hatchet-uw-${underwriteStarted.length}`;
       },
       triggerRecheck: async (input) => {

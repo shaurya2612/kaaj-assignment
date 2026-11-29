@@ -2,7 +2,11 @@
 
 Turns equipment-finance lender credit policies (PDFs) into structured, editable rules, then matches loan applications against them. Design decisions are in [DECISIONS.md](DECISIONS.md).
 
-**What works today:** upload a lender's PDF, watch it being read, review the draft rules beside the PDF (fix them, decide on sentences that need a new question, approve in bulk), publish it as a version, and compare versions. The 5 sample lenders are reviewed and committed as seed data. **Next:** the application form and the matching engine, which read only published policies (D-056).
+The web app has three areas (D-073):
+
+- **`/`**, a landing page: what the platform does and how, with a button into each portal.
+- **`/lenders`**, the lender portal: upload a lender's PDF, watch it being read, review the draft rules beside the PDF (fix them, decide on sentences that need a new question, approve in bulk), publish it as a version, and compare versions. The 5 sample lenders are reviewed and committed as seed data.
+- **`/businesses`**, the business portal: one operator manages many businesses. Add a business with only the core questions, start a loan request, and click **Check lenders**. Every published lender is checked in parallel on Hatchet. Each one says **Eligible**, **Needs more information** or **Not eligible**, with its best program, a fit score from 0 to 100, and one plain sentence per criterion beside the lender's own words. Further questions are offered by how many lenders' answers they could change. Answering one re-checks only the lenders that read it. When a lender publishes a new policy, the open loan requests it affects are re-checked automatically.
 
 ## Prerequisites
 
@@ -18,7 +22,7 @@ cp .env.example .env
 pnpm infra:up        # Postgres 16 (with pgvector) + Hatchet Lite, waits until both are healthy
 pnpm hatchet:token   # creates a Hatchet API token and writes it into .env
 pnpm db:migrate      # applies database migrations
-pnpm db:seed         # loads the field catalog, taxonomies, search vectors and the 5 reviewed lender policies
+pnpm db:seed         # loads the field catalog, taxonomies, search vectors, the 5 reviewed lender policies and 3 demo businesses
 pnpm check           # lint + typecheck + tests (database tests need infra:up)
 pnpm dev             # the API, the worker and the web app; open http://localhost:5173
 ```
@@ -38,19 +42,37 @@ Stop everything with `pnpm infra:down`. Add `-v` to `docker compose down` to als
 ## Architecture
 
 ```
-  Web app (React)  ──/api──▶  API (Fastify)  ──▶  Postgres (policies, versions, fields, runs)
-                                   │  upload                      ▲
-                                   ▼                              │
-                         Hatchet: ingest-policy  ──▶  Worker  ────┘
-                         extract-text → llm-extract → validate → read-back → save-draft
+  Web app (React)  ──/api──▶  API (Fastify)  ──▶  Postgres (policies, versions, fields, businesses, runs, results)
+   /lenders                        │ upload · submit · publish        ▲
+   /businesses                     ▼                                  │
+                         Hatchet ─────────────────────▶  Worker  ─────┘
+                         ingest-policy:   extract-text → llm-extract → validate → read-back → save-draft
+                         underwrite:      validate-application → derive-features → evaluate-lenders
+                                          (one evaluate-lender child per lender, retried) → rank-and-persist
+                         recheck-lender:  on publish, diff the policy → re-check only the affected requests
                                                   │
-                                                  └──▶ OpenAI (the only LLM calls; matching never uses one)
+                                                  └──▶ OpenAI (only ingest-policy calls it; matching never does)
 ```
 
 - **Policy model** (`packages/core`): a policy is ranked **programs** plus **rules**. Each rule is one typed check (`min`, `max`, `in`, `lookup`, `expression`…) on a field from the catalog, with a strictness (required, preferred, documents, pricing, underwriter review), an optional condition in JSONLogic, and the sentence it was read from (D-009, D-011, D-026, D-029).
 - **Reading a PDF** (`packages/ingestion`, run as the `ingest-policy` Hatchet workflow, D-049): page text is extracted, then one model call reads the whole PDF, using lookup tools to find field keys and taxonomy codes (D-036). Code then validates the result, runs checks on every rule (is its number in its quote? does its field exist?), and asks the model to read each rule back (D-044, D-047). Every step retries on its own and is safe to run twice.
 - **Review and publishing** (`apps/web`, `apps/api`): drafts are edited in place; publishing archives the previous version (D-010, D-050). Nothing in a draft changes what anyone else sees until it's published (D-056).
+- **Matching** (`packages/core/src/matching/`, pure and deterministic, D-018): features such as years in business, equipment age and the comparable-credit ratio are derived once per check. Each rule then gives pass, fail, can't tell yet (a missing answer), not applicable or info (documents and pricing never decide anything). Each kind of check is its own file in one operator registry, so a new one is a file plus a test (D-076). A program with a hard fail is out, and one with a hard "can't tell yet" is pending. A lender is **eligible** when a program is confirmed, and a better pending program is shown beside it ("Tier 1 if you confirm the PayNet score", D-078). The fit score is 50 for headroom over each threshold, 30 for program position and 20 for preferred rules met (D-079).
+- **Checking lenders** (`underwrite` on Hatchet, D-083): one parallel child per lender, retried 3 times. A lender that still fails shows "Try again" without holding up the others. A new check cancels one in progress. Follow-up answers start a check scoped to the lenders that read them, and `recheck-lender` re-checks requests when a lender publishes, using the policy diff (D-084).
+- **Questions** (D-080, D-088): the forms ask only core questions, and the API and the forms check answers with the same rules (D-089). Extended questions are offered later, ranked: before a check, by how many lenders ask them; after one, by how many lenders' answers they could change.
 - **Seed data** (`packages/db/seed-data/`): the field catalog, the industry and equipment taxonomies, and the 5 reviewed lender policies, so a fresh clone works without the PDFs or an OpenAI key (D-023, D-063).
+
+## Demo data
+
+`pnpm db:seed` ends with `pnpm seed:demo`, which adds three made-up businesses, each with a loan request already checked against the 5 lenders (D-091):
+
+| Business | What it shows |
+|---|---|
+| Rivera Excavation | Eligible at 4 lenders. Advantage+ says no: its maximum is $75,000, and the request is $120,000 |
+| Cedar Landscaping | No PayNet score: Apex and Falcon need more information, and PayNet tops "Answer more questions". Answering it decides both |
+| Harbor Auto Repair | Credit score 600: not eligible at 4 lenders, with reasons. Citizens' Tier 3, which sets no credit-score minimum and asks for full financials, stays open |
+
+The check runs the same `underwrite` steps in-process, so seeding doesn't need Hatchet. Seeding again leaves existing businesses alone.
 
 ## API
 
@@ -91,12 +113,12 @@ Most of the missing recall is rules the reviewer added: Citizens' seven term tab
 apps/
   api/          Fastify HTTP API: routes only
   worker/       Hatchet worker process
-  web/          React app for reviewers (Vite, Tailwind, shadcn/ui)
+  web/          React app: landing page, lender portal, business portal (Vite, Tailwind, shadcn/ui)
 packages/
-  core/         Policy schema and the pure matching engine, with no I/O
+  core/         Policy schema, answer rules and the pure matching engine, with no I/O
   ingestion/    PDF → draft policy; the only module that calls an LLM
   db/           Drizzle schema, migrations, seeds
-  workflows/    Hatchet workflow definitions
+  workflows/    Hatchet workflows (ingest-policy, underwrite, recheck-lender) and the demo seed
 docker/                Container init scripts
 .data/                 Local only, gitignored: lender PDFs and their extracted text
 ```
@@ -119,7 +141,8 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 | `pnpm test` / `pnpm test:watch` | Vitest: unit tests, plus database tests against a throwaway `lender_match_test` database that's recreated and migrated on every run |
 | `pnpm db:generate` | Generate a migration after changing `packages/db/src/schema/` |
 | `pnpm db:migrate` | Apply migrations to the app database |
-| `pnpm db:seed` | Load the field catalog, taxonomies and committed search vectors, then publish the 5 reviewed lender policies, all from `packages/db/seed-data/` (no OpenAI key needed). Seeding again changes nothing unless a seed file changed |
+| `pnpm db:seed` | Load the field catalog, taxonomies and committed search vectors, then publish the 5 reviewed lender policies, all from `packages/db/seed-data/` (no OpenAI key needed), then run `seed:demo`. Seeding again changes nothing unless a seed file changed |
+| `pnpm seed:demo` | Add the 3 demo businesses and check their loan requests against every published lender, in-process (no Hatchet needed). Businesses that already exist are left alone |
 | `pnpm db:export-lender <slug> <guideline-file.md>` | Write a lender's published policy to `packages/db/seed-data/lenders/<slug>.json`, after reviewing it in the app (D-063) |
 | `pnpm seed:embed` | Regenerate `packages/db/seed-data/embeddings.json` after changing seed labels, descriptions, synonyms or questions (needs `OPENAI_API_KEY`; a test fails until it's run) |
 | `pnpm extract <file.pdf> [--expected key.json]` | Extract one policy end to end, outside Hatchet: store the PDF, run the model with lookup tools, check the result, save it under `.data/extractions/`, and score it against an answer key if given. Options: `--lender`, `--model`, `--effort` |
