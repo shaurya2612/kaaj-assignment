@@ -2,6 +2,8 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderApp, stubApi } from '../../../../test/render';
+import { diffApi } from '../../../../test/diff';
+import { LENDERS } from '../../../../test/lenders';
 import { reviewApi, VERSION } from '../../../../test/version';
 import { ReviewPage } from '../review-page';
 
@@ -31,13 +33,23 @@ describe('ReviewPage', () => {
     expect(screen.getByText('Unclear')).toBeInTheDocument();
   });
 
-  it('opens a published version read-only, on its requirements', async () => {
-    stubApi(reviewApi({ ...VERSION, status: 'published', unmapped: [] }));
+  it('shows a draft’s changes since the published version, and links back to the lender', async () => {
+    stubApi({ ...reviewApi(), ...diffApi() });
+    open();
+    expect(await screen.findByRole('link', { name: 'All versions of Cedar Medical Finance' })).toHaveAttribute('href', '/lenders/l1');
+    await userEvent.click(await screen.findByRole('tab', { name: 'What changed 5' }));
+    expect(await screen.findByRole('heading', { name: 'Policy rules changed 1' })).toBeInTheDocument();
+  });
+
+  it('opens a published version read-only, on its requirements, with the way into a new draft', async () => {
+    stubApi({ ...reviewApi({ ...VERSION, status: 'published', unmapped: [] }), 'GET /lenders': [{ ...LENDERS[1]!, id: 'l1' }] });
     open();
     expect(await screen.findByText('Published')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: /Policy rules/, selected: true })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /What changed/ })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Continue draft 3' })).toBeInTheDocument();
   });
 
   it('says so in words when the draft can’t be loaded', async () => {

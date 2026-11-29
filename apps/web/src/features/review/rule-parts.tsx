@@ -16,6 +16,9 @@ const STATUS: Record<ReviewStatus | 'added', { label: string; tone: string }> = 
   added: { label: 'Added by you', tone: 'bg-success-soft text-primary' },
 };
 
+/** Each review status in words, for filters. */
+export const STATUS_LABEL = Object.fromEntries(Object.entries(STATUS).filter(([k]) => k !== 'added').map(([k, v]) => [k, v.label])) as Record<ReviewStatus, string>;
+
 export function ReviewBadge({ status }: { status: ReviewStatus | 'added' }) {
   return (
     <Badge variant="secondary" className={cn('shrink-0', STATUS[status].tone)}>

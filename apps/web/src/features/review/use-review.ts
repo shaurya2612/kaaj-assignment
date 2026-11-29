@@ -1,6 +1,6 @@
 /**
  * Data for the review screen: the field catalog (loaded once, kept for the session) and the actions a
- * reviewer takes on a draft. Every action refreshes the draft, and failures are told in plain words.
+ * reviewer takes on a draft. Every action refreshes the draft and its changes since the published version, and failures are told in plain words.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
@@ -22,7 +22,8 @@ export function useCatalog(versionId?: string) {
 
 export function useReviewActions(versionId: string) {
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['version', versionId] });
+  const refresh = () =>
+    Promise.all([queryClient.invalidateQueries({ queryKey: ['version', versionId] }), queryClient.invalidateQueries({ queryKey: ['diff', versionId] })]);
   const onError = (err: unknown) => toast.error(friendlyError(err));
 
   const updateRule = useMutation({

@@ -1,5 +1,5 @@
 /** Shapes the review screens read from the API (D-050). Rules use the core rule shape plus a row id. */
-import type { FieldDefinition, Rule } from '@lender-match/core';
+import type { FieldDefinition, PolicyDiff, Rule } from '@lender-match/core';
 
 export type ReviewStatus = Rule['reviewStatus'];
 /**
@@ -65,3 +65,17 @@ export type FieldReview = {
   duplicateOf: { key: string; label: string; question: string } | null;
   suggestion: { label: string; question: string } | null;
 };
+
+/** One version in a lender's history. */
+export type VersionSummary = {
+  id: string;
+  versionNo: number;
+  status: Version['status'];
+  changeNote: string | null;
+  sourceDocumentId: string | null;
+  publishedAt: string | null;
+  createdAt: string;
+};
+export type LenderSummary = { id: string; slug: string; name: string; publishedVersion: VersionSummary | null; versions: VersionSummary[] };
+
+export type VersionDiff = { publishedVersionId: string | null; diff: PolicyDiff | null };

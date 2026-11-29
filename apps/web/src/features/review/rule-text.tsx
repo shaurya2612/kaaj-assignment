@@ -10,7 +10,7 @@ import type { RenderVocabulary } from '@lender-match/core/browser';
 import { cn } from '@/lib/utils';
 import { HINTS, SectionLabel } from './labels';
 
-const SEVERITY: Record<Rule['severity'], { label: string; meaning: string; tone: string }> = {
+export const SEVERITY: Record<Rule['severity'], { label: string; meaning: string; tone: string }> = {
   hard: { label: 'Required', meaning: 'An application that doesn’t meet this isn’t eligible for this lender.', tone: 'bg-primary text-primary-foreground' },
   soft: { label: 'Preferred', meaning: 'Not meeting this lowers the fit score, but doesn’t rule the application out.', tone: 'border-primary/40 text-primary' },
   doc_requirement: { label: 'Documents', meaning: 'Documents to collect from the applicant. Never rules an application out.', tone: 'bg-secondary text-secondary-foreground' },

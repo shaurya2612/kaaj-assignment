@@ -3,7 +3,7 @@
  * call throws an ApiError carrying the API's error code, message and field problems (D-050).
  */
 
-import type { Field, FieldReview, ReviewRule, Resolution, Taxonomy, Version } from './api-types';
+import type { Field, FieldReview, LenderSummary, ReviewRule, Resolution, Taxonomy, Version, VersionDiff } from './api-types';
 
 export type ApiErrorBody = { code: string; message: string; fields?: { path: string; message: string }[] };
 
@@ -18,7 +18,7 @@ export class ApiError extends Error {
 
 export type RunStatus = 'queued' | 'extracting' | 'validating' | 'pending_review' | 'failed';
 
-export type Lender = { id: string; slug: string; name: string; publishedVersion: { versionNo: number } | null; versions: { id: string }[] };
+export type Lender = LenderSummary;
 export type RecentDocument = { id: string; filename: string; lenderName: string | null; pageCount: number | null; status: RunStatus; lastRunAt: string };
 export type Run = {
   id: string;
@@ -68,6 +68,10 @@ export const api = {
   /** Checks a new question for a sentence and saves it if it passes (D-055). */
   addQuestion: (clauseId: string, field: Record<string, unknown>, useAnyway = false) =>
     request<{ field: Field | null; review: FieldReview }>(`/unmapped/${clauseId}/new-field`, json('POST', { field, useAnyway })),
+  /** What changed compared with the lender's published version (D-048); `diff` is null when there's nothing to compare with. */
+  diff: (versionId: string) => request<VersionDiff>(`/versions/${versionId}/diff`),
+  /** Copies a version into a new draft: how a published policy is changed (D-010). */
+  cloneVersion: (versionId: string) => request<{ policyVersionId: string; versionNo: number }>(`/versions/${versionId}/clone`, json('POST')),
   publish: (versionId: string) => request<{ archivedVersionId: string | null }>(`/versions/${versionId}/publish`, json('POST')),
   /** The stored PDF, opened at a page by the browser's own viewer, fitted to width without the sidebar. */
   documentFileUrl: (documentId: string, page = 1) => `/api/documents/${documentId}/file#page=${page}&navpanes=0&view=FitH`,

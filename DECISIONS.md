@@ -81,6 +81,44 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-061 — Filters and bulk review on the policy rules  (2026-11-29)
+- **Area:** ui
+- **Decision:** The Policy rules tab gets a **Filters** dialog, a checkbox on each rule, and a bulk action bar. The quick tabs (All, Flagged by checks, Not reviewed yet) stay.
+  - **Filters:** program ("For every deal" or each program), how strict, review status, and checks ("Flagged by checks" or "No flags"; the reading's own notes don't count as flags). Ticks within a group widen; groups and the quick tab narrow together. Each choice shows how many rules it has, the Filters button shows how many choices are set, and "Clear filters" resets them. Program groups with nothing shown are hidden while the list is narrowed.
+  - **Selecting:** each rule on a draft has a checkbox; **Select all N shown** selects exactly what the tab and filters show. Only shown rules count as selected, so changing a filter drops hidden rules from the selection, and a bulk action never touches a rule the reviewer can't see.
+  - **Bulk actions:** the bar offers an action only when every selected rule allows it on its own card: Approve (not reviewed), Undo approval (approved), Reject (anything not rejected), Undo reject (rejected). One function decides this for both the card and the bar. With nothing in common, the bar says so. Each rule is changed with the same request its card sends; the result says how many went through and how many didn't.
+  - **The common case:** approving every rule the checks didn't flag is Not reviewed yet → Filters: No flags → Select all → Approve.
+- **Alternatives considered:**
+  - an "Approve all unflagged" button;
+  - offering every action and skipping rules it doesn't apply to;
+  - a bulk API route in one transaction.
+- **Why:**
+  - **User direction:** reviewers want to approve the unflagged rules quickly, and to narrow by program.
+  - **Filters, not a special button:** the same steps cover other cases, such as rejecting a program's rules.
+  - **Only common actions:** a bulk action then means exactly what clicking it on each card would mean, with no rules silently skipped.
+  - **One request per rule:** it reuses the per-rule route and its checks (D-050). Drafts have tens of rules, not thousands.
+- **Consequences:** A bulk action isn't atomic. If some requests fail, the others stay saved, and the reviewer is told how many failed. Filters reset when the page is reloaded.
+- **Source:** user direction
+
+### D-060 — The lenders pages, one draft at a time, and "What changed" on a draft  (2026-11-29)
+- **Area:** ui
+- **Decision:** The web app gets a **Lenders** section (`/lenders`, `/lenders/:id`), and the review page gets a **What changed** tab. Both use routes that already exist (`GET /lenders`, `GET /versions/:id/diff`, `POST /versions/:id/clone`).
+  - **Lenders list:** each lender with the version used for matching, how many versions it has, and an amber "Draft N to review" when a draft is waiting.
+  - **Lender page:** where the policy stands in one sentence, and the version history, newest first. Each version opens on the review page: drafts to review, published and replaced versions read-only (D-053). Statuses are said in words: "Used for matching", "Replaced", "Draft in review", and "Old draft, never published" for a draft older than the published version.
+  - **One draft at a time:** the main button is **Continue draft N** when a draft newer than the published version exists, and **Edit as new draft** otherwise. Edit as new draft copies the published version (D-010) and opens the copy. The same button is on the review page of a published or replaced version.
+  - **A draft older than the published version** is a leftover from before that publish, so it doesn't count as the draft in progress and doesn't block a new one.
+  - **What changed:** on drafts only. It shows the D-048 comparison with the published version: policy rules added, changed (what changed in words, then the rule before and now) and removed, then programs added, removed and changed. The tab shows the number of changes. It says when nothing changed, and when there is no published version to compare with. Every edit to the draft refreshes it.
+  - **Navigation:** the top bar has **Upload** (was "Policies") and **Lenders**. The review page's back link goes to the lender's page instead of the uploads list.
+- **Alternatives considered:**
+  - always cloning on Edit as new draft, allowing several drafts at once;
+  - blocking a second draft in the API;
+  - showing the diff as a side-by-side text comparison.
+- **Why:**
+  - **One draft at a time:** two drafts of the same lender would each be compared with the same published version, and publishing one would silently replace the other's base. Steering reviewers to the open draft avoids that without an API rule that would also block re-uploads (D-051), which create drafts too.
+  - **Rule by rule, in words:** a re-issued guide usually changes a few thresholds (D-048). Reviewers aren't technical (D-052), so changes are policy rules in the same sentences as everywhere else, never JSON.
+- **Consequences:** The API still allows several drafts, and a re-upload while a draft is open creates another one. The lender page then shows the newest as "Draft in review" and older drafts as old drafts, never published. Program changes show rank and conditions in words, not as a diff of the condition's parts.
+- **Source:** user direction (lenders list, version history, Edit as new draft, diff view)
+
 ### D-059 — Reviewers can add a policy rule that has no sentence in the PDF  (2026-11-29)
 - **Area:** ui / api / data
 - **Decision:** Amends D-053, where new rules could only come from deciding on a sentence. The Policy rules tab has an **Add a policy rule** button for rules the lender gave outside the PDF, such as an email or a call.

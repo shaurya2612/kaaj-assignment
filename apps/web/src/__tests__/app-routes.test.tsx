@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { stubApi } from '../../test/render';
+import { LENDERS } from '../../test/lenders';
 import { reviewApi } from '../../test/version';
 import { AppRoutes } from '../app-routes';
 
@@ -26,5 +27,17 @@ describe('AppRoutes', () => {
     stubApi(reviewApi());
     at('/versions/v1');
     expect(await screen.findByRole('heading', { name: 'Cedar Medical Finance' })).toBeInTheDocument();
+  });
+
+  it('opens the lenders list and a lender’s page', async () => {
+    stubApi({ 'GET /lenders': LENDERS });
+    at('/lenders');
+    expect(await screen.findByRole('heading', { name: 'Lenders' })).toBeInTheDocument();
+  });
+
+  it('opens one lender', async () => {
+    stubApi({ 'GET /lenders': LENDERS });
+    at('/lenders/l1');
+    expect(await screen.findByRole('heading', { name: 'Harbor Point Leasing' })).toBeInTheDocument();
   });
 });

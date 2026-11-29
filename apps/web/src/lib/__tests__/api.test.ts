@@ -43,6 +43,12 @@ describe('api', () => {
     expect(calls[0]!.init!.body).toBe('{"field":{"key":"loan.x"},"useAnyway":true}');
   });
 
+  it('copies a version into a new draft, and compares a draft with the published version', async () => {
+    stubApi({ 'POST /versions/v1/clone': { policyVersionId: 'v2', versionNo: 2 }, 'GET /versions/v1/diff': { diff: null } });
+    expect(await api.cloneVersion('v1')).toEqual({ policyVersionId: 'v2', versionNo: 2 });
+    expect(await api.diff('v1')).toEqual({ diff: null });
+  });
+
   it('asks for a draft’s own provisional questions with the active ones (D-056)', async () => {
     const calls = stubApi({ 'GET /field-definitions?versionId=v1': [], 'GET /field-definitions': [] });
     await api.fields('v1');

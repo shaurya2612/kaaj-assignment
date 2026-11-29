@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { buildCatalog } from '@/lib/catalog';
 import { FIELDS, TAXONOMY } from '../../../../test/catalog';
-import { FlagList, hasProblem, needsLook, ReviewBadge } from '../rule-parts';
+import { FlagList, hasProblem, needsLook, ReviewBadge, STATUS_LABEL } from '../rule-parts';
 
 const catalog = buildCatalog(FIELDS, TAXONOMY);
 
@@ -37,6 +37,12 @@ describe('FlagList', () => {
   it('shows nothing without flags', () => {
     const { container } = render(<FlagList flags={[]} catalog={catalog} />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('STATUS_LABEL', () => {
+  it('names each review status in words', () => {
+    expect(STATUS_LABEL).toEqual({ pending: 'Not reviewed', approved: 'Approved', edited: 'Edited', rejected: 'Rejected' });
   });
 });
 

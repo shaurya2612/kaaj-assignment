@@ -1,21 +1,24 @@
 /**
- * The policy rules, grouped as the lender writes them: those for every deal first, then each program
- * in order with when it applies. Unreviewed ones the checks question come first within a group, the
- * reviewer can narrow the list to what still needs them, and can add a rule of their own (D-059).
+ * The policy rules, grouped as the lender writes them (RuleGroups). Unreviewed ones the checks question
+ * come first within a group. The quick tabs and the Filters dialog narrow the list together, and the
+ * reviewer can select what's shown and act on it at once (D-061), or add a rule of their own (D-059).
  */
-import { renderCondition } from '@lender-match/core/browser';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { Program, ReviewRule } from '@/lib/api-types';
 import type { Catalog } from '@/lib/catalog';
 import { AddRuleButton } from './add-rule-button';
+import { BulkBar } from './bulk-bar';
 import { TabIntro } from './labels';
-import { PageLink } from './pdf-pane';
-import { RuleCard } from './rule-card';
+import { RuleFilterDialog } from './rule-filter-dialog';
+import { filterCount, matchesFilters, NO_FILTERS, type RuleFilters } from './rule-filters';
+import { RuleGroups } from './rule-groups';
 import { needsLook } from './rule-parts';
+import { useBulkReview } from './use-bulk-review';
 
-type Filter = 'all' | 'flagged' | 'pending';
-const FILTERS: Record<Filter, (r: ReviewRule) => boolean> = {
+type Tab = 'all' | 'flagged' | 'pending';
+const TABS: Record<Tab, (r: ReviewRule) => boolean> = {
   all: () => true,
   flagged: needsLook,
   pending: (r) => r.reviewStatus === 'pending',
@@ -24,57 +27,58 @@ const FILTERS: Record<Filter, (r: ReviewRule) => boolean> = {
 type Props = { rules: ReviewRule[]; programs: Program[]; catalog: Catalog; versionId: string; documentId: string | null; readOnly: boolean };
 
 export function RuleList({ rules, programs, catalog, versionId, documentId, readOnly }: Props) {
-  const [filter, setFilter] = useState<Filter>('all');
-  const shown = rules.filter(FILTERS[filter]).sort((a, b) => Number(needsLook(b)) - Number(needsLook(a)));
-  const groups = [
-    { key: null, title: 'For every deal', program: null as Program | null },
-    ...[...programs].sort((a, b) => a.rank - b.rank).map((p) => ({ key: p.key, title: p.name, program: p })),
-  ].map((g) => ({ ...g, rules: shown.filter((r) => r.program === g.key) }));
+  const [tab, setTab] = useState<Tab>('all');
+  const [filters, setFilters] = useState<RuleFilters>(NO_FILTERS);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const bulk = useBulkReview(versionId);
+  const filtered = rules.filter((r) => matchesFilters(r, filters));
+  const shown = filtered.filter(TABS[tab]).sort((a, b) => Number(needsLook(b)) - Number(needsLook(a)));
+  // Only what's shown stays selected, so a bulk action never touches a rule the reviewer can't see.
+  const chosen = shown.filter((r) => selected.has(r.id));
+  const narrowed = tab !== 'all' || filterCount(filters) > 0;
+  const select = (id: string, on: boolean) => setSelected((s) => new Set(on ? [...s, id] : [...s].filter((x) => x !== id)));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <TabIntro>
-        The rules the system read from the policy and will check automatically. Approve, change or reject each one.{' '}
-        <strong className="font-medium text-foreground">Flagged by checks</strong> shows rules the automatic checks think may not match
-        their sentence.
+        The rules the system read from the policy and will check automatically. Approve, change or reject each one, or select several and act
+        on them together. <strong className="font-medium text-foreground">Flagged by checks</strong> shows rules the automatic checks think may
+        not match their sentence.
       </TabIntro>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <ToggleGroup type="single" variant="outline" size="sm" value={filter} onValueChange={(v) => v && setFilter(v as Filter)} aria-label="Show">
-          <ToggleGroupItem value="all">All {rules.length}</ToggleGroupItem>
-          <ToggleGroupItem value="flagged">Flagged by checks {rules.filter(FILTERS.flagged).length}</ToggleGroupItem>
-          <ToggleGroupItem value="pending">Not reviewed yet {rules.filter(FILTERS.pending).length}</ToggleGroupItem>
+      <div className="flex flex-wrap items-center gap-3">
+        <ToggleGroup type="single" variant="outline" size="sm" value={tab} onValueChange={(v) => v && setTab(v as Tab)} aria-label="Show">
+          <ToggleGroupItem value="all">All {filtered.length}</ToggleGroupItem>
+          <ToggleGroupItem value="flagged">Flagged by checks {filtered.filter(TABS.flagged).length}</ToggleGroupItem>
+          <ToggleGroupItem value="pending">Not reviewed yet {filtered.filter(TABS.pending).length}</ToggleGroupItem>
         </ToggleGroup>
-        {!readOnly && <AddRuleButton versionId={versionId} documentId={documentId} programs={programs} catalog={catalog} />}
+        <RuleFilterDialog rules={rules} programs={programs} value={filters} onChange={setFilters} />
+        {!readOnly && (
+          <div className="ml-auto">
+            <AddRuleButton versionId={versionId} documentId={documentId} programs={programs} catalog={catalog} />
+          </div>
+        )}
       </div>
-      {groups.map((g) =>
-        g.rules.length || (g.program && filter === 'all') ? (
-          <section key={g.key ?? '*'} className="space-y-3" aria-label={g.title}>
-            <header className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h3 className="text-lg font-semibold tracking-tight">{g.title}</h3>
-                {g.program?.source && <PageLink page={g.program.source.page} />}
-              </div>
-              {g.program && <ProgramFacts program={g.program} catalog={catalog} />}
-            </header>
-            {g.rules.length ? (
-              g.rules.map((r) => <RuleCard key={r.id} rule={r} catalog={catalog} versionId={versionId} readOnly={readOnly} />)
-            ) : (
-              <p className="text-sm text-muted-foreground">No policy rules of its own.</p>
-            )}
-          </section>
-        ) : null,
+      {!readOnly && (
+        <BulkBar
+          shown={shown}
+          selected={chosen}
+          busy={bulk.isPending}
+          onSelect={(ids) => setSelected(new Set(ids))}
+          onAction={(action) => bulk.mutate({ ids: chosen.map((r) => r.id), action }, { onSettled: () => setSelected(new Set()) })}
+        />
       )}
-      {!shown.length && <p className="text-sm text-muted-foreground">Nothing left here. Well done.</p>}
-    </div>
-  );
-}
-
-function ProgramFacts({ program, catalog }: { program: Program; catalog: Catalog }) {
-  return (
-    <div className="space-y-0.5 text-sm text-muted-foreground">
-      {program.description && <p>{program.description}</p>}
-      {program.appliesWhen != null && <p>Applies when {renderCondition(program.appliesWhen, catalog.vocab)}.</p>}
-      {program.rateNote && <p>{program.rateNote}</p>}
+      <RuleGroups rules={shown} programs={programs} catalog={catalog} versionId={versionId} readOnly={readOnly} showEmpty={!narrowed} selected={selected} onSelect={select} />
+      {!shown.length &&
+        (filterCount(filters) ? (
+          <p className="text-sm text-muted-foreground">
+            No policy rules match these filters.{' '}
+            <Button variant="link" className="h-auto p-0" onClick={() => setFilters(NO_FILTERS)}>
+              Clear filters
+            </Button>
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">Nothing left here. Well done.</p>
+        ))}
     </div>
   );
 }
