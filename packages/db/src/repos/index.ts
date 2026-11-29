@@ -14,6 +14,7 @@ export { createBusinessRepo, type BusinessRepo } from './business-repo';
 export { createApplicationRepo, type ApplicationRepo } from './application-repo';
 export { loadPublishedPolicies, type PublishedPolicyRecord } from './load-published-policies';
 export { createRunRepo, type RunRepo, type UnderwritingRunRow } from './run-repo';
+export { createRunGuards, OPEN_RUN_STATUSES } from './run-guards';
 export { createMatchResultRepo, type MatchResultRepo, type NewMatchResultRow } from './match-result-repo';
 export {
   listLatestResultsForLender,

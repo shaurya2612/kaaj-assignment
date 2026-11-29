@@ -1,6 +1,6 @@
 /** Underwriting-focused DB helpers: submitting applications, loading matching catalog, and open submitted apps. */
 import { FieldDefinition, type EquipmentType, type Industry, type TaxonomyCatalog } from '@lender-match/core';
-import { asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import type { Database } from '../client';
 import { equipmentTypes, fieldDefinitions, industries, loanApplications, matchResults, underwritingRuns } from '../schema';
 import { readFieldValuesForMany } from './field-values';
@@ -95,7 +95,7 @@ export async function listLatestResultsForLender(
     })
     .from(matchResults)
     .innerJoin(underwritingRuns, eq(underwritingRuns.id, matchResults.runId))
-    .where(eq(matchResults.lenderId, lenderId))
+    .where(and(eq(matchResults.lenderId, lenderId), eq(underwritingRuns.status, 'completed')))
     .orderBy(underwritingRuns.applicationId, desc(underwritingRuns.createdAt), desc(matchResults.createdAt));
   return new Map(rows.map((r) => [r.applicationId, r.result]));
 }

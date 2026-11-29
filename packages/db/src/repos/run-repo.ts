@@ -3,11 +3,14 @@ import type { UnderwritingRunKind, UnderwritingRunStatus } from '@lender-match/c
 import { and, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import type { Database } from '../client';
 import { underwritingRuns } from '../schema';
+import { createRunGuards, OPEN_RUN_STATUSES } from './run-guards';
 
 export type UnderwritingRunRow = typeof underwritingRuns.$inferSelect;
 
 export function createRunRepo(db: Database) {
   return {
+    ...createRunGuards(db),
+
     async create(input: {
       applicationId: string;
       kind?: UnderwritingRunKind;
@@ -90,7 +93,7 @@ export function createRunRepo(db: Database) {
       const now = new Date();
       const conds = [
         eq(underwritingRuns.applicationId, applicationId),
-        inArray(underwritingRuns.status, ['queued', 'validating', 'evaluating']),
+        inArray(underwritingRuns.status, [...OPEN_RUN_STATUSES]),
       ];
       if (exceptRunId) conds.push(ne(underwritingRuns.id, exceptRunId));
       await db

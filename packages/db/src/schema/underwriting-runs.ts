@@ -1,8 +1,9 @@
 /** Underwriting runs over a loan application: submit, follow-up re-checks, and policy-update re-checks. */
-import { index, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, updatedAt } from './columns';
 import { underwritingRunKindEnum, underwritingRunStatusEnum } from './enums';
 import { loanApplications } from './loan-applications';
+import { policyVersions } from './policy-versions';
 
 export const underwritingRuns = pgTable(
   'underwriting_runs',
@@ -19,6 +20,8 @@ export const underwritingRuns = pgTable(
     completedLenders: integer().notNull().default(0),
     asOf: timestamp({ withTimezone: true }).notNull().defaultNow(),
     features: jsonb().$type<Record<string, unknown>>(),
+    /** Set on `recheck` runs: the published version being checked. One re-check per application and version (D-086). */
+    recheckVersionId: uuid().references(() => policyVersions.id, { onDelete: 'cascade' }),
     hatchetRunId: text(),
     error: text(),
     startedAt: timestamp({ withTimezone: true }),
@@ -26,5 +29,8 @@ export const underwritingRuns = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index('underwriting_runs_app_created_idx').on(t.applicationId, t.createdAt)],
+  (t) => [
+    index('underwriting_runs_app_created_idx').on(t.applicationId, t.createdAt),
+    uniqueIndex('underwriting_runs_app_recheck_version_uq').on(t.applicationId, t.recheckVersionId),
+  ],
 );
