@@ -29,6 +29,8 @@ export const policyVersions = pgTable(
   },
   (t) => [
     unique().on(t.lenderId, t.versionNo),
+    // One draft per extraction run, so saving a run's draft twice is harmless (D-049).
+    uniqueIndex('policy_versions_one_per_extraction_run').on(t.extractionRunId),
     // At most one published version per lender; also the index for "current policy" lookups.
     uniqueIndex('policy_versions_one_published_per_lender')
       .on(t.lenderId)

@@ -32,6 +32,8 @@ export const extractionRuns = pgTable(
     hatchetRunId: text(),
     /** The model's output before normalization, kept for debugging and evaluation. */
     rawOutput: jsonb(),
+    /** The read-back check's verdicts per rule, or why it couldn't run (D-044, D-049). */
+    readBack: jsonb().$type<{ verdicts: { index: number; agrees: boolean; reason: string }[] } | { error: string }>(),
     error: text(),
     startedAt: timestamp({ withTimezone: true }),
     finishedAt: timestamp({ withTimezone: true }),

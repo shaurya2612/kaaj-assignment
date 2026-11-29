@@ -35,4 +35,11 @@ describe('loadCatalogContext', () => {
     expect(validationOf('business.state')).toBeNull();
     expect(validationOf('no.such_field')).toBeNull();
   });
+
+  it('lists the core fields for the checklist and what each derived field comes from', async () => {
+    const { checklist } = await loadCatalogContext(db);
+    expect(checklist.coreFields).toContain('guarantor.fico');
+    expect(checklist.coreFields).not.toContain('business.years_in_business');
+    expect(checklist.derivedFrom['business.years_in_business']).toEqual(['business.start_date']);
+  });
 });

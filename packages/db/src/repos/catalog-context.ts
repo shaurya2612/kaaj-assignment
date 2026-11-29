@@ -1,7 +1,7 @@
 /**
  * What rendering and checking rules need from the catalog (D-044): each field's label, input type and
  * unit; each code's label; each field's valid options (US states, a taxonomy, or enum options); and
- * each field's valid range.
+ * each field's valid range; and which fields the core checklist covers.
  * Loaded once per extraction or review screen.
  */
 import { US_STATES, type FieldInfo, type FieldValidation, type InputType, type RenderVocabulary } from '@lender-match/core';
@@ -14,6 +14,8 @@ export type CatalogContext = {
   optionsOf(fieldKey: string): ReadonlySet<string> | null;
   /** The field's limits (min, max, whole number), or null when it has none. */
   validationOf(fieldKey: string): FieldValidation | null;
+  /** Which fields the core-field checklist covers, and what each derived field is computed from (D-013). */
+  checklist: { coreFields: string[]; derivedFrom: Record<string, string[]> };
 };
 
 export async function loadCatalogContext(db: Database): Promise<CatalogContext> {
@@ -44,5 +46,9 @@ export async function loadCatalogContext(db: Database): Promise<CatalogContext> 
       return map ? new Set(map.keys()) : null;
     },
     validationOf: (key) => validation.get(key) ?? null,
+    checklist: {
+      coreFields: fields.filter((f) => f.tier === 'core').map((f) => f.key),
+      derivedFrom: Object.fromEntries(fields.filter((f) => f.derivedFrom).map((f) => [f.key, f.derivedFrom!.fields])),
+    },
   };
 }
