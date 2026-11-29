@@ -7,6 +7,7 @@ import {
   browseTaxonomy,
   createDocumentRepo,
   createExtractionRunRepo,
+  createLenderRepo,
   fieldDefinitions,
   listFields,
   loadCatalogContext,
@@ -30,6 +31,7 @@ export function createIngestDeps(db: Database, client: OpenAI = new OpenAI()): I
       return rows.filter((f) => f.tier === 'core' || f.tier === 'derived').map((f) => ({ key: f.key, label: f.label, question: f.question, inputType: f.inputType as InputType, unit: f.unit, tier: f.tier as FieldTier }));
     },
     catalog: () => loadCatalogContext(db),
+    lenderName: async (id) => (await createLenderRepo(db).get(id).catch(() => null))?.name ?? null,
     async extract(input) {
       // New codes or fields since the last run need vectors before the tools can find them (D-037).
       await refreshEmbeddings(db, embedder);

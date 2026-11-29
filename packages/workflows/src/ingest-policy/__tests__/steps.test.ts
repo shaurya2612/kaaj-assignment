@@ -34,6 +34,7 @@ async function setup(run: Partial<ExtractionRun> = {}) {
     documents: { repo, storage },
     promptFields: vi.fn(async () => []),
     catalog: vi.fn(async () => catalog),
+    lenderName: vi.fn(async (id: string) => (id === 'acme' ? 'Acme Capital' : null)),
     extract: vi.fn<IngestDeps['extract']>(async () => ({ output: example, model: 'luna', promptVersion: 'v2', rounds: [], toolCalls: [], totalMs: 1000 })),
     verify: vi.fn<IngestDeps['verify']>(async () => [{ index: 0, agrees: false, reason: 'reads as 680' }]),
     saveDraft: vi.fn<IngestDeps['saveDraft']>(async () => ({ policyVersionId: 'v1', lenderId: 'l1', versionNo: 1, created: true })),
@@ -55,8 +56,16 @@ describe('llmExtractStep', () => {
     const { deps, state, input } = await setup();
     await extractTextStep(deps, input);
     expect(await llmExtractStep(deps, input)).toMatchObject({ reusedSavedOutput: false, model: 'luna' });
-    expect(deps.extract.mock.calls[0]![0].doc).toMatchObject({ filename: 'guide.pdf', pages: [{ page: 1 }] });
+    expect(deps.extract.mock.calls[0]![0].doc).toMatchObject({ filename: 'guide.pdf', pages: [{ page: 1 }], lenderName: null });
     expect(state.rawOutput).toBe(example);
+  });
+
+  it("gives the model the name of the lender the document is filed under (D-051)", async () => {
+    const { deps, input } = await setup();
+    await extractTextStep(deps, input);
+    deps.documents.repo.docs[0]!.lenderId = 'acme';
+    await llmExtractStep(deps, input);
+    expect(deps.extract.mock.calls[0]![0].doc.lenderName).toBe('Acme Capital');
   });
 
   it('reuses saved output instead of calling the model again (D-049)', async () => {

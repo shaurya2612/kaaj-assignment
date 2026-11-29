@@ -1,17 +1,17 @@
 /**
  * Uploads a PDF and runs the ingest-policy workflow on the running worker, printing each status change
  * from our database until the draft is ready or the run fails.
- * Usage: pnpm ingest <file.pdf> [--fail-once extract-text|llm-extract|read-back]
+ * Usage: pnpm ingest <file.pdf> [--lender "Name"] [--fail-once extract-text|llm-extract|read-back]
  */
 import { readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { createDb, createDocumentRepo, createExtractionRunRepo, policyVersions, programs, rules, unmappedClauses } from '@lender-match/db';
-import { createLocalStorage, storageDirFromEnv } from '@lender-match/ingestion';
+import { createDb, createDocumentRepo, createExtractionRunRepo, createLenderRepo, policyVersions, programs, rules, unmappedClauses } from '@lender-match/db';
+import { createLocalStorage, lenderSlug, storageDirFromEnv } from '@lender-match/ingestion';
 import { ingestPolicy, RETRIED_STEPS, startIngestion, type RetriedStep } from '@lender-match/workflows';
 import { count, eq } from 'drizzle-orm';
 
-const { positionals, values } = parseArgs({ allowPositionals: true, options: { 'fail-once': { type: 'string' } } });
+const { positionals, values } = parseArgs({ allowPositionals: true, options: { 'fail-once': { type: 'string' }, lender: { type: 'string' } } });
 const failOnce = (values['fail-once'] ?? null) as RetriedStep | null;
 if (failOnce && !RETRIED_STEPS.includes(failOnce)) throw new Error(`--fail-once must be one of ${RETRIED_STEPS.join(', ')}`);
 const file = resolve(process.env.INIT_CWD ?? process.cwd(), positionals[0] ?? '');
@@ -19,13 +19,14 @@ const file = resolve(process.env.INIT_CWD ?? process.cwd(), positionals[0] ?? ''
 const { db, close } = createDb();
 const runs = createExtractionRunRepo(db);
 try {
+  const lender = values.lender ? await createLenderRepo(db).ensure({ slug: lenderSlug(values.lender), name: values.lender }) : null;
   const started = await startIngestion(
     {
       documents: { repo: createDocumentRepo(db), storage: createLocalStorage(storageDirFromEnv()) },
       runs,
       trigger: async (input) => (await ingestPolicy.runNoWait(input)).getWorkflowRunId(),
     },
-    { filename: basename(file), bytes: new Uint8Array(readFileSync(file)) },
+    { filename: basename(file), bytes: new Uint8Array(readFileSync(file)), lenderId: lender?.id ?? null },
     { failOnce },
   );
   console.log(`Document ${started.documentId}${started.duplicateDocument ? ' (already stored)' : ''}; run ${started.extractionRunId}`);
