@@ -14,7 +14,7 @@ import { ConflictError } from './errors';
 import { loadVersion, toPortablePolicy } from './load-version';
 import { settleProvisionalFields } from './provisional-fields';
 
-export function publishVersion(db: Database, versionId: string): Promise<{ archivedVersionId: string | null }> {
+export function publishVersion(db: Database, versionId: string): Promise<{ lenderId: string; archivedVersionId: string | null }> {
   return db.transaction(async (tx) => {
     const draft = await requireDraft(tx, versionId);
     const open = await tx.$count(
@@ -33,6 +33,6 @@ export function publishVersion(db: Database, versionId: string): Promise<{ archi
 
     const fieldImpact = lenderFieldImpact(toPortablePolicy(await loadVersion(tx, versionId)));
     await tx.update(policyVersions).set({ status: 'published', publishedAt: new Date(), fieldImpact, updatedAt: new Date() }).where(eq(policyVersions.id, versionId));
-    return { archivedVersionId: previous?.id ?? null };
+    return { lenderId: draft.lenderId, archivedVersionId: previous?.id ?? null };
   });
 }
