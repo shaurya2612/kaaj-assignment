@@ -5,16 +5,23 @@ Turns equipment-finance lender credit policies (PDFs) into structured, editable 
 The web app has three areas (D-073):
 
 - **`/`**, a landing page: what the platform does and how, with a button into each portal.
-- **`/lenders`**, the lender portal: upload a lender's PDF, watch it being read, review the draft rules beside the PDF (fix them, decide on sentences that need a new question, approve in bulk), publish it as a version, and compare versions. The 5 sample lenders are reviewed and committed as seed data.
-- **`/businesses`**, the business portal: one operator manages many businesses. Add a business with only the core questions, start a loan request, and click **Check lenders**. Every published lender is checked in parallel on Hatchet. Each one says **Eligible**, **Needs more information** or **Not eligible**, with its best program, a fit score from 0 to 100, and one plain sentence per criterion beside the lender's own words. Further questions are offered by how many lenders' answers they could change. Answering one re-checks only the lenders that read it. When a lender publishes a new policy, the open loan requests it affects are re-checked automatically.
+- **`/lenders`**, the lender portal: upload a lender's PDF, watch it being read, and review the draft rules beside the PDF: fix them, search them, decide on sentences that need a new question, and approve in bulk. Rules that contradict each other are flagged (D-097). **Review and publish** shows what needs a look, then the policy in plain sentences with its changes as a git-style diff (D-096). Then publish it as a version. The 5 sample lenders are reviewed and committed as seed data.
+- **`/businesses`**, the business portal: one operator manages many businesses. Add a business with only the core questions, start a loan request, and click **Check lenders**. Every published lender is checked in parallel on Hatchet. Each one says **Eligible**, **Needs more information** or **Not eligible**, with its best program, a fit score from 0 to 100, and one plain sentence per criterion beside the lender's own words. Further questions are offered by how many lenders' answers they could change. Answering one re-checks only the lenders that read it, and the business page keeps offering questions only while they could still change an answer (D-094). When a lender publishes a new policy, the open loan requests it affects are re-checked automatically.
 
-## Prerequisites
+## Quick start
 
-- Node.js 22 or newer
-- pnpm 9 (`npm i -g pnpm@9`, `corepack enable`, or `volta install pnpm@9`)
-- Docker Desktop (or Docker Engine with Compose v2)
+You need **Node.js 22+**, **pnpm 9** (`corepack enable`, or `npm i -g pnpm@9`) and **Docker Desktop** running.
 
-## Local setup
+```sh
+git clone https://github.com/shaurya2612/kaaj-assignment.git && cd kaaj-assignment
+pnpm quickstart   # install, .env, Postgres + Hatchet, Hatchet token, migrations, seed data (about 2 minutes)
+pnpm dev          # API, worker and web app
+```
+
+Open **http://localhost:5173**. The 5 reviewed lender policies and 3 demo businesses are already loaded, so you can check lenders, read results and edit policies right away. **No API key is needed for any of that.**
+
+<details>
+<summary>The same steps one by one</summary>
 
 ```sh
 pnpm install
@@ -22,12 +29,33 @@ cp .env.example .env
 pnpm infra:up        # Postgres 16 (with pgvector) + Hatchet Lite, waits until both are healthy
 pnpm hatchet:token   # creates a Hatchet API token and writes it into .env
 pnpm db:migrate      # applies database migrations
-pnpm db:seed         # loads the field catalog, taxonomies, search vectors, the 5 reviewed lender policies and 3 demo businesses
+pnpm db:seed         # field catalog, taxonomies, search vectors, the 5 reviewed lender policies and 3 demo businesses
+pnpm dev             # open http://localhost:5173
 pnpm check           # lint + typecheck + tests (database tests need infra:up)
-pnpm dev             # the API, the worker and the web app; open http://localhost:5173
 ```
+</details>
 
-Reading PDFs needs `OPENAI_API_KEY` in `.env`.
+### Reading new lender PDFs
+
+Only **uploading a new PDF** (and the check on a new question) needs an OpenAI API key (D-072). Add `OPENAI_API_KEY=sk-…` to `.env` and restart `pnpm dev`. Everything else — the 5 seeded lender policies, reviewing/editing drafts, and matching loan requests — works with no API key. Everything the model produces is a draft that a person reviews before it's used (D-038).
+
+### A five-minute tour
+
+1. **Business portal → Cedar Landscaping:** its loan request needs more information from Apex and Falcon. Answer **PayNet** under "Answer more questions" and watch only those lenders re-check.
+2. **Harbor Auto Repair:** every "Not eligible" comes with reasons, such as "minimum is 680, and yours is 600", beside the lender's own sentence.
+3. **Lender portal → Citizens Bank → Edit as new draft:** change a rule, search the rules, then **Review and publish** to see the change as a git-style diff before publishing. Open loan requests affected by the change are re-checked.
+4. **Hatchet dashboard** (http://localhost:8888): each check is one `underwrite` run with a child per lender. To see retries, set `ENABLE_FAULT_INJECTION=1` in `.env`, restart, then:
+   `curl -X POST localhost:3001/applications/<id>/submit -H 'content-type: application/json' -d '{"failOnceLender":"citizens-bank"}'`
+
+### If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| `Docker isn't running` | Start Docker Desktop and run `pnpm quickstart` again. |
+| A port is in use (5432, 7077, 8888, 3001, 5173) | Stop whatever uses it, or change `API_PORT` in `.env`. Postgres and Hatchet ports are in `docker-compose.yml`. |
+| Checks stay "Checking lenders…" | The worker isn't connected: run `pnpm hatchet:token`, then restart `pnpm dev`. |
+| Start again from an empty database | `docker compose down -v`, then `pnpm quickstart`. |
+| Changed a question's validation in `packages/db/seed-data/` | `pnpm db:seed:fields` reloads questions and codes without touching lenders or businesses. |
 
 | Service | URL | Notes |
 |---|---|---|
@@ -87,8 +115,9 @@ Copy `.env.example` to `.env`. The defaults work with `pnpm infra:up`.
 | `DATABASE_URL` | Everything | The compose Postgres. Tests use the same server's `lender_match_test` database, recreated on every run |
 | `HATCHET_CLIENT_TOKEN` | The worker and uploads | Filled in by `pnpm hatchet:token` |
 | `HATCHET_CLIENT_TLS_STRATEGY`, `HATCHET_CLIENT_HOST_PORT` | The worker and uploads | `none`, `localhost:7077` for Hatchet Lite |
-| `OPENAI_API_KEY` | Reading PDFs, checking new questions, `seed:embed`, `eval:extraction --live` | Not needed to seed, review or run the tests |
+| `OPENAI_API_KEY` | Reading PDFs and checking new questions; `seed:embed`, `eval:extraction --live` | Not needed to seed, review, match or run the tests |
 | `OPENAI_MODEL` | Reading PDFs | Optional; defaults to `gpt-6-luna` |
+| `ENABLE_FAULT_INJECTION` | Demos only | `1` lets the submit route force a lender check to fail, to show retries |
 | `STORAGE_DIR` | Uploads | `./storage` (gitignored, D-021) |
 | `API_PORT` | The API | `3001` |
 
@@ -137,6 +166,7 @@ The 5 lender PDFs aren't committed, because they're real lender documents with c
 
 | Command | What it does |
 |---|---|
+| `pnpm quickstart` | First run in one command: install, `.env`, Postgres and Hatchet, Hatchet token, migrations and seed data. Safe to run again |
 | `pnpm check` | Lint, typecheck and run the tests |
 | `pnpm test` / `pnpm test:watch` | Vitest: unit tests, plus database tests against a throwaway `lender_match_test` database that's recreated and migrated on every run |
 | `pnpm db:generate` | Generate a migration after changing `packages/db/src/schema/` |
