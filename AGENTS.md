@@ -10,17 +10,17 @@ A take-home assignment for Kaaj: a **lender matching platform**. It turns equipm
 
 | File | What it is |
 |---|---|
-| `.agent-context/assignment-brief.md` | The original assignment brief. |
-| `.agent-context/milestones/M<n>-<name>.md` | One file per milestone: goal, scope, done-when criteria, build order. Agreed with the user before code is written. Work toward the current one. |
+| `README.md` | What the project does, how to set it up and run it. |
 | `DECISIONS.md` | Every high-level design and business-logic decision. A required deliverable. |
-| `.data/lender_guidelines/*.md` | Text extracted from the 5 lender PDFs (originals are in `.data/sample-pdfs/`). The ground truth for policy rules. `.data/` is gitignored (D-023). |
+| `docs/api.md` | The HTTP API contract. |
+| `docs/hatchet.md` | How the background workflows run on Hatchet. |
 
-`.agent-context/` holds planning material. It is **local to this machine and gitignored**, so it never ships with the repo. Anything a reviewer of the repo needs to see, such as design rationale, goes in `DECISIONS.md`, the README or `docs/`.
+Anything a reviewer of the repo needs to see, such as design rationale, goes in `DECISIONS.md`, the README or `docs/`.
 
 ## Rules
 
 ### Vendor neutrality
-- Put shared agent knowledge only in plain Markdown: this file, `.agent-context/`, `docs/` and `DECISIONS.md`.
+- Put shared agent knowledge only in plain Markdown: this file, `docs/` and `DECISIONS.md`.
 - Don't create files that only one tool reads (such as `CLAUDE.md`, `.cursorrules` or `.github/copilot-instructions.md`) to hold project knowledge. If a tool needs its own file, it must only point back here.
 
 ### Decision log (DECISIONS.md)
@@ -43,7 +43,7 @@ Every entry needs a **Why** and a **Source**. Don't change what a past entry dec
 Not decision-log material: naming, formatting, refactors that don't change behavior, and choosing a library for a small task.
 
 ### Lender policy accuracy
-- Every rule in the system must trace back to a line in `.data/lender_guidelines/`. Don't invent thresholds.
+- Every rule in the system must trace back to a sentence in the lender's policy PDF. Don't invent thresholds.
 - If a rule is ambiguous, pick a reading, log it in DECISIONS.md, and add a test for it.
 
 ### Drafts stay inside themselves
@@ -81,4 +81,4 @@ Nothing written while a policy is a draft may change what anyone else sees: othe
 
 ### Git workflow
 - Each piece of work goes on its own branch (`feature/<short-name>`), split into a few logical commits, then merged into `main` with `git merge --no-ff` so it shows as one group.
-- Commit, merge and push only when the user asks. The repo is public on GitHub: never commit `.env`, `.data/`, `storage/` or `.agent-context/`.
+- Commit, merge and push only when the user asks. The repo is public on GitHub: never commit `.env` or anything else `.gitignore` excludes.
