@@ -7,7 +7,7 @@ const GROUPS: { status: LenderResult['status']; title: string; subtitle: string 
   { status: 'eligible', title: 'Eligible', subtitle: 'Lenders whose required criteria are met, ranked by fit score.' },
   { status: 'needs_info', title: 'Needs more information', subtitle: 'Lenders waiting on one or more unanswered questions.' },
   { status: 'ineligible', title: 'Not eligible', subtitle: 'Lenders where one or more required criteria were not met.' },
-  { status: 'error', title: 'Could not check', subtitle: 'Lenders that timed out after retries.' },
+  { status: 'error', title: 'Could not check', subtitle: 'We couldn’t finish checking these lenders after several tries. Check lenders again to retry.' },
 ];
 
 type ResultGroupsProps = {

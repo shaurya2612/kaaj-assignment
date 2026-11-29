@@ -77,6 +77,10 @@ export type ApplicationResults = {
   businessId: string;
   status: 'draft' | 'submitted' | 'withdrawn';
   latestRun: UnderwritingRun | null;
+  /** A check that hasn't finished yet; `results` are from the last finished check meanwhile (D-086). */
+  checking: { runId: string; status: UnderwritingStatus; completedLenders: number; totalLenders: number } | null;
+  /** Field keys answered differently since the check the results came from (D-086). */
+  answersChangedSinceCheck: string[];
   results: LenderResult[];
   nextQuestions: NextQuestionItem[];
 };
