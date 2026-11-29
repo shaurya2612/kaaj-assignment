@@ -1,0 +1,23 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { stubApi } from '../../test/render';
+import { AppRoutes } from '../app-routes';
+
+const at = (route: string) =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[route]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+
+describe('AppRoutes', () => {
+  it('opens the upload page at the root, and sends unknown paths there', async () => {
+    stubApi({ 'GET /lenders': [], 'GET /documents': [] });
+    at('/nowhere');
+    expect(await screen.findByRole('heading', { name: 'Add a lender policy' })).toBeInTheDocument();
+  });
+});

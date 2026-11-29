@@ -4,7 +4,7 @@
  */
 import { desc, eq, inArray } from 'drizzle-orm';
 import type { Database } from '../client';
-import { extractionRuns, policyDocuments, policyVersions } from '../schema';
+import { extractionRuns, lenders, policyDocuments, policyVersions } from '../schema';
 import { NotFoundError } from './versions/errors';
 
 export async function documentStatus(db: Database, documentId: string) {
@@ -12,12 +12,14 @@ export async function documentStatus(db: Database, documentId: string) {
     .select({
       id: policyDocuments.id,
       lenderId: policyDocuments.lenderId,
+      lenderName: lenders.name,
       filename: policyDocuments.filename,
       sizeBytes: policyDocuments.sizeBytes,
       pageCount: policyDocuments.pageCount,
       uploadedAt: policyDocuments.uploadedAt,
     })
     .from(policyDocuments)
+    .leftJoin(lenders, eq(lenders.id, policyDocuments.lenderId))
     .where(eq(policyDocuments.id, documentId));
   if (!doc) throw new NotFoundError('document', documentId);
 

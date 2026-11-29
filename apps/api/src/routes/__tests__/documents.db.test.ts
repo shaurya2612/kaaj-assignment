@@ -42,6 +42,8 @@ describe('documentRoutes', () => {
     const moved = await api.app.inject({ method: 'POST', url: '/documents', ...multipart({ name: 'a.pdf', bytes: pdf }, { lenderName: 'Other Bank' }) });
     expect(moved.statusCode).toBe(409);
     expect(moved.json().error.code).toBe('lender_mismatch');
+    const names = (await api.app.inject({ url: '/lenders' })).json().map((l: { name: string }) => l.name);
+    expect(names).toEqual(['Acme']); // "Other Bank" was made for the refused upload and removed again
   });
 
   it('rejects a missing file and a file that is not a PDF with the error shape', async () => {
@@ -52,6 +54,25 @@ describe('documentRoutes', () => {
     expect(text.statusCode).toBe(422);
     expect(text.json().error.code).toBe('invalid_pdf');
     expect(api.started).toEqual([]);
+  });
+
+  it('lists recent uploads, newest first', async () => {
+    const first = (await api.app.inject({ method: 'POST', url: '/documents', ...multipart({ name: 'a.pdf', bytes: await makePdf(['a']) }, { lenderName: 'Acme' }) })).json();
+    const second = (await api.app.inject({ method: 'POST', url: '/documents', ...multipart({ name: 'b.pdf', bytes: await makePdf(['b']) }) })).json();
+    const list = (await api.app.inject({ url: '/documents' })).json();
+    expect(list.map((d: { id: string; lenderName: string | null; status: string }) => [d.id, d.lenderName, d.status])).toEqual([
+      [second.documentId, null, 'queued'],
+      [first.documentId, 'Acme', 'queued'],
+    ]);
+  });
+
+  it('reads a stored document again as a new run', async () => {
+    const { documentId } = (await api.app.inject({ method: 'POST', url: '/documents', ...multipart({ name: 'a.pdf', bytes: await makePdf(['a']) }) })).json();
+    const retry = await api.app.inject({ method: 'POST', url: `/documents/${documentId}/retry` });
+    expect(retry.statusCode).toBe(202);
+    expect(api.started).toHaveLength(2);
+    expect((await api.app.inject({ url: `/documents/${documentId}` })).json().runs).toHaveLength(2);
+    expect((await api.app.inject({ method: 'POST', url: '/documents/00000000-0000-4000-8000-000000000000/retry' })).statusCode).toBe(404);
   });
 
   it('404s for an unknown document', async () => {

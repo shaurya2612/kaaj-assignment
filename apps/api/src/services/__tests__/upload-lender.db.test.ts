@@ -9,14 +9,15 @@ describe('uploadLender', () => {
 
   it('uses an existing lender by id for a policy update, and 404s for an unknown one', async () => {
     const lender = await newLender(db, 'acme');
-    expect(await uploadLender(db, { lenderId: field(lender.id) })).toBe(lender.id);
+    expect(await uploadLender(db, { lenderId: field(lender.id) })).toEqual({ id: lender.id, created: false });
     await expect(uploadLender(db, { lenderId: field('00000000-0000-4000-8000-000000000000') })).rejects.toMatchObject({ name: 'NotFoundError' });
     await expect(uploadLender(db, { lenderId: field('acme') })).rejects.toMatchObject({ fields: [{ path: 'body.lenderId' }] });
   });
 
   it('finds a lender by name through its slug, or creates it (D-051)', async () => {
     const created = await uploadLender(db, { lenderName: field('Stearns Bank') });
-    expect(await uploadLender(db, { lenderName: field('stearns bank') })).toBe(created);
+    expect(created?.created).toBe(true);
+    expect(await uploadLender(db, { lenderName: field('stearns bank') })).toEqual({ id: created!.id, created: false });
   });
 
   it('returns null with no lender, and refuses both or a name without letters', async () => {

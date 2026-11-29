@@ -1,0 +1,30 @@
+/**
+ * Reviewers aren't technical: errors are said in plain words with what to do next. The raw text is
+ * kept for a collapsed "details" view, never shown as the main message.
+ */
+import { ApiError } from './api';
+
+const BY_CODE: Record<string, string> = {
+  lender_mismatch: 'This file was already uploaded for a different lender. Choose that lender, or upload a different file.',
+  invalid_pdf: 'This file couldn’t be opened as a PDF. Try saving or exporting it again, then upload it.',
+  validation_failed: 'Some of the details aren’t filled in correctly. Check them and try again.',
+  not_found: 'This item no longer exists. It may have been removed.',
+  fst_req_file_too_large: 'This file is too large. Upload a PDF smaller than 25 MB.',
+};
+
+/** What to tell the reviewer about a failed request. */
+export function friendlyError(err: unknown): string {
+  if (err instanceof ApiError) return BY_CODE[err.body.code] ?? 'Something went wrong. Try again in a moment.';
+  return 'Couldn’t connect. Check your internet connection and try again.';
+}
+
+/** What to tell the reviewer about a policy that didn't finish reading, from the run's stored error. */
+export function friendlyFailure(error: string | null): string {
+  const e = (error ?? '').toLowerCase();
+  if (/rate limit|429|timed out|timeout|overloaded|503/.test(e)) return 'The reading service was busy, so this policy didn’t finish. Try again in a few minutes.';
+  if (e.includes('not a valid policy') || e.includes("isn't a valid policy")) {
+    return 'This document couldn’t be turned into requirements. It may be a scan or have an unusual layout. Try again, and if it fails again, enter its requirements by hand.';
+  }
+  if (e.includes('not found')) return 'The uploaded file couldn’t be found. Upload it again.';
+  return 'Something went wrong while reading this policy. Try again.';
+}

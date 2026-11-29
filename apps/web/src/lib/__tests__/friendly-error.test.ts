@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { ApiError } from '../api';
+import { friendlyError, friendlyFailure } from '../friendly-error';
+
+describe('friendlyError', () => {
+  it('says what happened and what to do, never the raw message', () => {
+    const mismatch = new ApiError(409, { code: 'lender_mismatch', message: 'already uploaded for another lender (6a1b…)' });
+    expect(friendlyError(mismatch)).toBe('This file was already uploaded for a different lender. Choose that lender, or upload a different file.');
+    expect(friendlyError(new ApiError(500, { code: 'internal', message: 'stack…' }))).toBe('Something went wrong. Try again in a moment.');
+    expect(friendlyError(new TypeError('Failed to fetch'))).toMatch(/Couldn’t connect/);
+  });
+});
+
+describe('friendlyFailure', () => {
+  it('explains a run that did not finish in plain words', () => {
+    expect(friendlyFailure('llm-extract: 429 rate limit')).toMatch(/busy/);
+    expect(friendlyFailure("validate-draft: the model's output isn't a valid policy: rules.0")).toMatch(/couldn’t be turned into requirements/);
+    expect(friendlyFailure(null)).toBe('Something went wrong while reading this policy. Try again.');
+  });
+});

@@ -7,11 +7,13 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 export default defineConfig({
   test: {
     projects: [
+      // The web app's components run in jsdom; its config lives with the app (apps/web/vite.config.ts).
+      'apps/web/vite.config.ts',
       {
         test: {
           name: 'unit',
           include: ['apps/*/src/**/*.test.ts', 'packages/*/src/**/*.test.ts'],
-          exclude: ['**/*.db.test.ts', '**/node_modules/**'],
+          exclude: ['**/*.db.test.ts', '**/node_modules/**', 'apps/web/**'],
           environment: 'node',
         },
       },

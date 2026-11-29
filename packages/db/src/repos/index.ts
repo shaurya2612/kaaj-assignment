@@ -8,3 +8,4 @@ export { createLenderRepo, type LenderRepo, type VersionSummary } from './lender
 export { documentStatus, type DocumentStatus } from './document-status';
 export { createCatalogRepo, type CatalogRepo } from './catalog-repo';
 export * from './versions';
+export { recentDocuments, type RecentDocument } from './recent-documents';

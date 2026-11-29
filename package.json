@@ -23,7 +23,9 @@
     "review:text": "pnpm --filter @lender-match/worker review:text",
     "extract": "pnpm --filter @lender-match/worker extract",
     "ingest": "pnpm --filter @lender-match/worker ingest",
-    "api": "pnpm --filter @lender-match/api dev"
+    "api": "pnpm --filter @lender-match/api dev",
+    "web": "pnpm --filter @lender-match/web dev",
+    "dev": "pnpm --parallel --filter @lender-match/api --filter @lender-match/worker --filter @lender-match/web dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -68,3 +68,14 @@ Not decision-log material: naming, formatting, refactors that don't change behav
 - Code, comments and committed docs (including DECISIONS.md) must not mention planning notes outside the repo (milestone or step numbers). Point to DECISIONS.md entries (`D-0xx`) or describe the behaviour instead.
 
 <!-- Sections below to be filled in once the stack and setup are decided: Stack, Repo layout, Commands, Conventions. -->
+
+### Web app (`apps/web`)
+- **Users are not technical.** Reviewers are credit and operations staff. Everything on screen uses plain words: "requirements", not rules, operators or JSON; "Reading the policy", not "extracting". Errors say what happened and what to do next. Raw technical text (error strings, ids, field keys) only goes under a collapsed "Details for support". See DECISIONS.md D-052.
+- **Use shadcn/ui** for any control or surface it provides (Button, Badge, Card, Alert, Dialog, Popover, Command, ToggleGroup, Tabs, Table…). Add components with `pnpm dlx shadcn@latest add <name> -y` from `apps/web`; the CLI currently imports `cn` from a wrong `"cn"` package, so repoint it to `@/lib/utils` and remove `cn` from `package.json` if it gets added. Generated files in `src/components/ui/` stay as generated and are exempt from `max-lines`. Build custom pieces from the same tokens.
+- **Both themes.** Colours come only from the tokens in `src/index.css` (`bg-background`, `text-muted-foreground`, `text-flag`…), never raw hex in components. Amber (`flag`) is only for things needing the reviewer's attention; red (`destructive`) only for failures.
+- **Check screens in a real browser** in light and dark with Playwright (installed in `apps/web`; a small script calling `chromium.launch()` and `page.screenshot()` with `colorScheme: 'light' | 'dark'`), and fix what looks wrong before finishing.
+- **Tests:** components are tested with Testing Library in jsdom (the `web` Vitest project). Use `test/render.tsx` (`renderApp`, `stubApi`) for providers and a fake API.
+
+### Git workflow
+- Each piece of work goes on its own branch (`feature/<short-name>`), split into a few logical commits, then merged into `main` with `git merge --no-ff` so it shows as one group.
+- Commit, merge and push only when the user asks. The repo is public on GitHub: never commit `.env`, `.data/`, `storage/` or `.agent-context/`.

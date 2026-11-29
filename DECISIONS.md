@@ -79,6 +79,40 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-052 — The reviewer web app: shadcn/ui, two themes, plain language  (2026-11-29)
+- **Area:** ui
+- **Decision:** `apps/web` is React 19 with Vite, Tailwind 4 and **shadcn/ui**.
+  - **Components:**
+    - shadcn components live in `src/components/ui/` as generated code: Button, Badge, Card, Alert, ToggleGroup, Popover, Command, Skeleton, Sonner. They're kept as generated and exempt from the 100-line limit.
+    - App code uses a shadcn component wherever one fits. Custom pieces (the PDF drop area, the pipeline track) are built from shadcn's tokens and styling.
+  - **Data:** TanStack Query for data and polling, React Router for pages. In development, Vite proxies `/api` to the API.
+  - **Themes:** light and dark, from one token set in `src/index.css`.
+    - "Paper and pine": a faintly green paper (`#f6f7f5`) with ink text and a pine accent (`#1f5c4e`); dark mode is pine-black (`#0f1513`) with a mint accent (`#7fc8b2`).
+    - Amber is used only for things that need a reviewer's attention, and red only for failures.
+    - One typeface, Hanken Grotesk, with tabular numbers for timings.
+    - The choice (light, dark, or follow the system) is saved in the browser and applied before first paint. Transitions pause while switching, so colours don't fade between themes.
+  - **Plain language:** reviewers are credit and operations staff, not engineers.
+    - Everything they see uses plain words: "Reading the policy", "Double-checking", "Ready for review", "Didn't finish"; requirements, not rules or operators.
+    - Errors say what happened and what to do next.
+    - Raw technical text only appears under a collapsed "Details for support".
+  - **Upload page:**
+    - The lender field suggests existing lenders while typing (picking one is a policy update) or adds a new name (D-051).
+    - Then the PDF, then "Upload policy". Recent uploads with their status are listed beside it.
+  - **Status page:**
+    - The four stages as one track, with a live timer, refreshed every two seconds until the run ends.
+    - It ends in a summary in words (requirements found, how many need a closer look, how many sentences need a decision) or, if the run didn't finish, a plain explanation and **Try again** (`POST /documents/:id/retry`, a new run on the stored file).
+  - **Tests:** components are tested in jsdom with Testing Library (the `web` Vitest project). Screens are checked in both themes with Playwright screenshots.
+- **Alternatives considered:**
+  - a component library with its own look (MUI, Mantine);
+  - hand-written components only;
+  - the `next-themes` package, which assumes a Next.js server and logged errors in a plain React app;
+  - showing raw statuses and error text.
+- **Why:**
+  - **shadcn:** gives accessible, well-tested components whose code we own and can restyle to our tokens.
+  - **Plain language:** the people using the review screens aren't technical, and a confusing status or error makes them distrust the extracted rules.
+- **Consequences:** shadcn updates are copied in by hand (`pnpm dlx shadcn add …`). The CLI currently adds a wrong `cn` import, which has to be pointed back at `@/lib/utils`.
+- **Source:** user direction (shadcn and Tailwind, both themes, non-technical reviewers); brief
+
 ### D-051 — The reviewer names the lender when uploading  (2026-11-29)
 - **Area:** api / ui
 - **Decision:** Amends D-049's lender choice.

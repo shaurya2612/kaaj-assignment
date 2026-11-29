@@ -24,9 +24,19 @@ describe('createLenderRepo', () => {
 
   it('gets a lender by id, and finds or creates one by slug (D-051)', async () => {
     const made = await repo.ensure({ slug: 'harbor-point', name: 'Harbor Point' });
-    expect(await repo.ensure({ slug: 'harbor-point', name: 'HARBOR POINT' })).toEqual(made);
+    expect(made.created).toBe(true);
+    expect(await repo.ensure({ slug: 'harbor-point', name: 'HARBOR POINT' })).toEqual({ ...made, created: false });
     expect((await repo.get(made.id)).name).toBe('Harbor Point');
     await expect(repo.get('00000000-0000-4000-8000-000000000000')).rejects.toMatchObject({ name: 'NotFoundError' });
+  });
+
+  it('removes a lender only while nothing uses it', async () => {
+    const unused = await repo.ensure({ slug: 'unused', name: 'Unused' });
+    expect(await repo.removeIfUnused(unused.id)).toBe(true);
+    await expect(repo.get(unused.id)).rejects.toMatchObject({ name: 'NotFoundError' });
+    const used = await newLender(db, 'used');
+    await newVersion(db, used.id, 1);
+    expect(await repo.removeIfUnused(used.id)).toBe(false);
   });
 
   it('404s for an unknown lender, and has no published version for a new one', async () => {
