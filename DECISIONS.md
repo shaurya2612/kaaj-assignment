@@ -81,6 +81,22 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-070 — Edited rules can be approved, programs can be renamed, and long pages have "Back to top"  (2026-11-29)
+- **Area:** ui
+- **Decision:**
+  - **Approving an edited rule:** a rule a reviewer changed (status "Edited") now offers **Approve**, alongside Reject, on its card and in the bulk bar (D-061). Approving it confirms the change. "Your decisions" still lists it under the rules that were changed, because it keeps the rule as read (D-054). Every status badge explains itself on hover or focus.
+  - **Renaming a program:** each program on a draft has **Rename**, a small dialog with the name filled in. It refuses a blank name, or one another program in the policy already has (ignoring case and spacing). It saves through `PATCH /programs/:id`, and the rules stay as they are.
+  - **Back to top:** after scrolling about a screen down, any page shows a **Back to top** button in the bottom-right corner.
+- **Alternatives considered:**
+  - treating "Edited" as already approved, with no action;
+  - editing a program's other details (description, rate note, conditions) in the same dialog;
+  - a sticky header with the tabs instead of a back-to-top button.
+- **Why:**
+  - **User direction.** A second reviewer, or one checking seeded policies, needs to confirm a change someone else made, and couldn't.
+  - **Names only:** conditions are JSONLogic, which reviewers don't edit (D-053).
+- **Consequences:** "What changed" matches programs by name (D-048), so a renamed program shows as one removed and one added.
+- **Source:** user direction
+
 ### D-062 — ⌘-click or Ctrl-click selects a policy rule  (2026-11-29)
 - **Area:** ui
 - **Decision:** Adds to D-061. On a draft's Policy rules tab, ⌘-click (Mac) or Ctrl-click (Windows) anywhere on a rule's card selects it, or unselects it if it's already selected. Clicks on the card's own buttons, links and checkbox keep their usual meaning. The tab's intro says so. The selection checkbox sits at the top right, beside the review status, so the rule's text lines up with the rest of the card.

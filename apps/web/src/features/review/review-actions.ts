@@ -14,11 +14,14 @@ export const ACTIONS: Record<ReviewAction, { label: string; to: ReviewStatus; do
   unreject: { label: 'Undo reject', to: 'pending', done: 'Brought back' },
 };
 
-/** Approve while not reviewed, undo an approval, reject anything not rejected, undo a reject. */
+/**
+ * Approve while not reviewed or after a change (a second reviewer can confirm it, D-070), undo an
+ * approval, reject anything not rejected, undo a reject.
+ */
 export function actionsFor(rule: Pick<ReviewRule, 'reviewStatus'>): ReviewAction[] {
   if (rule.reviewStatus === 'rejected') return ['unreject'];
   const actions: ReviewAction[] = [];
-  if (rule.reviewStatus === 'pending') actions.push('approve');
+  if (rule.reviewStatus === 'pending' || rule.reviewStatus === 'edited') actions.push('approve');
   if (rule.reviewStatus === 'approved') actions.push('unapprove');
   actions.push('reject');
   return actions;

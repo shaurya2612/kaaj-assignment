@@ -5,7 +5,7 @@ describe('actionsFor', () => {
   it('offers what a rule’s card offers for each review status', () => {
     expect(actionsFor({ reviewStatus: 'pending' })).toEqual(['approve', 'reject']);
     expect(actionsFor({ reviewStatus: 'approved' })).toEqual(['unapprove', 'reject']);
-    expect(actionsFor({ reviewStatus: 'edited' })).toEqual(['reject']);
+    expect(actionsFor({ reviewStatus: 'edited' })).toEqual(['approve', 'reject']);
     expect(actionsFor({ reviewStatus: 'rejected' })).toEqual(['unreject']);
   });
 });
