@@ -83,6 +83,74 @@ Newest first. Each entry uses this format:
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
 
+### D-080 — Core questions first (with PayNet and open bankruptcy date optional) and impact-ranked follow-up questions  (2026-11-29)
+- **Area:** matching / ui
+- **Decision:** Application completeness requires every active `core` field that is in play (`askWhen` holds; `guarantor.*` skipped when `deal.has_guarantor` is `false`), except `credit.paynet` and `guarantor.bankruptcy_discharge_date` which stay optional so missing PayNet triggers fallback tiers and open bankruptcies stay open (D-032). After a match run, `rankNextQuestions` ranks unanswered fields in play for non-ineligible lenders: `1.0` if blocking the pending program of a `needs_info` lender, the program-position score gain (`[0, 1]` as a share of 30 points) if blocking a `pendingBetter` program on an `eligible` lender, and `0.25` for soft `unknown` rules, capped at `1` per lender and summed across lenders. Per-lender follow-ups (`lenderFollowUps`, D-015) drop failed programs and order unresolved `appliesWhen` conditions first, then hard unknowns, then soft unknowns by best program rank.
+- **Alternatives considered:**
+  - asking all core and extended fields up front;
+  - ranking follow-up questions only by static lender count rather than live match impact.
+- **Why:** Keeps initial intake short while prioritizing the single unanswered question most likely to turn a pending lender into eligible or unlock a better tier.
+- **Consequences:** Derived unknowns expand to their missing askable inputs (`askedSourcesFor`), so `credit.comparable_credit_ratio` or `guarantor.years_since_bankruptcy` map directly to the question the user needs to answer.
+- **Source:** user direction; D-015, D-016, D-031, D-032
+
+### D-079 — Fit-score formula: 50% headroom, 30% program position (0.5 for single-program lenders), 20% soft rules  (2026-11-29)
+- **Area:** matching
+- **Decision:** Settles the §5 fit-score question. `ineligible` lenders score `0`. Otherwise, `computeFitScore` scores the winning program (`bestConfirmed`, or `pendingBetter` marked `provisional` for `needs_info`) out of `100`:
+  - **50 × average headroom** across passing `min`, `max`, `between`, and `lookup` checks, each normalized and clamped to `[0, 1]` (scales: `100` for `guarantor.fico` and `credit.paynet`, `5` for `years` fields, `1.0` for `ratio` fields, and `max(|limit|, 1)` for amounts, equipment ages, terms, and mileage; `0.5` if none apply).
+  - **30 × program position:** `1 − positionIndex / distinctRanks.length` when the policy has multiple distinct ranks, and **`0.5`** when a policy has one program (or no programs).
+  - **20 × soft-rule share:** passed applicable `soft` rules divided by total applicable `soft` rules (`1` when none).
+- **Alternatives considered:**
+  - giving single-program lenders `1.0` for program position (which flattered Falcon and Advantage+ above multi-tier lenders' Tier 2);
+  - giving single-program lenders `0` (which unfairly penalized them).
+- **Why:** `0.5` puts a single-program lender in the middle of the position scale so headroom and soft rules decide its ranking against multi-tier lenders.
+- **Consequences:** Tested in `fit-score.test.ts` and `seed-scenarios.test.ts`.
+- **Source:** discussion; implementation finding (Falcon single-program flattening)
+
+### D-078 — Program selection shows a better pending program beside the best confirmed one; `eligible` is true only when confirmed  (2026-11-29)
+- **Area:** matching
+- **Decision:** Settles the §5 best-program question. For each policy (`policy.programs`, or one implicit `Standard` program at rank `1` when empty), lender-wide and program rules combine and classify candidate programs whose `appliesWhen` is not `false`: `out` (any hard fail), `pending` (no hard fail, at least one missing condition field or hard `unknown`), or `confirmed` (all hard checks pass).
+  - **`eligible` is `true` only when `status === 'eligible'`** (a confirmed program exists). `bestConfirmed` is the lowest-rank confirmed program (tie-break: highest fit score), and `pendingBetter` is the best `pending` program ranked strictly above `bestConfirmed` (e.g. `Standard B` confirmed, `Medical A` pending).
+  - **`needs_info` sets `eligible: false`, `provisional: true`**, `bestConfirmed: null`, `pendingBetter` to the top pending program, and summarizes `"We need N more answer(s)"`.
+  - **`ineligible` sets `eligible: false`, `fitScore: 0`**, taking its reasons from the closest `out` program (fewest hard fails, tie-break lowest rank).
+- **Alternatives considered:**
+  - dropping pending tiers silently whenever a lower fallback tier passes;
+  - setting `eligible: true` when `status === 'needs_info'`.
+- **Why:** Users want both a conservative yes/no (`eligible`) and visibility into a better rate tier unlocked by one missing answer (such as PayNet or years licensed).
+- **Consequences:** `rankMatchResults` orders `eligible` → `needs_info` → `ineligible`, then by `fitScore` descending, then `lenderName`.
+- **Source:** user direction; lender PDFs (`apex_commercial_capital.md`, `stearns_bank.md`)
+
+### D-077 — Credit-score bureaus share one field, `guarantor.fico`  (2026-11-29)
+- **Area:** policy-model / matching
+- **Decision:** Settles the §5 credit-score provider question. TransUnion (`citizens_bank.md`), FICO v5 Equifax (`advantage_plus_financing.md`), and general FICO scores are all evaluated against the single core field `guarantor.fico`.
+- **Alternatives considered:** separate per-bureau credit score fields (`guarantor.transunion`, `guarantor.equifax_v5`).
+- **Why:** Collecting separate bureau scores up front would triple credit-score questions on the application form when applicants typically know only one personal score.
+- **Consequences:** A lender-specific bureau check becomes a single-field approximation; bureau selection can be added later as enrichment sources (`D-030`) integrate.
+- **Source:** discussion; lender PDFs (`citizens_bank.md`, `advantage_plus_financing.md`)
+
+### D-076 — Typed operators are checked directly through a registry; JSONLogic handles conditions and expressions  (2026-11-29)
+- **Area:** matching / architecture
+- **Decision:** Check operators (`min`, `max`, `between`, `in`, `not_in`, `is_true`, `is_false`, `lookup`, `expression`) are evaluated directly via a strongly typed registry (`OPERATOR_EVALUATORS` in `packages/core/src/matching/operators/registry.ts`), one module per operator, rather than compiling typed rules into JSONLogic. JSONLogic (`evaluateCondition`) is used for `appliesWhen`, `askWhen`, and `expression` rules, extended with taxonomy hierarchy matching and short-circuiting `and` / `or` evaluation so an unused missing branch does not block a satisfied alternative (e.g. Stearns' Comp Debt).
+- **Alternatives considered:** converting typed rules into JSONLogic before evaluation (considered in D-029).
+- **Why:** Direct typed evaluation preserves exact `actual` and `limit` values for plain-English explanations (`explainCriterion`), keeps normalized headroom calculation clean, and enforces at compile time that every check operator has an implementation and test.
+- **Consequences:** Adding a new check operator means adding one enum entry, one Zod variant, one operator file + test, and registering it in `OPERATOR_EVALUATORS`.
+- **Source:** discussion; D-011, D-029; lender PDF (`stearns_bank.md` Comp Debt)
+
+### D-075 — A requested term above a lookup table's maximum fails and names the maximum  (2026-11-29)
+- **Area:** matching
+- **Decision:** Settles the §5 lookup-maximum question. In `lookup` rules (such as Citizens Bank's term matrices), the first row whose dimension matchers all hold sets the maximum allowed value. `max: null` ("not offered") fails; a requested value above `max` fails and its criterion explanation names the maximum (e.g. `"Term not met: maximum allowed is 48 months, and yours is 60 months"`). Missing dimension inputs or rows with no match yield `unknown`.
+- **Alternatives considered:** marking the deal eligible and returning a counter-offer at the table's maximum term.
+- **Why:** Counter-offers change the applicant's requested loan terms and belong in a dedicated counter-offer feature rather than turning an ineligible term request into `eligible: true`.
+- **Consequences:** Counter-offers remain deferred; Citizens rejects requests exceeding the row's term cap with an actionable maximum.
+- **Source:** brief; lender PDF (`citizens_bank.md` p1 term tables)
+
+### D-074 — An applicant's group code that is an ancestor of a rule's code gives UNKNOWN  (2026-11-29)
+- **Area:** matching
+- **Decision:** Settles the §5 group-code question. Matching uses `ancestorsAndSelf` so a rule naming a parent code (`trucking`) matches any child (`otr_trucking`, D-017). When an applicant selects a parent/group code (such as `trucking` or `medical_equipment`) and a rule (`in`, `not_in`, `lookup`, or taxonomy condition) names a stricter child code (`otr_trucking`, `fad_medical`), the evaluator returns `unknown` (`ancestor_ambiguous`) naming the field rather than silently passing or failing.
+- **Alternatives considered:** hiding group codes in the form picker, or silently treating a broad parent code as non-matching.
+- **Why:** Silently passing `trucking` past an `otr_trucking` exclusion would send ineligible OTR trucking deals to Stearns, while rejecting it outright would turn away local trucking deals. Returning `unknown` prompts the operator to pick the specific type.
+- **Consequences:** Tested in `in.test.ts`, `not-in.test.ts`, `lookup.test.ts`, and `seed-scenarios.test.ts`.
+- **Source:** D-017, D-033; implementation finding (`stearns_bank.md` Restrictions, `apex_commercial_capital.md` `fad_medical`)
+
 ### D-073 — Three areas in the web app: landing page, lender portal and business portal  (2026-11-29)
 - **Area:** ui
 - **Decision:** The web app is split into three areas, with every browser route centralized in `apps/web/src/lib/paths.ts`:
@@ -1369,11 +1437,11 @@ Newest first. Each entry uses this format:
 ## 5. Open questions (not yet decided)
 
 - **Guarantors:** one per application, or several with the weakest evaluated? Citizens requires every owner with 10%+ ownership to guarantee (`citizens_bank.md` p2).
-- **Term above the lookup maximum** (Citizens): reject, or mark eligible and counter-offer at the maximum term?
-- **Best program with a hard UNKNOWN:** show it as pending plus a fully confirmed fallback (as Apex A pending, C confirmed in the draft walkthrough), or drop straight to the best confirmed program?
-- **Fit-score formula:** the draft gives single-program lenders full points for program position, which flatters Falcon.
-- **Credit-score providers:** treat TransUnion (Citizens) and FICO v5 (Advantage+) as one field, `guarantor.fico`?
+- ~~**Term above the lookup maximum** (Citizens)~~: decided in D-075 (fails and names the maximum).
+- ~~**Best program with a hard UNKNOWN**~~: decided in D-078 (surfaces `pendingBetter` beside `bestConfirmed`; `eligible` is `true` only when confirmed).
+- ~~**Fit-score formula**~~: decided in D-079 (single-program lenders get `0.5` for program position).
+- ~~**Credit-score providers**~~: decided in D-077 (shared `guarantor.fico` field).
 - ~~**Advantage+ "Non-Trucking"**~~: decided in D-067 (excludes the trucking group).
 - ~~**Falcon credit rating (A–E)**~~: decided in D-066 (one program; trucking A/B is an underwriter check).
-- **Applicant picks a group code** (e.g. `trucking`) and a rule names only a child (`otr_trucking`): parent coverage only flows downward, so today that rule passes. Either let the form offer only the most specific codes plus "Other", or return UNKNOWN when the applicant's code is an ancestor of a code in the rule (D-017, D-033).
+- ~~**Applicant picks a group code**~~: decided in D-074 (returns `unknown` when the applicant's code is an ancestor of a rule's code).
 - **"Start-up" without a definition** (Advantage+, Citizens): read as under 2 years in business (D-024). Revisit if a lender clarifies.
