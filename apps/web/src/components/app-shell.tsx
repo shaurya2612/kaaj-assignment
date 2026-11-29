@@ -1,16 +1,18 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useMatch } from 'react-router';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from './theme-toggle';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   cn('rounded-md px-3 py-1.5 text-sm transition-colors', isActive ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground');
 
-/** A quiet top bar and a centred page; the pages carry the content. */
+/** A quiet top bar and a centred page; the pages carry the content. The review page, with the PDF beside it, is wider. */
 export function AppShell() {
+  const wide = useMatch('/versions/:id') !== null;
+  const width = wide ? 'max-w-[96rem]' : 'max-w-6xl';
   return (
     <div className="min-h-dvh">
       <header className="border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70 sticky top-0 z-20">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5">
+        <div className={cn('mx-auto flex h-14 items-center gap-6 px-5', width)}>
           <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
             <Mark />
             Lender Match
@@ -25,7 +27,7 @@ export function AppShell() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
+      <main className={cn('mx-auto px-5', width, wide ? 'py-6' : 'py-10 sm:py-14')}>
         <Outlet />
       </main>
     </div>

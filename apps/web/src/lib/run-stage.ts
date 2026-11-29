@@ -6,8 +6,8 @@ import type { Run, RunStatus } from './api';
 
 export const STAGES = [
   { status: 'queued', label: 'Waiting to start', detail: 'In the queue', done: 'Started' },
-  { status: 'extracting', label: 'Reading the policy', detail: 'Finding the programs and requirements', done: 'Requirements found' },
-  { status: 'validating', label: 'Double-checking', detail: 'Comparing each requirement with the document', done: 'Checked against the document' },
+  { status: 'extracting', label: 'Reading the policy', detail: 'Finding the programs and policy rules', done: 'Policy rules found' },
+  { status: 'validating', label: 'Double-checking', detail: 'Comparing each policy rule with the document', done: 'Checked against the document' },
   { status: 'pending_review', label: 'Ready for review', detail: 'Check it, then publish it', done: 'Waiting for you to check it' },
 ] as const;
 

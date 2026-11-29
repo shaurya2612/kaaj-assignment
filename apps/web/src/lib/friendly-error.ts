@@ -9,6 +9,11 @@ const BY_CODE: Record<string, string> = {
   invalid_pdf: 'This file couldn’t be opened as a PDF. Try saving or exporting it again, then upload it.',
   validation_failed: 'Some of the details aren’t filled in correctly. Check them and try again.',
   not_found: 'This item no longer exists. It may have been removed.',
+  not_draft: 'This version is already published, so it can’t be changed. Make a new draft from it to change it.',
+  publish_blocked: 'Some sentences still have no rule. Decide on each one under “Sentences without a rule”, then publish.',
+  already_resolved: 'Someone already decided on this sentence. Refresh the page to see the latest.',
+  not_resolved: 'This sentence is already open again. Refresh the page to see the latest.',
+  duplicate: 'A question with this name already exists. Pick it from the list instead.',
   fst_req_file_too_large: 'This file is too large. Upload a PDF smaller than 25 MB.',
 };
 
@@ -23,7 +28,7 @@ export function friendlyFailure(error: string | null): string {
   const e = (error ?? '').toLowerCase();
   if (/rate limit|429|timed out|timeout|overloaded|503/.test(e)) return 'The reading service was busy, so this policy didn’t finish. Try again in a few minutes.';
   if (e.includes('not a valid policy') || e.includes("isn't a valid policy")) {
-    return 'This document couldn’t be turned into requirements. It may be a scan or have an unusual layout. Try again, and if it fails again, enter its requirements by hand.';
+    return 'This document couldn’t be turned into policy rules. It may be a scan or have an unusual layout. Try again, and if it fails again, enter its rules by hand.';
   }
   if (e.includes('not found')) return 'The uploaded file couldn’t be found. Upload it again.';
   return 'Something went wrong while reading this policy. Try again.';

@@ -26,7 +26,7 @@ describe('DocumentPage', () => {
   it('shows the draft once it is ready', async () => {
     stubApi({
       'GET /documents/d1': doc('pending_review', { finishedAt: now, draftVersionId: 'v1' }),
-      'GET /versions/v1': { id: 'v1', versionNo: 1, programs: [], rules: [], unmapped: [] },
+      'GET /versions/v1': { id: 'v1', versionNo: 1, status: 'draft', programs: [], rules: [], unmapped: [] },
     });
     renderApp(<DocumentPage />, { path: '/documents/:id', route: '/documents/d1' });
     expect(await screen.findByText('Draft 1 is ready.')).toBeInTheDocument();

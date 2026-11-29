@@ -3,6 +3,8 @@
  * call throws an ApiError carrying the API's error code, message and field problems (D-050).
  */
 
+import type { Field, FieldReview, ReviewRule, Resolution, Taxonomy, Version } from './api-types';
+
 export type ApiErrorBody = { code: string; message: string; fields?: { path: string; message: string }[] };
 
 export class ApiError extends Error {
@@ -29,13 +31,7 @@ export type Run = {
 };
 export type DocumentStatus = { id: string; filename: string; lenderName: string | null; pageCount: number | null; uploadedAt: string; runs: Run[] };
 export type Started = { documentId: string; extractionRunId: string; duplicateDocument: boolean };
-export type VersionSummary = {
-  id: string;
-  versionNo: number;
-  rules: { flags: unknown[] }[];
-  programs: unknown[];
-  unmapped: { category: string; resolution: string | null }[];
-};
+export type * from './api-types';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, init);
@@ -44,6 +40,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   throw new ApiError(res.status, body?.error ?? { code: 'network', message: `The server answered ${res.status}.` });
 }
 
+const json = (method: string, body?: unknown): RequestInit => ({
+  method,
+  ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+});
+
 /** The lender is an existing one (a policy update) or a new name. */
 export type LenderChoice = { kind: 'existing'; id: string; name: string } | { kind: 'new'; name: string };
 
@@ -51,7 +52,25 @@ export const api = {
   lenders: () => request<Lender[]>('/lenders'),
   recentDocuments: () => request<RecentDocument[]>('/documents'),
   document: (id: string) => request<DocumentStatus>(`/documents/${id}`),
-  version: (id: string) => request<VersionSummary>(`/versions/${id}`),
+  version: (id: string) => request<Version>(`/versions/${id}`),
+  /** Active fields, plus the draft's own provisional questions when given its version (D-056). */
+  fields: (versionId?: string) => request<Field[]>(`/field-definitions${versionId ? `?versionId=${versionId}` : ''}`),
+  taxonomy: () => request<Taxonomy>('/taxonomy'),
+  updateRule: (id: string, patch: Record<string, unknown>) => request<ReviewRule>(`/rules/${id}`, json('PATCH', patch)),
+  resolveClause: (id: string, body: Resolution) => request<{ resolvedRuleId: string | null }>(`/unmapped/${id}/resolve`, json('POST', body)),
+  reopenClause: (id: string) => request<{ id: string }>(`/unmapped/${id}/reopen`, json('POST')),
+  /** Adds a policy rule to a draft; without a PDF sentence it needs `reviewerSource` (D-059). */
+  addRule: (versionId: string, rule: Record<string, unknown>) => request<ReviewRule>(`/versions/${versionId}/rules`, json('POST', rule)),
+  deleteRule: (id: string) => request<null>(`/rules/${id}`, json('DELETE')),
+  /** Checks a new question for a rule added without a sentence, against the reviewer's note (D-059). */
+  addDraftQuestion: (versionId: string, field: Record<string, unknown>, reviewerSource: string, useAnyway = false) =>
+    request<{ field: Field | null; review: FieldReview }>(`/versions/${versionId}/new-field`, json('POST', { field, reviewerSource, useAnyway })),
+  /** Checks a new question for a sentence and saves it if it passes (D-055). */
+  addQuestion: (clauseId: string, field: Record<string, unknown>, useAnyway = false) =>
+    request<{ field: Field | null; review: FieldReview }>(`/unmapped/${clauseId}/new-field`, json('POST', { field, useAnyway })),
+  publish: (versionId: string) => request<{ archivedVersionId: string | null }>(`/versions/${versionId}/publish`, json('POST')),
+  /** The stored PDF, opened at a page by the browser's own viewer, fitted to width without the sidebar. */
+  documentFileUrl: (documentId: string, page = 1) => `/api/documents/${documentId}/file#page=${page}&navpanes=0&view=FitH`,
   retry: (documentId: string) => request<Started>(`/documents/${documentId}/retry`, { method: 'POST' }),
   upload(file: File, lender: LenderChoice | null) {
     const form = new FormData();
