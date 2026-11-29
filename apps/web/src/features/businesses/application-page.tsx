@@ -7,6 +7,8 @@ import { businessPaths } from '@/lib/paths';
 import { AnswersChangedNotice } from './answers-changed-notice';
 import { ApplicationHeader } from './application-header';
 import { LenderConfirmDialog } from './lender-confirm-dialog';
+import { missingForCheck } from './missing-answers';
+import { MissingAnswersNotice } from './missing-answers-notice';
 import { EarlierResults, PolicyUpdateNote } from './policy-history';
 import { RequestMoreQuestions } from './request-more-questions';
 import { ResultGroups } from './result-groups';
@@ -42,6 +44,8 @@ export function ApplicationPage() {
   // The changed-answers notice carries its own button, so the header doesn't repeat it.
   const canCheck = app.status !== 'withdrawn' && !inProgress && changed.length === 0;
   const showEmpty = results.length === 0 && !inProgress && run?.status !== 'failed';
+  // A check that stopped on missing answers links to where to add them, instead of a sentence listing them.
+  const missing = run?.status === 'failed' && app.status !== 'withdrawn' ? missingForCheck(fields.data ?? [], app.answers) : [];
 
   return (
     <div className="space-y-8">
@@ -51,10 +55,17 @@ export function ApplicationPage() {
         canCheck={canCheck}
         starting={checkLenders.isPending}
         onCheck={() => checkLenders.mutate()}
-        extra={open && <WithdrawRequestButton applicationId={app.id} businessId={app.businessId} />}
+        extra={
+          app.status !== 'withdrawn' && (
+            <>
+              {open && <WithdrawRequestButton applicationId={app.id} businessId={app.businessId} />}
+              <Button asChild variant="ghost"><Link to={businessPaths.editApplication(app.businessId, app.id)}>Edit</Link></Button>
+            </>
+          )
+        }
       />
 
-      <RunStatusBanner run={run} hasResults={results.length > 0} />
+      {missing.length > 0 ? <MissingAnswersNotice app={app} missing={missing} /> : <RunStatusBanner run={run} hasResults={results.length > 0} />}
       {!inProgress && (
         <AnswersChangedNotice changed={changed} fields={fields.data} checking={checkLenders.isPending} onCheckAgain={() => checkLenders.mutate()} />
       )}

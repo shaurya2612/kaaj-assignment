@@ -1,5 +1,5 @@
 /** A short form of offered questions, each with why it's asked; saves only the answers given. */
-import { isFieldAsked } from '@lender-match/core/browser';
+import { formProblems, isFieldAsked } from '@lender-match/core/browser';
 import { useState } from 'react';
 import { FieldInput } from '@/components/field-input';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ type QuestionFormProps = {
 
 export function QuestionForm({ questions, saved, taxonomy, saving, submitLabel, disabledReason, onSubmit }: QuestionFormProps) {
   const [values, setValues] = useState<Record<string, unknown>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const merged = { ...saved, ...values };
   const visible = questions.filter((q) => isFieldAsked(q.field, merged));
   const given = givenAnswers(values);
@@ -26,16 +27,30 @@ export function QuestionForm({ questions, saved, taxonomy, saving, submitLabel, 
 
   return (
     <form
+      noValidate
       className="space-y-5"
       onSubmit={(e) => {
         e.preventDefault();
-        if (count) onSubmit(given);
+        const fields = visible.map((q) => q.field);
+        // Any subset may be answered; the answers given must be valid (D-089).
+        const problems = formProblems(fields, values, { saved });
+        setErrors(problems);
+        if (!Object.keys(problems).length && count) onSubmit(given);
       }}
     >
       <div className="grid gap-5 sm:grid-cols-2">
         {visible.map(({ field, note }) => (
           <div key={field.key} className="space-y-1">
-            <FieldInput field={field} value={values[field.key]} taxonomy={taxonomy} onChange={(v) => setValues((prev) => ({ ...prev, [field.key]: v }))} />
+            <FieldInput
+              field={field}
+              value={values[field.key]}
+              taxonomy={taxonomy}
+              error={errors[field.key]}
+              onChange={(v) => {
+                setValues((prev) => ({ ...prev, [field.key]: v }));
+                setErrors(({ [field.key]: _gone, ...rest }) => rest);
+              }}
+            />
             <p className="text-xs font-medium text-primary">{note}</p>
           </div>
         ))}
