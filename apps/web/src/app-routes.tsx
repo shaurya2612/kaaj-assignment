@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { BusinessShell, LenderShell } from '@/components/app-shell';
+import { ApplicationPage } from '@/features/businesses/application-page';
+import { BusinessDetailPage } from '@/features/businesses/business-detail-page';
 import { BusinessesPage } from '@/features/businesses/businesses-page';
+import { NewApplicationPage } from '@/features/businesses/new-application-page';
 import { NewBusinessPage } from '@/features/businesses/new-business-page';
 import { LandingPage } from '@/features/landing/landing-page';
 import { LenderPage } from '@/features/lenders/lender-page';
@@ -24,6 +27,9 @@ export function AppRoutes() {
       <Route path="businesses" element={<BusinessShell />}>
         <Route index element={<BusinessesPage />} />
         <Route path="new" element={<NewBusinessPage />} />
+        <Route path=":id" element={<BusinessDetailPage />} />
+        <Route path=":id/applications/new" element={<NewApplicationPage />} />
+        <Route path=":id/applications/:appId" element={<ApplicationPage />} />
       </Route>
       <Route path="*" element={<Navigate to={HOME_PATH} replace />} />
     </Routes>

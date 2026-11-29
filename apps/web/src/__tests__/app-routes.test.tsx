@@ -66,6 +66,11 @@ describe('AppRoutes', () => {
   });
 
   it('opens the business portal list and create pages', async () => {
+    stubApi({
+      'GET /businesses': [],
+      'GET /taxonomy': { industries: [], equipmentTypes: [] },
+      'GET /form-fields?scope=profile&tier=core': [],
+    });
     at('/businesses');
     expect(await screen.findByRole('heading', { name: 'Businesses' })).toBeInTheDocument();
 
