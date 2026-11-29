@@ -46,6 +46,9 @@ Not decision-log material: naming, formatting, refactors that don't change behav
 - Every rule in the system must trace back to a line in `.data/lender_guidelines/`. Don't invent thresholds.
 - If a rule is ambiguous, pick a reading, log it in DECISIONS.md, and add a test for it.
 
+### Drafts stay inside themselves
+Nothing written while a policy is a draft may change what anyone else sees: other lenders' extractions, other drafts, applicants, or the matcher. Write to the draft's version, or mark shared data provisional until the version is published (DECISIONS.md D-056). Applicant-facing features and matching read only published versions and active fields.
+
 ### Code standards
 - **Source files stay at or under 100 lines of code.** Comments and blank lines don't count. ESLint (`max-lines`) enforces this, so `pnpm lint` fails on a bigger file. **Test files are exempt** and can be as long as they need to be.
 - **One responsibility per file.** When a module grows past the limit, split it by responsibility into a folder with an `index.ts` that re-exports the parts (e.g. `jsonlogic/check.ts`, `vars.ts`, `evaluate.ts`; `db/src/schema/` with one file per table group). Don't split arbitrarily just to get under the limit.
@@ -70,7 +73,7 @@ Not decision-log material: naming, formatting, refactors that don't change behav
 <!-- Sections below to be filled in once the stack and setup are decided: Stack, Repo layout, Commands, Conventions. -->
 
 ### Web app (`apps/web`)
-- **Users are not technical.** Reviewers are credit and operations staff. Everything on screen uses plain words: "requirements", not rules, operators or JSON; "Reading the policy", not "extracting". Errors say what happened and what to do next. Raw technical text (error strings, ids, field keys) only goes under a collapsed "Details for support". See DECISIONS.md D-052.
+- **Users are not technical.** Reviewers are credit and operations staff. Everything on screen uses plain words: a **policy rule** (what the system checks, with a strictness pill such as Required or Preferred) and the **sentence from the policy** (the lender's quoted words) are always labelled as such, never operators or JSON; "Reading the policy", not "extracting". Each tab and card section says in one line what it is (D-057). Errors say what happened and what to do next. Raw technical text (error strings, ids, field keys) only goes under a collapsed "Details for support". See DECISIONS.md D-052 and D-057.
 - **Use shadcn/ui** for any control or surface it provides (Button, Badge, Card, Alert, Dialog, Popover, Command, ToggleGroup, Tabs, Table…). Add components with `pnpm dlx shadcn@latest add <name> -y` from `apps/web`; the CLI currently imports `cn` from a wrong `"cn"` package, so repoint it to `@/lib/utils` and remove `cn` from `package.json` if it gets added. Generated files in `src/components/ui/` stay as generated and are exempt from `max-lines`. Build custom pieces from the same tokens.
 - **Both themes.** Colours come only from the tokens in `src/index.css` (`bg-background`, `text-muted-foreground`, `text-flag`…), never raw hex in components. Amber (`flag`) is only for things needing the reviewer's attention; red (`destructive`) only for failures.
 - **Check screens in a real browser** in light and dark with Playwright (installed in `apps/web`; a small script calling `chromium.launch()` and `page.screenshot()` with `colorScheme: 'light' | 'dark'`), and fix what looks wrong before finishing.

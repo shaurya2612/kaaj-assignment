@@ -7,16 +7,20 @@
 | Method and path | What it does |
 |---|---|
 | `POST /documents` | Upload a PDF (multipart `file`; before it, `lenderId` for an existing lender's policy update or `lenderName` for a new lender, or neither to take the name from the PDF). **409** `lender_mismatch` if the same PDF is already filed under another lender. Starts ingestion and returns **202** `{ documentId, extractionRunId, hatchetRunId, duplicateDocument }` |
+| `GET /documents/:id/file` | The uploaded PDF itself, served inline for the browser's viewer (the review page opens it at a page with `#page=N`) |
 | `GET /documents/:id` | The document and its extraction runs, newest first, each with `status` and, once ready, `draftVersionId` |
 | `GET /versions/:id` | The full policy: programs, rules (with flags and review status), clauses and the core checklist, each with its id |
 | `GET /versions/:id/diff` | What changed compared with the lender's published version (`diff: null` when there is none) |
 | `POST /versions/:id/publish` | Publish a draft. **409** `publish_blocked` while unmapped requirements are open |
 | `POST /versions/:id/clone` | Copy any version into a new draft (how a published policy is changed) |
-| `POST /versions/:id/rules`, `PATCH /rules/:id`, `DELETE /rules/:id` | Edit a draft's rules. `PATCH { "reviewStatus": "approved" }` approves a rule as it is |
+| `POST /versions/:id/rules`, `PATCH /rules/:id`, `DELETE /rules/:id` | Edit a draft's rules. A new rule without a `source` needs `reviewerSource`: where it comes from (D-059). `PATCH { "reviewStatus": "approved" }` approves a rule as it is. Each rule in `GET /versions/:id` has `original`: the rule as read, once it has been changed (D-054) |
 | `POST /versions/:id/programs`, `PATCH /programs/:id`, `DELETE /programs/:id` | Edit a draft's programs |
+| `POST /unmapped/:id/new-field` | Check a new question for a clause and save it if it passes (D-055): `{ field, useAnyway? }` → **201** `{ field, review }` (saved as provisional in that draft until it's published, D-056), or **200** `{ field: null, review }` when refused (`review.verdict`: `irrelevant`, `fair_lending`, or `duplicate` unless `useAnyway`). Calls the model; needs `OPENAI_API_KEY` |
+| `POST /versions/:id/new-field` | Like `/unmapped/:id/new-field`, for a rule added without a PDF sentence: `{ field, reviewerSource, useAnyway? }`; the question is checked against `reviewerSource` (D-059) |
+| `POST /unmapped/:id/reopen` | Undo the decision on a clause in a draft, removing the rule it added. **409** `not_resolved` if it has none |
 | `POST /unmapped/:id/resolve` | `{ "resolution": "dismissed", "note": "…" }`, `{ "resolution": "manual_check" }` or `{ "resolution": "new_field", "rule": { … } }` |
 | `GET /lenders`, `POST /lenders`, `GET /lenders/:id/versions` | Lenders and their versions |
-| `GET /field-definitions`, `POST /field-definitions`, `GET /taxonomy` | The field catalog and the industry and equipment codes |
+| `GET /field-definitions`, `POST /field-definitions`, `GET /taxonomy` | The field catalog and the industry and equipment codes. `GET /field-definitions` lists active fields; `?versionId=` adds that draft's provisional questions (D-056). `POST /field-definitions` isn't checked; it's for scripts and seed data. The review screen adds questions through `/unmapped/:id/new-field` |
 
 Any change to a published or archived version answers **409** `not_draft`.
 
@@ -31,7 +35,7 @@ Every error has one shape:
 | Status | Codes |
 |---|---|
 | 404 | `not_found` |
-| 409 | `not_draft`, `publish_blocked`, `program_in_use`, `already_resolved`, `duplicate`, `lender_mismatch` |
+| 409 | `not_draft`, `publish_blocked`, `not_resolved`, `program_in_use`, `already_resolved`, `duplicate`, `lender_mismatch` |
 | 422 | `validation_failed` (with `fields`), `invalid`, `invalid_pdf` |
 | 500 | `internal` (details are logged, not returned) |
 

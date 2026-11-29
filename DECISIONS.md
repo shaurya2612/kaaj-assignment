@@ -43,6 +43,7 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 | Pricing is recorded, not quoted | The brief asks for eligibility and fit; rate quoting is out of scope | No rate is shown on the result beyond the program's rate note |
 | Unmapped clauses aren't evaluated | Extraction can't safely invent logic; a reviewer has to promote a clause to a field and rule (D-014) | Until promoted, they appear as "not evaluated by the system" |
 | Text nothing quotes is shown, not blocking | After filtering, it is mostly titles and table headings (D-047) | A requirement the model drops is visible to the reviewer but can be published past |
+| Reviewers change only a requirement's values, list, strictness or wording | The common fixes are small, and a full editor would show operators and conditions to non-technical reviewers (D-053) | A requirement needing a different field, operator or condition is rejected and its sentence decided on instead |
 | Publishing doesn't require every rule to be approved | Only open unmapped requirements block it; publishing counts as approval, and rejected rules are deleted (D-050) | A reviewer can publish without opening every rule |
 | Only rule quotes are checked against the page | Rules decide outcomes; programs and clauses are read by the reviewer anyway (D-047) | A wrong quote on an unmapped clause isn't flagged |
 | Mappings are never learned automatically | A reviewer's mistake would otherwise spread to every later lender (D-038) | Every mapping is reviewed, including ones seen before; confirmed wording only improves search |
@@ -61,7 +62,8 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 - Rank fields by how often they actually decided outcomes in real match runs, not just how often lenders check them (D-031).
 - Rebuild table grids from the PDF's text positions (pdf.js gives x/y for every piece of text), and check that each table value the LLM extracts sits in the cell named by its row and column labels. This would catch a value placed in the wrong row or column, which today only the reviewer catches (D-035). Add OCR for scanned pages, and optionally a commercial layout parser (Azure Document Intelligence, Reducto) behind the same interface.
 - Lookups whose output feeds other rules, like GoRules decision-table outputs (e.g. Falcon's app-only limit by industry), and `contains_any` / `excludes_all` once a field can hold several values (D-029).
-- The full new-field flow in the API (D-039): search for duplicates before creating a field, have the LLM draft its question and help text, and block fields on protected characteristics. Today the API checks only that the key and label are new (D-050).
+- The rest of D-039's new-field flow: have the model draft the whole question (help text, validation, when to ask it) before the reviewer edits it, save the reason when a repeat is added anyway, and the same checked flow for new industry and equipment codes. New questions are already checked for relevance, repeats and fair lending (D-055).
+- Highlight the quoted text in the PDF (pdf.js text layer) instead of only opening its page, and edit a requirement's conditions in words (D-053).
 - Authentication and per-reviewer audit on the API (who approved, edited or published what).
 - Learn fit-score weights from funded-deal outcomes. The current score measures policy fit, not the probability of approval.
 
@@ -78,6 +80,211 @@ Newest first. Each entry uses this format:
 - **Consequences:** what it makes easy or hard; follow-ups.
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
+
+### D-059 — Reviewers can add a policy rule that has no sentence in the PDF  (2026-11-29)
+- **Area:** ui / api / data
+- **Decision:** Amends D-053, where new rules could only come from deciding on a sentence. The Policy rules tab has an **Add a policy rule** button for rules the lender gave outside the PDF, such as an email or a call.
+  - **Where it comes from:** the dialog asks "Where does this rule come from?", and the answer is required. It is stored on the rule as `rules.reviewer_source`.
+    - The card shows it under "Added by a reviewer" in place of the sentence from the policy, with an "Added by you" status.
+    - "Your decisions" lists it under "Policy rules you added", with **Remove this rule**, which deletes it and any provisional question only it used (D-056).
+  - **The rest of the dialog is the same** as for a sentence: an existing or new question, the answer, strictness, program and preview.
+    - A new question is checked against the reviewer's note instead of a sentence (`POST /versions/:id/new-field`), through the same checks as D-055, now in one shared service.
+  - **API:**
+    - `POST /versions/:id/rules` refuses a rule with neither a `source` nor a `reviewerSource` (422).
+    - Re-checks drop the "no quote from the policy" flag for rules that have a `reviewerSource`.
+    - The note isn't part of the portable policy (diffs and seeds), and is kept when a version is cloned.
+  - **Fixed on the way:**
+    - Cloning a version copied each rule's kept original. D-054 says a new draft starts without them, so they're cleared.
+    - The PATCH content comparison now ignores the reviewer note.
+- **Alternatives considered:**
+  - let rules have no provenance at all;
+  - store the note as the rule's message, which the matcher shows to applicants;
+  - require a page and quote from the PDF anyway.
+- **Why:**
+  - **User direction:** lenders change or add terms outside their written guide, and reviewers need to record them.
+  - **The note matters:** without one, a later reviewer can't tell an invented rule from a real one. It also gives the new-question relevance check (D-055) something to judge against.
+- **Consequences:** Rules added this way can't be traced to the PDF. The note is the only record, and it is shown wherever the sentence would be.
+- **Source:** user direction
+
+### D-058 — Table rules can be edited row by row  (2026-11-29)
+- **Area:** ui
+- **Decision:** Amends D-053, where a table (`lookup`) rule could only be switched between Required and Preferred. The inline editor now shows the table itself:
+  - one row per band;
+  - each condition as "from … to …" (an empty box means no limit), or as a list when the question has fixed options;
+  - the most allowed, or a **Not offered** checkbox (`max: null`);
+  - adding and removing rows (at least one stays).
+  - **Overlaps:** headers name the question and its unit ("Equipment age (years)", "Term at most (months)"). Rows whose conditions overlap get an amber note, because the first matching row wins: e.g. Northwind's "11–12 years" and "12 years or more" both cover 12.
+  - **Saving:** a row missing its limit, a "from" above its "to", or a box that isn't a number blocks saving, with the row named. The whole table is sent as the rule's new value, re-checked and kept as an original like any other change (D-050, D-054).
+  - **Not editable:** a table's dimensions (which questions it looks up). That still needs rejecting the rule and deciding on its sentence.
+- **Alternatives considered:**
+  - keep tables to approve or reject only;
+  - edit the table as text;
+  - block saving when rows overlap.
+- **Why:**
+  - **Small fixes:** term and amount tables are where readings most often need a small fix, like one boundary or one value. Rejecting the whole table to fix one cell was the only option.
+  - **Overlap warns, doesn't block,** because some lenders do write overlapping bands, and first-match is how a lookup table is defined (`LookupTable` in core).
+- **Consequences:** none for stored data. The table shape is unchanged (`LookupTable`).
+- **Source:** user direction (couldn't change the numbers of the Northwind term table)
+
+### D-057 — "Policy rule" and "sentence from the policy", labelled on every card  (2026-11-29)
+- **Area:** ui
+- **Decision:** Amends D-052's wording ("requirements, not rules").
+  - **Two named things:**
+    - A **policy rule** is what the system checks, built from the lender's text and published.
+    - A **sentence from the policy** is the lender's own words, quoted from the PDF with its page.
+    - These names are used everywhere: tabs, buttons ("Add a policy rule"), the status summary, the publish confirmation and errors.
+  - **Labelled sections:** every card labels its parts with a small heading and an ⓘ that explains it in one line.
+    - Policy rule card: "Policy rule", "Sentence from the policy".
+    - Sentence card: "Sentence from the policy", "Why there's no rule yet".
+    - Changed rule: "Policy rule now", "Policy rule before your change".
+    - Decided sentence: "Your decision", "Policy rule added".
+    - The add dialog previews its result under "Policy rule".
+  - **Strictness pills:** the strictness is a pill instead of a "Required:" prefix, each with a tooltip saying what it does.
+    - **Required:** fails the application.
+    - **Preferred:** lowers the fit, doesn't fail.
+    - **Documents** and **Pricing:** never reject.
+    - **Underwriter review:** a person decides.
+    - Required is solid pine and Preferred is outlined; the rest are quiet. Amber and red keep their meanings. The program is a pill too where cards aren't grouped under it. The review status stays on the right, so strictness and review state don't mix.
+    - Core's new `ruleParts()` gives the strictness, body and condition separately; `renderRule()` is built from it, so stored text and the read-back check are unchanged.
+  - **Tabs and filters renamed so they can't be confused:**
+    - "Requirements" → **Policy rules**; its filter "Need a closer look" → **Flagged by checks** (rules the automatic checks question).
+    - "Needs a decision" → **Sentences without a rule** (text the system couldn't turn into a rule).
+    - Every tab opens with a one-line explanation of what it holds and what to do there.
+- **Alternatives considered:**
+  - keep "requirement" and label sections "Requirement" and "Sentence";
+  - a legend once at the top of the page instead of labels on every card;
+  - colour-coding strictness with amber or red.
+- **Why:**
+  - **Users mixed up two things:** new users couldn't tell the system's check from the lender's words, or a flagged rule from a sentence without a rule.
+  - **The words came from the user,** and pairing "policy rule" with "sentence from the policy" makes the system-versus-PDF split explicit.
+  - **Pills** make strictness scannable.
+- **Consequences:** The domain docs still say "rule" and "clause" internally. Only screen text changed, plus `ruleParts()` in core.
+- **Source:** user direction (label policy rule vs sentence, pills for strictness, explain each section, confusion between the two "look/decision" sections)
+
+### D-056 — A draft changes nothing outside itself until it's published  (2026-11-29)
+- **Area:** architecture / data / policy-model
+- **Decision:** Supersedes the part of D-055 that saved a checked question straight into the shared catalog.
+  - **The principle:** reviewing a draft must not change what anyone else sees: other lenders' extractions, other drafts, reviewers elsewhere, or (once built) applicants and the matcher. Everything a review writes belongs to the draft version, or is provisional until that version is published. Matching and the application form read only published versions and active fields.
+  - **What reviewing writes:** an inventory of every database write showed only one shared table, `field_definitions`, through questions added during review. Requirements, decisions and the kept original wording (D-054) all belong to the version. Lenders and documents are created at upload, and a lender with no published version is never matched.
+  - **Provisional questions:**
+    - A new column `field_definitions.status` (`active` or `provisional`) and `introduced_in_version_id`, which is set exactly when the field is provisional (a database check) and is removed with its draft.
+    - A question added on the review screen (`POST /unmapped/:id/new-field`) is saved as provisional in that draft.
+    - It is visible only to that draft: `GET /field-definitions?versionId=…`, the draft's re-checks (`loadCatalogContext(db, versionId)`) and the review screen's picker, where it's labelled "(new in this draft)".
+    - The extraction's prompt fields, field search, field browsing and the plain `GET /field-definitions` return active fields only.
+  - **Lifecycle:**
+    - Publishing activates every provisional field the version's rules use, after rejected rules are deleted.
+    - A provisional field that no rule uses is deleted when a decision is undone, a rule is deleted, or the draft is published, so an abandoned question leaves nothing behind.
+    - Keys and labels must still be unique across active and provisional fields.
+  - **In the UI:** a decision that added a new question says "“X” is a new question. Only this draft uses it until you publish; undoing this decision removes it."
+- **Alternatives considered:**
+  - leave new questions shared at once and rely on the D-055 check;
+  - keep new questions only in the draft's own data and copy them into the catalog on publish (the rules table's foreign key needs the field to exist);
+  - a separate table for proposed fields.
+- **Why:**
+  - **User direction:** data a reviewer writes while a policy is still a draft must not reach users.
+  - **A real leak:** a question added in one draft was offered to the model reading other lenders' PDFs, and listed in every reviewer's picker.
+  - **One status column** keeps the field's foreign key from rules and every existing query shape, with one visibility predicate (`visibleFields`).
+- **Consequences:**
+  - A draft can't reuse another unpublished draft's new question; the reviewer adds their own, or waits for that draft to be published.
+  - Rules on a provisional field in a cloned draft activate it when that clone is published.
+  - Questions created through the unchecked `POST /field-definitions` (scripts, seed data) are active at once.
+  - The application form and matcher must apply the same rule; this is now in AGENTS.md.
+- **Source:** user direction; implementation finding (inventory of review-time writes)
+
+### D-055 — A reviewer's new question is checked before it's saved  (2026-11-29)
+- **Area:** api / ui / policy-model
+- **Decision:** Implements the field half of D-039, and adds a relevance check. A new question added while deciding on a sentence goes through `POST /unmapped/:id/new-field` (body: the field, and `useAnyway`), which saves nothing until it passes:
+  1. **Catalog checks:** the key and label must be new (as before). The field is always `extended` and remembers the policy document.
+  2. **Fixed fair-lending list (in code):** `protectedTermIn` checks the key, label and question for race or ethnicity, colour, religion, national origin, sex, marital status, receipt of public assistance and disability. Age only counts for questions about people, so "equipment age" passes. US citizenship is allowed. A hit refuses the question without calling the model.
+  3. **One model call (low effort):** it gets the lender's sentence, why no existing question fit, the proposed question, and the six closest existing questions from field search (D-037). It judges:
+     - whether the question is relevant: does its answer show whether the applicant meets the sentence, and is it a legitimate business-credit question?
+     - whether it repeats one of the existing questions;
+     - whether it raises a fair-lending concern;
+     - better neutral wording.
+  4. **One verdict, decided in code:** fair lending first, then irrelevant, then duplicate, else ok.
+     - Irrelevant or fair-lending questions are refused, with the reason and the suggested wording; there is no override.
+     - A duplicate offers the existing question, or "Add mine anyway" (`useAnyway`).
+     - An ok question is saved and embedded, then the sentence is resolved with the reviewer's requirement as before.
+  - **In the dialog:** "Add requirement" shows "Checking the question…". A refusal stays in the dialog as an amber note with buttons: use the suggested wording, use the existing question, or add anyway. Editing the form clears the note.
+  - **Where it lives:** the model call is in the ingestion package (`reviewNewField`), still the only package that calls a model. The API gets it as an injected `fieldReviewer`, faked in tests. `POST /field-definitions` stays unchecked, for scripts and seed data. The review screen no longer uses it.
+- **Alternatives considered:**
+  - warn instead of refuse;
+  - have the model draft the whole question before the reviewer writes anything (D-039 step 2);
+  - check only the fixed list;
+  - save the reason for adding a repeat anyway (D-039 step 1).
+- **Why:**
+  - **A new question is shared:** it goes into the catalog every lender uses, and is later asked of applicants. A question like "Do you like hamburgers?" was accepted and attached as a hard requirement to a Northwind sentence.
+  - **D-039's checks aren't enough alone:** duplicate and fair-lending checks wouldn't catch an unrelated question, so relevance to the sentence is added.
+  - **Repeats can be overridden** because the model can misjudge sameness. Fair lending and irrelevance can't, but the suggested wording gives an easy way forward.
+- **Consequences:**
+  - Adding a question takes a few seconds and needs `OPENAI_API_KEY` on the API.
+  - Questions added before this check, such as `loan.do_you_like_hamburgers`, stay in the catalog until removed by hand.
+  - D-039's model-drafted fields, the saved override reason, and the same flow for new taxonomy codes are still to do (§3).
+- **Source:** user direction (an LLM check that a question is relevant and acceptable); D-039; implementation finding (the hamburger question)
+
+### D-054 — "Your decisions": a reviewer's changes in one place, each undoable  (2026-11-29)
+- **Area:** ui / api / data
+- **Decision:** Amends D-053. The review page gets a fourth tab, **Your decisions**, listing everything the reviewer did on the draft so they can check it before publishing:
+  - **Requirements you changed:** each shows its current sentence beside the one the reading found. "Put it back" restores the reading's version and returns it to "Not reviewed".
+  - **Sentences you decided on:** "An underwriter checks it", "Not needed" with its reason, or "Became a requirement" with that requirement's sentence. "Undo this decision" opens the sentence again and removes any requirement the decision added.
+  - **Requirements you rejected** and **requirements you approved**, each with Undo (back to "Not reviewed"). Requirements added by a sentence decision are listed with that sentence, not here.
+  - The "Needs a decision" tab now only counts decided sentences and points here. The publish confirmation says where to find them.
+  - **Storing the original:** a new nullable column, `rules.original_rule`, keeps the rule as the reading found it. It is written on the reviewer's first content change (`PATCH /rules/:id`), and cleared when the rule is changed back to match it. It isn't part of the portable policy shape, so diffs, impact and seed files ignore it. Clones start without it.
+  - **Undoing a sentence decision:** `POST /unmapped/:id/reopen`, drafts only. It answers 409 `not_resolved` when there's nothing to undo. A field created for the decision stays in the catalog.
+  - **Requirement list:** a flagged requirement is ranked first, and counted under "Need a closer look", only while it is "Not reviewed". Once approved, changed or rejected, the reviewer has dealt with it. Approved cards offer "Undo approval" in place of Approve.
+  - **"Add a requirement" dialog:** changing the question, or a new question's answer type, now clears the answer. The amount box is labelled by the question's unit, ratios are entered as percentages, the chosen question's wording is shown, and a live "Will read: …" preview shows the requirement as a sentence.
+- **Alternatives considered:**
+  - show decisions only as badges in the requirement list;
+  - rebuild the original from the stored extraction output (rule ids don't map back to it reliably);
+  - keep a full edit history per rule.
+- **Why:**
+  - **User direction:** they want their own decisions in a separate place to review before publishing.
+  - **Undo needs the original:** "what it said before" is what makes a change reviewable, and it can't be shown or restored without it.
+  - **One snapshot, not a history:** a single original is all the review needs. A per-reviewer audit belongs with authentication (§3).
+  - **The dialog bug:** the answer typed for one question carried over to another (a $500 loan amount became a credit score of 500).
+- **Consequences:**
+  - Rules changed before this migration show "The earlier wording wasn't kept".
+  - Undo after publishing isn't possible; the published version is read-only (D-010).
+- **Source:** user direction; implementation finding (stale answer in the dialog)
+
+### D-053 — The review page: the PDF beside plain-sentence requirements  (2026-11-29)
+- **Area:** ui / api
+- **Decision:** `/versions/:id` is where a reviewer checks a draft and publishes it. It builds on D-050's API and D-052's style rules.
+  - **Layout:** the lender's PDF on the left, in the browser's own viewer. It is served by a new route, `GET /documents/:id/file` (inline, `application/pdf`). Every quote has a "Page N" link that reopens the viewer at that page (`#page=N`, sidebar hidden, fitted to width). The right side has a header with Publish, then three tabs:
+    - **Requirements:** grouped as the lender writes them, "For every deal" first and then each program in rank order, with its description, when it applies (rendered in words) and its rate note. Requirements a check flagged come first within a group. Filters: all, need a closer look, not reviewed.
+    - **Needs a decision:** open `unmapped` clauses, then decided ones with their decision and note. Other text (`not_a_requirement`, `uncovered`) is folded away under "Other text in the policy", because it never blocks (D-047).
+    - **Checklist:** the core-field checklist (D-013), with "Unclear" first.
+    - The page opens on "Needs a decision" while anything there is open, because that is what blocks publishing.
+  - **Requirements in words:** each rule is shown as its `renderRule` sentence (D-044), never as an operator or JSON. Its status is "Not reviewed", "Approved", "Edited" or "Rejected".
+  - **Flags:** each check's code has a plain title ("A number isn't in the quote"). Its message follows, with field keys swapped for their labels. Messages that name operators or data types (`operator_mismatch`, `unknown_field`) are replaced by an explanation, and the original goes under "Details for support". The model's own notes are shown quietly as "Note from the reading", not in amber.
+  - **Actions on a requirement:** Approve, Reject (undo returns it to "Not reviewed") and Change. The inline editor changes:
+    - required or preferred, on any check;
+    - the amount or range, on `min`, `max`, `between` and pricing ranges (ratios are edited as percentages);
+    - the list, on `in` and `not_in`, keeping the lender wording (`terms`) in step: removed codes leave their term, and an added code gets its label as its term (D-043);
+    - the instruction, on an underwriter review, and the documents, on a document requirement.
+  - **Deciding on a sentence:**
+    - "Add a requirement": pick an existing question or add a new one (what it's about, a short name, the question's wording, and a number, dollar amount or yes/no answer). Then choose what the answer must be, how strict, and for every deal or one program. A new question becomes an `extended` field keyed `group.snake_name`, remembering the document it came from. It is created first, then the clause is resolved with the rule, which quotes the clause's text and page.
+    - "Underwriter checks it": `manual_check`.
+    - "Not needed": requires a reason.
+  - **Fair-lending concern:** a sentence the reading flagged this way can only be marked "Not needed", because a requirement or an underwriter check would still screen applicants on it. "This isn't a fair-lending issue" brings back the other choices, for when the flag is wrong.
+  - **Publishing:** the button is disabled while sentences wait for a decision, and says how many. The confirmation says how many requirements will be published, how many unreviewed ones go in as read, and how many rejected ones are left out. Published and archived versions open read-only. The status page's summary links to the review page.
+- **Alternatives considered:**
+  - pdf.js with quote highlighting (kept for later, §3);
+  - a full rule editor that changes field, operator and conditions;
+  - showing the rule's JSON for advanced users;
+  - blocking fair-lending sentences outright;
+  - requiring every requirement to be approved before publishing (rejected in D-050).
+- **Why:**
+  - **The browser's viewer** needs no PDF library and gives search, zoom and page jumps for free.
+  - **The common fixes are small:** reviewers mostly correct a threshold, a list or the strictness, or reject a requirement. A full editor would bring back operators and JSONLogic, which reviewers don't read (D-052). A requirement that needs a new shape can be rejected, and its sentence decided on instead.
+  - **Fair lending:** steering away from screening on a protected characteristic follows D-039's fair-lending block on new fields. An override stays because the model can be wrong.
+- **Consequences:**
+  - Conditions (`appliesWhen`), the field and the operator can't be changed in the UI.
+  - Requirements can't be added to a draft except through a sentence.
+  - The PDF opens at the page but doesn't highlight the quote.
+  - A new question created before a failed resolve stays in the catalog; adding it again is refused as a duplicate, so the reviewer picks it from the list.
+  - Fixed on the way: `createdFromDocumentId` on new fields was dropped when saving, so it is now stored and returned.
+- **Source:** brief (review and edit policies); user direction (non-technical reviewers, PDF beside the rules); D-038, D-039, D-043, D-044, D-050, D-052
 
 ### D-052 — The reviewer web app: shadcn/ui, two themes, plain language  (2026-11-29)
 - **Area:** ui
