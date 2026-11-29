@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { api, type Run } from '@/lib/api';
 import { friendlyError, friendlyFailure } from '@/lib/friendly-error';
+import { lenderPaths } from '@/lib/paths';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -46,7 +47,7 @@ export function DraftSummary({ versionId }: { versionId: string }) {
           ))}
         </dl>
         <Button asChild className="mt-6">
-          <Link to={`/versions/${versionId}`}>
+          <Link to={lenderPaths.review(versionId)}>
             {v.status === 'draft' ? 'Review the draft' : 'Open the policy'}
             <ArrowRight className="size-4" />
           </Link>

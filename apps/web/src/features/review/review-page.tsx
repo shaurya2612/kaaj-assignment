@@ -14,6 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { api } from '@/lib/api';
 import { friendlyError } from '@/lib/friendly-error';
+import { lenderPaths } from '@/lib/paths';
 import { ChangesTab } from './changes-tab';
 import { ChecklistPanel } from './checklist-panel';
 import { ClauseList } from './clause-list';
@@ -49,7 +50,7 @@ export function ReviewPage() {
           <PdfPane documentId={v.sourceDocumentId} page={page} />
         </div>
         <div className="min-w-0 space-y-6">
-          <Link to={`/lenders/${v.lenderId}`} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <Link to={lenderPaths.detail(v.lenderId)} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="size-4" />
             All versions of {v.lender.name}
           </Link>

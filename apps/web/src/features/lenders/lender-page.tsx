@@ -2,6 +2,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { Skeleton } from '@/components/ui/skeleton';
+import { lenderPaths } from '@/lib/paths';
 import { draftState } from './draft-state';
 import { EditDraftButton } from './edit-draft-button';
 import { useLenders } from './use-lenders';
@@ -18,7 +19,7 @@ export function LenderPage() {
 
   return (
     <div className="space-y-8">
-      <Link to="/lenders" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link to={lenderPaths.list} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         All lenders
       </Link>

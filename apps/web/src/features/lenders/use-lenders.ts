@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { friendlyError } from '@/lib/friendly-error';
+import { lenderPaths } from '@/lib/paths';
 
 export const useLenders = () => useQuery({ queryKey: ['lenders'], queryFn: api.lenders });
 
@@ -16,7 +17,7 @@ export function useEditAsNewDraft() {
     onSuccess: async ({ policyVersionId, versionNo }) => {
       await queryClient.invalidateQueries({ queryKey: ['lenders'] });
       toast.success(`Draft ${versionNo} is ready. Your changes stay in it until you publish.`);
-      navigate(`/versions/${policyVersionId}`);
+      navigate(lenderPaths.review(policyVersionId));
     },
     onError: (err) => toast.error(friendlyError(err)),
   });

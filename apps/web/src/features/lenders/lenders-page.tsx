@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { LenderSummary } from '@/lib/api-types';
+import { lenderPaths } from '@/lib/paths';
 import { draftState } from './draft-state';
 import { useLenders } from './use-lenders';
 
@@ -19,7 +20,7 @@ export function LendersPage() {
       {lenders.isError && <p className="text-sm text-destructive">Couldn’t load the lenders. Try refreshing the page.</p>}
       {lenders.data?.length === 0 && (
         <p className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
-          No lenders yet. <Link to="/" className="underline underline-offset-4">Upload a policy</Link> to add the first one.
+          No lenders yet. <Link to={lenderPaths.upload} className="underline underline-offset-4">Upload a policy</Link> to add the first one.
         </p>
       )}
       {!!lenders.data?.length && (
@@ -39,7 +40,7 @@ function LenderRow({ lender }: { lender: LenderSummary }) {
   return (
     <li>
       <Link
-        to={`/lenders/${lender.id}`}
+        to={lenderPaths.detail(lender.id)}
         className="-mx-2 flex items-center gap-3 rounded-md px-2 py-4 transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <Building2 className="size-4 shrink-0 text-muted-foreground" />

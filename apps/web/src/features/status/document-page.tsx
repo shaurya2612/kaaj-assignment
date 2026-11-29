@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router';
 import { Skeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api';
 import { friendlyError } from '@/lib/friendly-error';
+import { lenderPaths } from '@/lib/paths';
 import { elapsedSeconds, formatDuration, isFinished, timeAgo } from '@/lib/run-stage';
 import { PipelineTrack } from './pipeline-track';
 import { DraftSummary, FailurePanel } from './run-outcome';
@@ -33,7 +34,7 @@ export function DocumentPage() {
 
   return (
     <div className="max-w-4xl">
-      <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link to={lenderPaths.upload} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         All uploads
       </Link>

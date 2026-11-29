@@ -7,7 +7,7 @@ import { LENDERS } from '../../../../test/lenders';
 import { reviewApi, VERSION } from '../../../../test/version';
 import { ReviewPage } from '../review-page';
 
-const open = () => renderApp(<ReviewPage />, { path: '/versions/:id', route: '/versions/v1' });
+const open = () => renderApp(<ReviewPage />, { path: '/lenders/versions/:id', route: '/lenders/versions/v1' });
 
 describe('ReviewPage', () => {
   it('opens on the sentences needing a decision, beside the policy', async () => {

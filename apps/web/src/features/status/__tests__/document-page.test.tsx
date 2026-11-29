@@ -16,8 +16,9 @@ const doc = (status: string, extra = {}) => ({
 describe('DocumentPage', () => {
   it('shows the lender, the file and where reading is up to', async () => {
     stubApi({ 'GET /documents/d1': doc('extracting') });
-    renderApp(<DocumentPage />, { path: '/documents/:id', route: '/documents/d1' });
+    renderApp(<DocumentPage />, { path: '/lenders/uploads/:id', route: '/lenders/uploads/d1' });
     expect(await screen.findByRole('heading', { name: 'Harbor Point Leasing' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'All uploads' })).toHaveAttribute('href', '/lenders/upload');
     expect(screen.getByText(/guide.pdf, 2 pages, uploaded just now/)).toBeInTheDocument();
     expect(screen.getByText(/Running for/)).toBeInTheDocument();
     expect(screen.getByText(/usually takes about a minute/)).toBeInTheDocument();
@@ -28,14 +29,14 @@ describe('DocumentPage', () => {
       'GET /documents/d1': doc('pending_review', { finishedAt: now, draftVersionId: 'v1' }),
       'GET /versions/v1': { id: 'v1', versionNo: 1, status: 'draft', programs: [], rules: [], unmapped: [] },
     });
-    renderApp(<DocumentPage />, { path: '/documents/:id', route: '/documents/d1' });
+    renderApp(<DocumentPage />, { path: '/lenders/uploads/:id', route: '/lenders/uploads/d1' });
     expect(await screen.findByText('Draft 1 is ready.')).toBeInTheDocument();
     expect(screen.getByText(/Took/)).toBeInTheDocument();
   });
 
   it('says plainly when the document is gone', async () => {
     stubApi({});
-    renderApp(<DocumentPage />, { path: '/documents/:id', route: '/documents/d1' });
+    renderApp(<DocumentPage />, { path: '/lenders/uploads/:id', route: '/lenders/uploads/d1' });
     expect(await screen.findByText(/no longer exists/)).toBeInTheDocument();
   });
 });

@@ -17,7 +17,7 @@ describe('VersionHistory', () => {
     expect(within(rows[1]!).getByText('Used for matching')).toBeInTheDocument();
     expect(within(rows[1]!).getByText(/^Published/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open version 3' })).toHaveTextContent('Review');
-    expect(screen.getByRole('link', { name: 'Open version 2' })).toHaveAttribute('href', '/versions/h2');
+    expect(screen.getByRole('link', { name: 'Open version 2' })).toHaveAttribute('href', '/lenders/versions/h2');
     expect(screen.getByRole('link', { name: 'Open version 1' })).toHaveTextContent('View');
   });
 });

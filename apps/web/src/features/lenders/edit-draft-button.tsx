@@ -6,6 +6,7 @@ import { FilePen, Loader2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import type { LenderSummary } from '@/lib/api-types';
+import { lenderPaths } from '@/lib/paths';
 import { draftState } from './draft-state';
 import { useEditAsNewDraft } from './use-lenders';
 
@@ -15,7 +16,7 @@ export function EditDraftButton({ lender, variant = 'default' }: { lender: Lende
   if (openDraft) {
     return (
       <Button asChild variant={variant}>
-        <Link to={`/versions/${openDraft.id}`}>
+        <Link to={lenderPaths.review(openDraft.id)}>
           <FilePen className="size-4" />
           Continue draft {openDraft.versionNo}
         </Link>
