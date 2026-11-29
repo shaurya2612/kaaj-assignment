@@ -88,9 +88,9 @@ describe('validateFieldValues', () => {
     );
 
     expect(res.problems).toEqual([
-      { path: 'body.answers.business.state', message: 'must be a valid option' },
-      { path: 'body.answers.business.start_date', message: 'must be a valid YYYY-MM-DD date' },
-      { path: 'body.answers.guarantor.fico', message: 'must be at least 300' },
+      { path: 'body.answers.business.state', message: 'Choose one of the options.' },
+      { path: 'body.answers.business.start_date', message: 'Enter a full date: day, month and year.' },
+      { path: 'body.answers.guarantor.fico', message: 'Enter a number from 300 to 850.' },
       { path: 'body.answers.business.years_in_business', message: 'derived fields are computed automatically' },
       { path: 'body.answers.loan.amount', message: 'expected a profile field, got deal' },
       { path: 'body.answers.missing.field', message: 'unknown or inactive field "missing.field"' },

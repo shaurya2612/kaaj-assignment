@@ -3,3 +3,6 @@ export * from './policy/render';
 export * from './fields/us-states';
 export { evaluateJsonLogic, collectVars, nullTestedVars } from './jsonlogic';
 export { inPlayStatus, isFieldAsked, type InPlayStatus } from './matching/in-play';
+export { answerProblem, numberRange } from './applications/answer-rules';
+export { formProblems, isRequired, REQUIRED_MESSAGE } from './applications/form-problems';
+export { checkCompleteness, type MissingRequiredField } from './matching/completeness';

@@ -6,6 +6,7 @@ import {
   deriveFeaturesStep,
   evaluateLendersStep,
   IncompleteApplicationError,
+  missingAnswersMessage,
   rankAndPersistStep,
   validateApplicationStep,
 } from '../steps';
@@ -81,5 +82,14 @@ describe('underwrite steps', () => {
       expect.objectContaining({ lenderId: 'l2', status: 'error', eligible: false, summary: LENDER_ERROR_SUMMARY, error: 'falcon down' }),
     ]);
     expect(deps.runs.setStatus).toHaveBeenCalledWith('run-1', 'completed');
+  });
+});
+
+describe('missingAnswersMessage', () => {
+  it('names every missing answer in one plain sentence', () => {
+    expect(missingAnswersMessage(['Sale-leaseback or cash-out'])).toBe('1 answer is missing: Sale-leaseback or cash-out. Answer it, then check lenders again.');
+    expect(missingAnswersMessage(['Recent equipment contracts', 'Sale-leaseback or cash-out', 'Equipment year'])).toBe(
+      '3 answers are missing: Recent equipment contracts, Sale-leaseback or cash-out and Equipment year. Answer them, then check lenders again.',
+    );
   });
 });

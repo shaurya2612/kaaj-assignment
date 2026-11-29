@@ -2,7 +2,7 @@
 import type { FieldScope, FieldTier, InputType } from '../enums';
 import type { FieldValidation } from '../fields/field-definition';
 import { US_STATES } from '../fields/us-states';
-import { parseIsoDate } from '../matching/derive/dates';
+import { answerProblem } from './answer-rules';
 
 export type ValidatableField = {
   key: string;
@@ -19,6 +19,8 @@ export type ValidateValuesInput = {
   taxonomy: { industries: readonly { code: string }[]; equipmentTypes: readonly { code: string }[] };
   scope?: FieldScope;
   pathPrefix?: string;
+  /** The date answers are checked against (dates can't be in the future); defaults to now. */
+  today?: Date;
 };
 
 export type ValueProblem = { path: string; message: string };
@@ -34,39 +36,23 @@ function validOptions(field: ValidatableField, taxonomy: ValidateValuesInput['ta
   return null;
 }
 
-function checkNumber(field: ValidatableField, value: unknown): { value?: number; error?: string } {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return { error: 'must be a number' };
-  const v = field.validation;
-  if (v?.integer && !Number.isInteger(value)) return { error: 'must be a whole number' };
-  if (v?.min !== null && v?.min !== undefined && value < v.min) return { error: `must be at least ${v.min}` };
-  if (v?.max !== null && v?.max !== undefined && value > v.max) return { error: `must be at most ${v.max}` };
-  return { value };
-}
-
-function checkValue(field: ValidatableField, raw: unknown, taxonomy: ValidateValuesInput['taxonomy']): { value?: unknown; error?: string } {
-  if (field.inputType === 'number' || field.inputType === 'currency' || field.inputType === 'percent') {
-    return checkNumber(field, raw);
-  }
-  if (field.inputType === 'boolean') {
-    return typeof raw === 'boolean' ? { value: raw } : { error: 'must be true or false' };
-  }
-  if (field.inputType === 'date') {
-    if (typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw) || !parseIsoDate(raw)) {
-      return { error: 'must be a valid YYYY-MM-DD date' };
-    }
-    return { value: raw };
+function checkValue(field: ValidatableField, raw: unknown, taxonomy: ValidateValuesInput['taxonomy'], today: Date): { value?: unknown; error?: string } {
+  if (field.inputType === 'number' || field.inputType === 'currency' || field.inputType === 'percent' || field.inputType === 'boolean' || field.inputType === 'date') {
+    // One set of rules and messages for the forms and the API (D-089).
+    const problem = answerProblem(field, raw, today);
+    return problem ? { error: problem } : { value: raw };
   }
   if (field.inputType === 'text') {
-    if (typeof raw !== 'string' || !raw.trim()) return { error: 'must be non-empty text' };
+    if (typeof raw !== 'string' || !raw.trim()) return { error: 'Enter some text.' };
     return { value: raw.trim() };
   }
   const allowed = validOptions(field, taxonomy);
   if (field.inputType === 'select') {
-    if (typeof raw !== 'string' || (allowed && !allowed.has(raw))) return { error: 'must be a valid option' };
+    if (typeof raw !== 'string' || (allowed && !allowed.has(raw))) return { error: 'Choose one of the options.' };
     return { value: raw };
   }
   if (!Array.isArray(raw) || raw.some((item) => typeof item !== 'string' || (allowed && !allowed.has(item)))) {
-    return { error: 'must be a list of valid options' };
+    return { error: 'Choose from the options.' };
   }
   return { value: raw };
 }
@@ -99,7 +85,7 @@ export function validateFieldValues(entries: Readonly<Record<string, unknown>>, 
       clear.push(key);
       continue;
     }
-    const checked = checkValue(field, raw, input.taxonomy);
+    const checked = checkValue(field, raw, input.taxonomy, input.today ?? new Date());
     if (checked.error) problems.push({ path, message: checked.error });
     else set[key] = checked.value;
   }

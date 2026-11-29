@@ -3,10 +3,10 @@ import type { FieldScope } from '../enums';
 import type { FieldDefinition } from '../fields/field-definition';
 import { deriveFeatures } from './derive';
 import { isFieldAsked } from './in-play';
+import { OPTIONAL_CORE_FIELDS } from './optional-fields';
 import type { FeatureMap, TaxonomyCatalog } from './types';
 
-/** Core fields intentionally optional so blank PayNet triggers fallbacks and open bankruptcies stay open. */
-export const OPTIONAL_CORE_FIELDS = new Set(['credit.paynet', 'guarantor.bankruptcy_discharge_date']);
+export { OPTIONAL_CORE_FIELDS };
 
 export type MissingRequiredField = { field: string; label: string; message: string };
 export type CompletenessResult = { complete: boolean; missing: MissingRequiredField[] };
