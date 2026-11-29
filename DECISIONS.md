@@ -54,33 +54,52 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 | One guarantor per business | Most deals in the sample policies have one owner-guarantor (D-081) | Citizens' "every 10%+ owner guarantees" is read as "has a guarantor" |
 | Re-checks on publish go by field, not by threshold | Simple to show correct: any request with an answer for a field the changed rules read is re-checked (D-084) | Raising a FICO minimum by 10 points re-checks every request, not just those near the old limit |
 | The demo seed and the end-to-end test run the `underwrite` steps in-process | Neither needs a Hatchet engine; the steps are the same code (D-091) | Hatchet's retries and concurrency are shown in the dashboard, not in those runs |
+| The fit score measures how comfortably a request clears a lender's policy | No funded or declined deals exist to learn from; headroom, program position and preferred rules are explainable from the policy alone (D-079) | A high score doesn't mean a better rate or a likelier approval; two lenders' scores compare policy comfort, not offers |
 | Per-lender fan-out even though one evaluation takes milliseconds | Demonstrates Hatchet parallelism and retries as the brief asks, and isolates failures per lender (D-004) | The retries mainly protect the database reads and writes around the pure engine |
 
 ## 3. What we would add with more time
 
+Grouped by the brief's evaluation areas.
+
+**System architecture and scale**
+- **Match in memory, keep Hatchet for outside calls.** Local rules take under a millisecond per lender, so a request could be matched synchronously (under 20 ms) for instant results at high volume. Hatchet's per-lender fan-out would then be kept for work that waits on others: credit-bureau, PayNet and business-registry pulls, bank data, and live lender APIs (D-004).
+- **Typed columns for the busiest answers, lean results.** Move the most-checked core answers into typed, indexed columns, keeping extended ones in `field_values` (D-081). Store a compact summary per lender and rebuild the criteria sentences from `policy_version_id` when read, instead of a full criteria list on every run.
+- **Lazy re-checks and impact previews.** Re-check a request when it's next opened, and let open requests expire, instead of re-checking every affected one at publish (D-084). Keep past requests in an analytics store (DuckDB, ClickHouse) to preview a draft: "12 requests would change answer".
+- **Narrower re-checks:**
+  - threshold-range re-checks (a minimum moving from 700 to 710 re-checks only scores from 700 to 709);
+  - a per-rule outcome cache keyed by the rule's content and the answers it reads;
+  - a knockout index of lender-wide hard limits (amount, states, industries), stored at publish time, so a query drops clear rejections before any rules load. Worth it at hundreds of lenders; at 5, a check takes under a millisecond.
+- **Infrastructure:**
+  - Move PDF storage to S3 or another object store, behind the existing storage interface (D-021). Supabase is one option: its hosted Postgres works with Drizzle by changing `DATABASE_URL`, and Supabase Storage can serve as the object store.
+  - Authentication and per-reviewer audit on the API (who approved, edited or published what); accounts for businesses and lenders.
+
+**Policy modeling and extensibility**
 - Split long policy documents into sections, extract each one in parallel, and merge with de-duplication.
-- Reuse the extraction search (D-037) for applicant free text, so typing "semi" in the equipment picker finds Class 8 truck. Suggestions only; matching still compares codes (D-017).
+- Rebuild table grids from the PDF's text positions (pdf.js gives x/y for every piece of text), and check that each table value the LLM extracts sits in the cell named by its row and column labels. This would catch a value placed in the wrong row or column, which today only the reviewer catches (D-035). Add OCR for scanned pages, and optionally a commercial layout parser (Azure Document Intelligence, Reducto) behind the same interface.
 - Field aliases (TIB, BK, PG, Comp Debt) matched exactly, if extraction mismaps abbreviations; left out for now because the model reads them in the PDF's context (D-037).
 - Auto-accept a mapping only after several independent reviewers confirm it for different lenders (D-038).
 - Test extraction on lender PDFs it hasn't seen, beyond the 5 hand-labelled ones.
-- Move PDF storage to S3 or another object store, behind the existing storage interface (D-021). Supabase is one option: its hosted Postgres works with Drizzle by changing `DATABASE_URL`, and Supabase Storage can serve as the object store.
-- Data enrichment so fewer questions are asked: credit bureau, PayNet, business registry and bank connections, filling the fields marked `enrichableFrom` (D-030).
-- A NAICS crosswalk: give each industry code the NAICS prefixes it covers (e.g. `otr_trucking` → 484121, 484122), so an industry returned by a business-registry or KYB lookup fills `business.industry` and the applicant only confirms it. NAICS stays a lookup aid; lender rules and matching keep our own codes, because lenders don't write in NAICS and some of their categories (cannabis, "Fad Medical", vocational trucks) have no clean NAICS code (D-017).
-- Rank fields by how often they actually decided outcomes in real match runs, not just how often lenders check them (D-031).
-- Rebuild table grids from the PDF's text positions (pdf.js gives x/y for every piece of text), and check that each table value the LLM extracts sits in the cell named by its row and column labels. This would catch a value placed in the wrong row or column, which today only the reviewer catches (D-035). Add OCR for scanned pages, and optionally a commercial layout parser (Azure Document Intelligence, Reducto) behind the same interface.
-- Lookups whose output feeds other rules, like GoRules decision-table outputs (e.g. Falcon's app-only limit by industry), and `contains_any` / `excludes_all` once a field can hold several values (D-029).
 - The rest of D-039's new-field flow: have the model draft the whole question (help text, validation, when to ask it) before the reviewer edits it, save the reason when a repeat is added anyway, and the same checked flow for new industry and equipment codes. New questions are already checked for relevance, repeats and fair lending (D-055).
 - Highlight the quoted text in the PDF (pdf.js text layer) instead of only opening its page, and edit a requirement's conditions in words (D-053).
-- Authentication and per-reviewer audit on the API (who approved, edited or published what).
-- Learn fit-score weights from funded-deal outcomes. The current score measures policy fit, not the probability of approval.
-- Support multiple guarantors per application (evaluating minimum FICO and union of derogatory items across owners with 10%+ equity, as Citizens requires).
-- "How do I qualify" plans: for a lender that says no, the smallest change that would make it yes (a lower amount, a shorter term, a newer machine).
-- Counter-offers: where a lender's limit is the only failure, offer the largest amount or longest term it would approve.
+- **Rules that feed other rules.** Model a policy as a graph, like GoRules decision tables, where one rule's output feeds others: Falcon's app-only limit by industry, or computing Falcon's A–E grade to give an exact rate. Add `contains_any` / `excludes_all` once a field can hold several values (D-029).
+- **A test bench before publishing:** check a draft policy against saved requests and show whose answers would change.
+
+**Matching logic**
+- **Counter-offers.** When a lender's limit is the only failure, offer what it would approve, such as "Eligible up to 60 months" for Citizens' truck terms, or the program's maximum amount.
+- **"How do I qualify" plans:** for a lender that says no, the smallest change that would make it yes (a lower amount, a shorter term, a newer machine).
+- **Separate credit bureaus.** Ask for TransUnion, Equifax (FICO v5) and Experian scores separately, instead of one `guarantor.fico` (D-077).
+- **Several guarantors:** check every owner with 10% or more (Citizens), using the lowest score and any owner's derogatory items.
+- **Several machines on one invoice,** and a business's existing debt with a lender (Citizens' "$75,000 ALL IN", D-069).
+- **A fit score learned from outcomes.** Replace headroom with the chance of approval, weighted by the deal's value, trained on funded and declined deals, plus each lender's capacity (D-079). The current score measures policy fit, not the probability of approval.
+
+**User experience**
+- **Questions ranked by effort as well as impact:** ask an easy yes/no (owns a home) before a number people have to look up (PayNet score). Rank by how often a question actually decided outcomes in real checks, not only by how many lenders read it (D-031).
+- Reuse the extraction search (D-037) for applicant free text, so typing "semi" in the equipment picker finds Class 8 truck. Suggestions only; matching still compares codes (D-017).
 - Let lenders see the loan requests that match them, with sign-in and a consent step for businesses.
-- A test bench before publishing: check a draft policy against saved requests and show whose answers would change.
-- Threshold-range re-checks: when a minimum moves from 700 to 710, re-check only requests with scores from 700 to 709 (D-084).
-- A per-rule outcome cache keyed by the rule's content and the answers it reads, so a re-check skips rules that didn't change.
-- A knockout index: lender-wide hard limits (amount, states, industries) stored at publish time, so a database query drops clear rejections before any rules are loaded. Worth it at hundreds of lenders; at 5, a check takes under a millisecond.
+
+**Data and enrichment**
+- Data enrichment so fewer questions are asked: credit bureau, PayNet, business registry and bank connections (Plaid, Ocrolus), filling the fields marked `enrichableFrom` and replacing self-reported answers (D-030).
+- A NAICS crosswalk: give each industry code the NAICS prefixes it covers (e.g. `otr_trucking` → 484121, 484122), so an industry returned by a business-registry or KYB lookup fills `business.industry` and the applicant only confirms it. NAICS stays a lookup aid; lender rules and matching keep our own codes, because lenders don't write in NAICS and some of their categories (cannabis, "Fad Medical", vocational trucks) have no clean NAICS code (D-017).
 
 ## 4. Decision log
 
