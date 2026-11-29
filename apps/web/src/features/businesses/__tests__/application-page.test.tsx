@@ -113,8 +113,8 @@ describe('ApplicationPage', () => {
     expect(await screen.findByText(/Guarantor credit score and one other answer changed/)).toBeInTheDocument();
     expect(screen.queryByText(/equipment\.mileage/)).not.toBeInTheDocument();
 
-    const buttons = screen.getAllByRole('button', { name: /Check lenders again/ });
-    await userEvent.click(buttons[buttons.length - 1]!);
+    // The notice carries the only Check lenders again button; the header doesn't repeat it.
+    await userEvent.click(screen.getByRole('button', { name: /Check lenders again/ }));
     await waitFor(() => expect(calls.some((c) => c.init?.method === 'POST' && c.url.endsWith('/applications/a1/submit'))).toBe(true));
   });
 
@@ -133,5 +133,14 @@ describe('ApplicationPage', () => {
     expect(await screen.findByText(/Updated after Stearns Bank changed its policy on Dec 2, 2026/)).toBeInTheDocument();
     expect(screen.getByText('Earlier results (1)')).toBeInTheDocument();
     expect(screen.getByText('We need 1 more answer.')).toBeInTheDocument();
+  });
+
+  it('explains a failed check without an empty results box that contradicts it', async () => {
+    const failed = run('failed', { error: 'Equipment year is missing. Add it and check again.' });
+    stub({ latestRun: failed }, failed);
+    renderApp(<ApplicationPage />, ROUTE);
+    expect(await screen.findByText('Equipment year is missing. Add it and check again.')).toBeInTheDocument();
+    expect(screen.queryByText(/No lender results yet/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Check lenders again/ })).toBeInTheDocument();
   });
 });

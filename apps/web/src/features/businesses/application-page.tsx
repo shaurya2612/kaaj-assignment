@@ -56,7 +56,10 @@ export function ApplicationPage() {
 
   const app = appQuery.data;
   const results = data?.results ?? [];
-  const canCheck = app.status !== 'withdrawn' && !inProgress;
+  const changed = data?.answersChangedSinceCheck ?? [];
+  // The changed-answers notice carries its own button, so the header doesn't repeat it.
+  const canCheck = app.status !== 'withdrawn' && !inProgress && changed.length === 0;
+  const showEmpty = results.length === 0 && !inProgress && run?.status !== 'failed';
 
   return (
     <div className="space-y-8">
@@ -65,15 +68,15 @@ export function ApplicationPage() {
       <RunStatusBanner run={run} hasResults={results.length > 0} />
       {!inProgress && (
         <AnswersChangedNotice
-          changed={data?.answersChangedSinceCheck ?? []}
+          changed={changed}
           fields={fields.data}
           checking={checkLenders.isPending}
           onCheckAgain={() => checkLenders.mutate()}
         />
       )}
-      {results.length === 0 && !inProgress ? (
+      {showEmpty ? (
         <p className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
-          No lender results yet. Click Check lenders to compare this request with every published lender policy.
+          No lender results yet. Click {app.status === 'draft' ? 'Check lenders' : 'Check lenders again'} to compare this request with every published lender policy.
         </p>
       ) : (
         <ResultGroups

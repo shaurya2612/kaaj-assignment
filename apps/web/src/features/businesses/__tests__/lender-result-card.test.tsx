@@ -39,4 +39,11 @@ describe('LenderResultCard', () => {
     expect(screen.getByText('Provisional')).toBeInTheDocument();
     expect(screen.getByText('72 / 100')).toBeInTheDocument();
   });
+
+  it('shows a failed check’s message once, without a fit score', () => {
+    const failed = { ...pendingResult, status: 'error' as const, summary: 'We couldn’t check this lender right now. Try again.', provisional: false };
+    renderApp(<LenderResultCard result={failed} />);
+    expect(screen.getAllByText('We couldn’t check this lender right now. Try again.')).toHaveLength(1);
+    expect(screen.queryByText(/\/ 100/)).not.toBeInTheDocument();
+  });
 });

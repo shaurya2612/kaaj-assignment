@@ -89,7 +89,8 @@ Newest first. Each entry uses this format:
 - **Decision:** Builds on D-085 and D-086. On the loan request page:
   - **While a check runs:** a banner shows "Checking 5 lenders… 3 done". If earlier results exist, they stay on screen, and the banner says they're from the last finished check. A first check says results appear when every lender has been checked. There are no partial results.
   - **Edited answers:** when answers changed after the results were worked out, an amber notice names them by label, counting any without a label instead of showing a field key. It offers **Check lenders again**.
-  - **Checking again:** a submitted request always offers **Check lenders again** in its header, while no check is running. A withdrawn request offers nothing.
+  - **Checking again:** a submitted request offers **Check lenders again** in its header while no check is running. The changed-answers notice carries the button instead, so it appears once. A withdrawn request offers nothing. After a failed check, the red banner explains it and no empty results box contradicts it.
+  - **A failed lender's card** shows its message once and no fit score.
   - **A lender's policy change:** a card whose result changed after a policy re-check says "Updated after <lender> changed its policy on <date>." Each card lists its earlier results under a collapsed "Earlier results (N)", in plain words.
   - **Failed checks:** the "Could not check" group tells the reviewer to check lenders again to retry.
 - **Alternatives considered:**

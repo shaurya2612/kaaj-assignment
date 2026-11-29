@@ -30,7 +30,7 @@ export function LenderResultCard({ result, banner, action, footer }: LenderResul
               <h3 className="text-base font-semibold tracking-tight">{result.lenderName}</h3>
               <StatusBadge status={result.status} />
             </div>
-            <p className="text-sm text-muted-foreground">{result.summary}</p>
+            {result.status !== 'error' && <p className="text-sm text-muted-foreground">{result.summary}</p>}
             {result.bestConfirmed?.rateNote && (
               <p className="text-xs text-muted-foreground">Published rate note: {result.bestConfirmed.rateNote}</p>
             )}
