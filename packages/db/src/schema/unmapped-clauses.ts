@@ -29,6 +29,8 @@ export const unmappedClauses = pgTable(
     resolution: unmappedResolutionEnum(),
     resolvedRuleId: uuid().references(() => rules.id, { onDelete: 'set null' }),
     resolvedAt: timestamp({ withTimezone: true }),
+    /** Why the reviewer resolved it this way, e.g. the reason for dismissing it (D-038). */
+    resolutionNote: text(),
   },
   (t) => [
     index().on(t.policyVersionId),

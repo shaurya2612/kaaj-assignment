@@ -1,0 +1,1 @@
+ALTER TABLE "unmapped_clauses" ADD COLUMN "resolution_note" text;

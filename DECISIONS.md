@@ -43,6 +43,7 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 | Pricing is recorded, not quoted | The brief asks for eligibility and fit; rate quoting is out of scope | No rate is shown on the result beyond the program's rate note |
 | Unmapped clauses aren't evaluated | Extraction can't safely invent logic; a reviewer has to promote a clause to a field and rule (D-014) | Until promoted, they appear as "not evaluated by the system" |
 | Text nothing quotes is shown, not blocking | After filtering, it is mostly titles and table headings (D-047) | A requirement the model drops is visible to the reviewer but can be published past |
+| Publishing doesn't require every rule to be approved | Only open unmapped requirements block it; publishing counts as approval, and rejected rules are deleted (D-050) | A reviewer can publish without opening every rule |
 | Only rule quotes are checked against the page | Rules decide outcomes; programs and clauses are read by the reviewer anyway (D-047) | A wrong quote on an unmapped clause isn't flagged |
 | Mappings are never learned automatically | A reviewer's mistake would otherwise spread to every later lender (D-038) | Every mapping is reviewed, including ones seen before; confirmed wording only improves search |
 | Per-lender fan-out even though one evaluation takes milliseconds | Demonstrates Hatchet parallelism and retries as the brief asks, and isolates failures per lender (D-004) | The retries mainly protect the database reads and writes around the pure engine |
@@ -60,6 +61,8 @@ Which criteria from the lender PDFs we model, and why. Sources are in `.data/len
 - Rank fields by how often they actually decided outcomes in real match runs, not just how often lenders check them (D-031).
 - Rebuild table grids from the PDF's text positions (pdf.js gives x/y for every piece of text), and check that each table value the LLM extracts sits in the cell named by its row and column labels. This would catch a value placed in the wrong row or column, which today only the reviewer catches (D-035). Add OCR for scanned pages, and optionally a commercial layout parser (Azure Document Intelligence, Reducto) behind the same interface.
 - Lookups whose output feeds other rules, like GoRules decision-table outputs (e.g. Falcon's app-only limit by industry), and `contains_any` / `excludes_all` once a field can hold several values (D-029).
+- The full new-field flow in the API (D-039): search for duplicates before creating a field, have the LLM draft its question and help text, and block fields on protected characteristics. Today the API checks only that the key and label are new (D-050).
+- Authentication and per-reviewer audit on the API (who approved, edited or published what).
 - Learn fit-score weights from funded-deal outcomes. The current score measures policy fit, not the probability of approval.
 
 ## 4. Decision log
@@ -75,6 +78,66 @@ Newest first. Each entry uses this format:
 - **Consequences:** what it makes easy or hard; follow-ups.
 - **Source:** user direction | discussion | lender PDF (file + section) | brief | implementation finding
 ```
+
+### D-051 — The reviewer names the lender when uploading  (2026-11-29)
+- **Area:** api / ui
+- **Decision:** Amends D-049's lender choice.
+  - **Choosing the lender:** an upload can name its lender in one of two ways.
+    - `lenderId` picks an existing lender: a policy update, so the new draft is compared with that lender's published version (D-048).
+    - `lenderName` finds the lender with the same slug ("harbor point leasing" and "Harbor Point Leasing" are one lender) or creates it.
+    - Giving both is refused. With neither, the lender still comes from the name the model reads in the PDF, as before.
+  - **Recorded before extraction:** the lender is recorded on the document before extraction starts. Its name goes into the extraction prompt as context ("Lender: …"), and the draft is saved under it. The reviewer's choice wins over the model's reading.
+  - **Same PDF, other lender:** the same PDF, already filed under a different lender, is refused (409 `lender_mismatch`) instead of being moved. Uploaded again with no lender or the same one, it starts a new run as before.
+  - **In the UI:** the upload page's lender field will suggest existing lenders as the reviewer types, so picking an existing one (an update) is as easy as typing a new one.
+- **Alternatives considered:**
+  - always taking the lender from the PDF;
+  - matching the typed name against lenders by similarity;
+  - moving a document to the newly named lender.
+- **Why:**
+  - **Model reading is unreliable:** a lender's name in a PDF can be a logo image (Stearns), a parent company or a brand, so the model's reading is the weakest source.
+  - **Re-issued guides are normal:** they must land on the existing lender, or the diff and version history break.
+  - **Slugs, not similarity:** an exact slug match keeps "Stearns Bank" and "Stearns Bank Inc." apart unless the reviewer picks the existing one from the suggestions.
+- **Consequences:** Two lenders differing only in punctuation or case are one lender. A document's lender can only be set once.
+- **Source:** user direction
+
+### D-050 — The review API: one policy shape, re-checked edits, publish rules  (2026-11-29)
+- **Area:** api
+- **Decision:** A Fastify API with Zod request schemas, which also produce the OpenAPI docs at `/docs`. The routes are listed in `docs/api.md`.
+  - **One shape:** versions are read and written in the portable policy shape (D-009) plus row ids. Programs are referred to by key.
+  - **Bodies:** rule, program and field bodies are validated against the core schemas in the handler. A PATCH merges into the stored object and validates the result.
+  - **Editing a rule:**
+    - A change to what the rule does re-runs the code checks (D-047) on it, against the version's other rules and its document's page text. The rule is then marked `edited`.
+    - Model notes (`model_*`) are kept. Old check flags and the read-back verdict are dropped, because they described the rule before the edit.
+    - A PATCH with only `reviewStatus` approves or rejects the rule as it is.
+    - A rule must name a field in the catalog. The API answers 422 instead of failing on the database constraint.
+  - **Resolving a clause:** `dismissed` needs a reason, which is stored. `manual_check` adds an approved underwriter-review rule quoting the clause. `new_field` adds the reviewer's rule on an existing field, so a new field is created first with `POST /field-definitions`. Each new rule is linked from its clause.
+  - **Publishing:**
+    - Refused (409 `publish_blocked`) while any `unmapped` clause is unresolved (D-038). `uncovered` and `not_a_requirement` clauses don't block (D-047).
+    - Rules marked `rejected` are deleted, so a published policy holds only rules in effect. Pending rules are published as they are; publishing counts as the reviewer's approval.
+    - The previous published version is archived, and the field-impact summary (D-031) is stored, all in one transaction.
+  - **Other rules:**
+    - Any change to a published or archived version answers 409 `not_draft` (D-010). Cloning copies a version into the next draft, with its review states and clause resolutions.
+    - A program with rules can't be deleted (409 `program_in_use`).
+    - A new field needs a new key and a new normalised label, and derived fields must name existing sources.
+  - **Errors** use one shape, `{ error: { code, message, fields? } }`: 422 for validation (with a path per field), 404 for not found, 409 for state conflicts, and 500 with details only in the log.
+  - **Uploads:** `POST /documents` takes multipart `file` and an optional `lenderId`, calls `startIngestion` (D-049) and answers 202.
+- **Alternatives considered:**
+  - per-operator request schemas in OpenAPI;
+  - re-running the model read-back on every edit;
+  - blocking publishing until every rule is approved;
+  - keeping rejected rules in the published version for the matcher to skip;
+  - the full new-field flow of D-039 (duplicate search, LLM draft) in this API.
+- **Why:**
+  - **One shape:** the review screen, seed files and matcher all speak the same shape, so nothing converts between them.
+  - **Re-checking edits** keeps the D-007 safety net on reviewer changes. A typo like 7200 for 720 gets the same flags as a model mistake.
+  - **Model read-back on edits** would add a model call to every keystroke-level change; the code checks are instant.
+  - **Requiring every rule approved** would mean 20–40 clicks just to publish a clean draft. The blocking item that matters is a requirement with no rule at all.
+  - **Deleting rejected rules** keeps "published" meaning "in effect", which keeps the matcher simple.
+- **Consequences:**
+  - The OpenAPI docs describe rule and field bodies as objects and point to the core schemas, rather than listing every operator's properties.
+  - D-039's duplicate search and fair-lending check for new fields are not in the API yet (§3).
+  - There is no authentication: the API is for local use.
+- **Source:** brief (edit and version policies, API); D-010, D-038; implementation finding (curl walk-through in `docs/api.md`)
 
 ### D-049 — The ingest-policy workflow: five steps, IDs between them, safe to re-run  (2026-11-29)
 - **Area:** workflow

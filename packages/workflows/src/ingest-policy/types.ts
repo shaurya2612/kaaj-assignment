@@ -21,6 +21,8 @@ export type IngestDeps = {
   /** The core and derived fields the prompt lists. */
   promptFields(): Promise<PromptField[]>;
   catalog(): Promise<CatalogContext>;
+  /** The name of the lender a document is filed under, given to the model as context (D-051). */
+  lenderName(lenderId: string): Promise<string | null>;
   /** One extraction with lookup tools (D-036, D-042). */
   extract(input: { doc: ExtractionDocument; fields: readonly PromptField[] }): Promise<ExtractionResult>;
   /** The read-back check, with the model that extracted the policy (D-044). */

@@ -58,6 +58,10 @@ export function memoryRepo(): DocumentRepo & { docs: StoredDocument[]; pages: Ma
       const doc = docs.find((d) => d.id === id);
       if (doc) doc.pageCount = text.pageCount;
     },
+    async setLender(id, lenderId) {
+      const doc = docs.find((d) => d.id === id);
+      if (doc) doc.lenderId = lenderId;
+    },
     async findPages(id) {
       return pages.get(id)?.pages ?? null;
     },

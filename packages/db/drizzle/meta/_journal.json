@@ -43,6 +43,13 @@
       "when": 1795900234567,
       "tag": "0005_ingestion_workflow",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795925044059,
+      "tag": "0006_clause_resolution_note",
+      "breakpoints": true
     }
   ]
 }

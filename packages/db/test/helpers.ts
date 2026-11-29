@@ -1,9 +1,10 @@
 /** Shared helpers for database tests: a client on the test database, a reset, and small factories. */
-import type { Embedder } from '@lender-match/core';
+import { Policy, type Embedder } from '@lender-match/core';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeEach } from 'vitest';
 import { createDb } from '../src/client';
-import { fieldDefinitions, lenders, policyVersions, programs } from '../src/schema';
+import { extractionRuns, fieldDefinitions, lenders, policyDocuments, policyVersions, programs } from '../src/schema';
+import { saveDraftVersion } from '../src/repos/save-draft-version';
 import { testDatabaseUrl } from './test-db';
 import { decodeHalfVector } from '../src/embeddings/half-float';
 import { readSeedEmbeddings } from '../src/seed/seed-embeddings';
@@ -72,4 +73,23 @@ export function seedVectorEmbedder(map: Record<string, string>): Embedder {
         return decodeHalfVector(file.vectors[id]!.vector);
       }),
   };
+}
+
+/** A saved draft for version tests: two programs, three rules on the two test fields, one open clause. */
+export async function saveTestDraft(db: TestDb, overrides: Record<string, unknown> = {}, sha = 'f'.repeat(64)) {
+  const [doc] = await db.insert(policyDocuments).values({ filename: 'acme.pdf', sha256: sha, storagePath: 'p', sizeBytes: 1, pages: [{ page: 1, text: 'Minimum FICO 720 680' }] }).returning();
+  const [run] = await db.insert(extractionRuns).values({ documentId: doc!.id }).returning();
+  const policy = Policy.parse({
+    lender: { slug: 'acme', name: 'Acme' },
+    programs: [{ key: 'gold', name: 'Gold', rank: 1 }, { key: 'silver', name: 'Silver', rank: 2 }],
+    rules: [
+      { program: 'gold', operator: 'min', field: 'guarantor.fico', value: 720, severity: 'hard', source: { page: 1, quote: 'Minimum FICO 720 680' } },
+      { program: 'silver', operator: 'min', field: 'guarantor.fico', value: 680, severity: 'hard' },
+      { program: null, operator: 'max', field: 'loan.amount', value: 250000, severity: 'hard' },
+    ],
+    unmapped: [{ source: { page: 1, quote: 'Homeowners only' }, reason: 'no field', kind: 'field', term: 'homeownership' }],
+    ...overrides,
+  });
+  const saved = await saveDraftVersion(db, { policy, documentId: doc!.id, extractionRunId: run!.id });
+  return { ...saved, documentId: doc!.id, extractionRunId: run!.id };
 }

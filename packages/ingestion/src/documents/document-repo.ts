@@ -21,4 +21,6 @@ export interface DocumentRepo {
   savePages(id: string, text: PdfText): Promise<void>;
   /** The page text saved by text extraction, or null before it has run. */
   findPages(id: string): Promise<PdfText['pages'] | null>;
+  /** Files a document under a lender. */
+  setLender(id: string, lenderId: string): Promise<void>;
 }
