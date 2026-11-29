@@ -1,9 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildCatalog } from '@/lib/catalog';
 import { FIELDS, TAXONOMY } from '../../../../test/catalog';
-import { renderApp } from '../../../../test/render';
+import { renderApp, stubApi } from '../../../../test/render';
 import { VERSION } from '../../../../test/version';
 import { RuleList } from '../rule-list';
 
@@ -50,5 +50,36 @@ describe('RuleList', () => {
     document.body.innerHTML = '';
     renderApp(<RuleList rules={VERSION.rules} programs={VERSION.programs} catalog={catalog} versionId="v1" documentId="d1" readOnly />);
     expect(screen.queryByRole('button', { name: 'Add a policy rule' })).not.toBeInTheDocument();
+  });
+
+  it('approves every unflagged rule not reviewed yet in one go (D-061)', async () => {
+    const calls = stubApi({ 'PATCH /rules/r1': {} });
+    list();
+    await userEvent.click(screen.getByRole('radio', { name: /Not reviewed yet/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
+    await userEvent.click(screen.getByLabelText(/^No flags/));
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByRole('radio', { name: 'Not reviewed yet 1' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select all 1 shown' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Approve 1' }));
+    await vi.waitFor(() => expect(calls.filter((c) => c.init?.method === 'PATCH').map((c) => c.url)).toEqual(['/api/rules/r1']));
+  });
+
+  it('keeps only shown rules selected, so hidden ones are never acted on', async () => {
+    list();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select all 3 shown' }));
+    expect(screen.getByText('3 of 3 selected')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: /Flagged by checks/ }));
+    expect(screen.getByText('1 of 1 selected')).toBeInTheDocument();
+  });
+
+  it('says when the filters match nothing, and clears them', async () => {
+    list();
+    await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
+    await userEvent.click(screen.getByLabelText(/^Preferred/));
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText(/No policy rules match these filters/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getAllByRole('article')).toHaveLength(3);
   });
 });

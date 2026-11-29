@@ -4,7 +4,8 @@
  * change or reject. Each part is labelled, so the system's rule and the lender's words aren't confused.
  */
 import { renderRule } from '@lender-match/core/browser';
-import { Check, Pencil, Undo2, X } from 'lucide-react';
+import { Pencil } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { ReviewRule } from '@/lib/api-types';
@@ -14,24 +15,45 @@ import { HINTS, SectionLabel } from './labels';
 import { RuleSource } from './pdf-pane';
 import { isEditable, draftOf } from './rule-edit';
 import { RuleEditor } from './rule-editor';
+import { ActionButton } from './action-button';
+import { ACTIONS, actionsFor, type ReviewAction } from './review-actions';
 import { FlagList, ReviewBadge } from './rule-parts';
 import { RuleText } from './rule-text';
 import { useReviewActions } from './use-review';
 
-type Props = { rule: ReviewRule; catalog: Catalog; versionId: string; readOnly: boolean };
+/** `onSelectedChange`: shows a checkbox for selecting the rule for a bulk action (D-061). */
+type Props = {
+  rule: ReviewRule;
+  catalog: Catalog;
+  versionId: string;
+  readOnly: boolean;
+  selected?: boolean;
+  onSelectedChange?: (on: boolean) => void;
+};
 
-export function RuleCard({ rule, catalog, versionId, readOnly }: Props) {
+export function RuleCard({ rule, catalog, versionId, readOnly, selected = false, onSelectedChange }: Props) {
   const [editing, setEditing] = useState(false);
   const { updateRule } = useReviewActions(versionId);
   const rejected = rule.reviewStatus === 'rejected';
   const save = (patch: Record<string, unknown>) =>
     updateRule.mutate({ id: rule.id, patch }, { onSuccess: () => setEditing(false) });
-  const setStatus = (reviewStatus: string) => updateRule.mutate({ id: rule.id, patch: { reviewStatus } });
+  const label = renderRule(rule, catalog.vocab);
+  const actions = actionsFor(rule);
+  const act = (a: ReviewAction) => (
+    <ActionButton
+      key={a}
+      action={a}
+      variant={a === 'approve' ? 'outline' : 'ghost'}
+      disabled={updateRule.isPending}
+      onClick={() => updateRule.mutate({ id: rule.id, patch: { reviewStatus: ACTIONS[a].to } })}
+    />
+  );
 
   return (
-    <article className="space-y-3 rounded-lg border bg-card p-4" aria-label={renderRule(rule, catalog.vocab)}>
+    <article className={cn('space-y-3 rounded-lg border bg-card p-4', selected && 'border-primary/60 ring-1 ring-primary/30')} aria-label={label}>
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1.5">
+        {onSelectedChange && <Checkbox className="mt-0.5" checked={selected} onCheckedChange={(on) => onSelectedChange(on === true)} aria-label={`Select: ${label}`} />}
+        <div className="min-w-0 flex-1 space-y-1.5">
           <SectionLabel hint={HINTS.rule}>Policy rule</SectionLabel>
           <div className={cn(rejected && 'text-muted-foreground line-through')}>
             <RuleText rule={rule} vocab={catalog.vocab} />
@@ -47,37 +69,14 @@ export function RuleCard({ rule, catalog, versionId, readOnly }: Props) {
       )}
       {!readOnly && !editing && (
         <div className="flex flex-wrap gap-1.5">
-          {rejected ? (
-            <Button size="sm" variant="ghost" onClick={() => setStatus('pending')} disabled={updateRule.isPending}>
-              <Undo2 className="size-4" />
-              Undo reject
+          {actions.filter((a) => a !== 'reject').map(act)}
+          {!rejected && isEditable(draftOf(rule)) && (
+            <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
+              <Pencil className="size-4" />
+              Change
             </Button>
-          ) : (
-            <>
-              {rule.reviewStatus === 'pending' && (
-                <Button size="sm" variant="outline" onClick={() => setStatus('approved')} disabled={updateRule.isPending}>
-                  <Check className="size-4" />
-                  Approve
-                </Button>
-              )}
-              {rule.reviewStatus === 'approved' && (
-                <Button size="sm" variant="ghost" onClick={() => setStatus('pending')} disabled={updateRule.isPending}>
-                  <Undo2 className="size-4" />
-                  Undo approval
-                </Button>
-              )}
-              {isEditable(draftOf(rule)) && (
-                <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
-                  <Pencil className="size-4" />
-                  Change
-                </Button>
-              )}
-              <Button size="sm" variant="ghost" onClick={() => setStatus('rejected')} disabled={updateRule.isPending}>
-                <X className="size-4" />
-                Reject
-              </Button>
-            </>
           )}
+          {actions.includes('reject') && act('reject')}
         </div>
       )}
     </article>
