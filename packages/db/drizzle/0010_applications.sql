@@ -18,7 +18,9 @@ CREATE TABLE "loan_applications" (
 	"submitted_at" timestamp with time zone,
 	"withdrawn_at" timestamp with time zone,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "loan_applications_submitted_at" CHECK (("loan_applications"."status" <> 'submitted') OR ("loan_applications"."submitted_at" IS NOT NULL)),
+	CONSTRAINT "loan_applications_withdrawn_at" CHECK (("loan_applications"."status" = 'withdrawn') = ("loan_applications"."withdrawn_at" IS NOT NULL))
 );
 --> statement-breakpoint
 CREATE TABLE "field_values" (
@@ -72,7 +74,8 @@ CREATE TABLE "match_results" (
 	"error" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "match_results_run_lender_unique" UNIQUE("run_id","lender_id"),
-	CONSTRAINT "match_results_fit_score" CHECK ("match_results"."fit_score" BETWEEN 0 AND 100)
+	CONSTRAINT "match_results_fit_score" CHECK ("match_results"."fit_score" BETWEEN 0 AND 100),
+	CONSTRAINT "match_results_eligible_status" CHECK ("match_results"."eligible" = ("match_results"."status" = 'eligible'))
 );
 --> statement-breakpoint
 ALTER TABLE "loan_applications" ADD CONSTRAINT "loan_applications_business_id_businesses_id_fk" FOREIGN KEY ("business_id") REFERENCES "public"."businesses"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

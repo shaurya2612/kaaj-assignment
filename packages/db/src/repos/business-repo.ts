@@ -16,15 +16,12 @@ export function createBusinessRepo(db: Database) {
       const [answersById, apps] = await Promise.all([
         readFieldValuesForMany(db, 'business', ids),
         db
-          .select()
+          .selectDistinctOn([loanApplications.businessId])
           .from(loanApplications)
           .where(inArray(loanApplications.businessId, ids))
-          .orderBy(desc(loanApplications.createdAt)),
+          .orderBy(loanApplications.businessId, desc(loanApplications.createdAt)),
       ]);
-      const latestApp = new Map<string, typeof loanApplications.$inferSelect>();
-      for (const app of apps) {
-        if (!latestApp.has(app.businessId)) latestApp.set(app.businessId, app);
-      }
+      const latestApp = new Map(apps.map((app) => [app.businessId, app]));
       return rows.map((b) => {
         const answers = answersById.get(b.id) ?? {};
         const latest = latestApp.get(b.id);

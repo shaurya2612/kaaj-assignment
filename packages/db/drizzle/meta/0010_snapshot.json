@@ -1,5 +1,5 @@
 {
-  "id": "22879bcb-5324-4053-995d-65d4cef4cf9d",
+  "id": "d521d6b5-2184-433b-8f9c-e82da0c95217",
   "prevId": "7880003b-22b7-4b10-ade4-ab68cc24d576",
   "version": "7",
   "dialect": "postgresql",
@@ -1721,7 +1721,16 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "loan_applications_submitted_at": {
+          "name": "loan_applications_submitted_at",
+          "value": "(\"loan_applications\".\"status\" <> 'submitted') OR (\"loan_applications\".\"submitted_at\" IS NOT NULL)"
+        },
+        "loan_applications_withdrawn_at": {
+          "name": "loan_applications_withdrawn_at",
+          "value": "(\"loan_applications\".\"status\" = 'withdrawn') = (\"loan_applications\".\"withdrawn_at\" IS NOT NULL)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.field_values": {
@@ -2222,6 +2231,10 @@
         "match_results_fit_score": {
           "name": "match_results_fit_score",
           "value": "\"match_results\".\"fit_score\" BETWEEN 0 AND 100"
+        },
+        "match_results_eligible_status": {
+          "name": "match_results_eligible_status",
+          "value": "\"match_results\".\"eligible\" = (\"match_results\".\"status\" = 'eligible')"
         }
       },
       "isRLSEnabled": false

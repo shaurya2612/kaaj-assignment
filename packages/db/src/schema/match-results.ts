@@ -44,5 +44,6 @@ export const matchResults = pgTable(
     index('match_results_run_id_idx').on(t.runId),
     index('match_results_lender_version_idx').on(t.lenderId, t.policyVersionId),
     check('match_results_fit_score', sql`${t.fitScore} BETWEEN 0 AND 100`),
+    check('match_results_eligible_status', sql`${t.eligible} = (${t.status} = 'eligible')`),
   ],
 );

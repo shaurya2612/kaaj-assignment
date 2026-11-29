@@ -1,5 +1,6 @@
 /** Loan requests belonging to a business. */
-import { index, pgTable, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { check, index, pgTable, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { businesses } from './businesses';
 import { createdAt, updatedAt } from './columns';
 import { applicationStatusEnum } from './enums';
@@ -17,5 +18,9 @@ export const loanApplications = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index('loan_applications_business_id_idx').on(t.businessId)],
+  (t) => [
+    index('loan_applications_business_id_idx').on(t.businessId),
+    check('loan_applications_submitted_at', sql`(${t.status} <> 'submitted') OR (${t.submittedAt} IS NOT NULL)`),
+    check('loan_applications_withdrawn_at', sql`(${t.status} = 'withdrawn') = (${t.withdrawnAt} IS NOT NULL)`),
+  ],
 );
