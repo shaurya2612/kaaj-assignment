@@ -4,3 +4,8 @@ export { seedStartingData, type SeedCounts } from './seed-starting-data';
 export { normalizeText, untracedQuotes, type UntracedQuote } from './trace';
 export { termRows, type TermRow } from './term-rows';
 export { readSeedEmbeddings, SEED_EMBEDDINGS_FILE, seedTargets, seedVector, staleSeedTargets, writeSeedEmbeddings, type SeedEmbeddings } from './seed-embeddings';
+export { ClauseDecision, LenderSeed, policyFields, seedPolicyOf, toLenderSeed, type LenderSeedInput } from './lender-seed';
+export { LENDER_SEED_DIR, readLenderSeeds, writeLenderSeed } from './lender-seed-files';
+export { saveSeedVersion, SEED_CHANGE_NOTE } from './save-seed-version';
+export { seedLenders, type LenderSeedResult } from './seed-lenders';
+export { hasContactDetails, lenderQuoteProblems, type LenderQuoteProblem } from './lender-trace';
