@@ -1,5 +1,33 @@
 # Lender Matching Platform
 
+## Start here
+
+Lender Match reads equipment-finance lenders' credit policy PDFs into rules a person reviews, then checks loan requests against every published lender: eligible or not, the best program, a 0–100 fit score, and the reason for every criterion beside the lender's own sentence. The model only drafts rules; matching is plain, tested code.
+
+**Watch:** [the video walkthrough](https://drive.google.com/file/d/13WI1olQYqv7eiIIOkG5c2ZPhhF1MnntH/view?usp=sharing) (40 min): 00:00 architecture · 03:51 policy schema · 05:53 reading a PDF (ingest workflow) · 17:42 demo: onboarding a lender · 27:35 matching code · 35:55 demo: checking a loan request
+
+**Run it** (Docker and Node 22): `pnpm quickstart`, then `pnpm dev`, then open http://localhost:5173. That loads the 5 reviewed lenders and 3 demo businesses; [A five-minute tour](#a-five-minute-tour) shows what to try. Uploading new PDFs needs `OPENAI_API_KEY` in `.env`; everything else works without it.
+
+**Read the code:**
+
+| To see | Open |
+|---|---|
+| How a rule is shaped | `packages/core/src/policy/rule.ts`, `rule-parts.ts`, `rule-checks.ts` |
+| How one rule is decided | `packages/core/src/matching/evaluate-rule.ts` |
+| Programs, eligibility and the fit score | `packages/core/src/matching/select-program.ts`, `fit-score.ts` |
+| The two main workflows on Hatchet | `packages/workflows/src/ingest-policy/workflow.ts`, `underwrite/workflow.ts` |
+| How a PDF is read and checked | `packages/ingestion/src/extraction/run-extraction.ts`, `checks/run-checks.ts` |
+
+**Five decisions that shape everything** (all in [DECISIONS.md](DECISIONS.md)):
+
+1. **The model drafts, a person approves, code decides.** The LLM is used only to read PDFs, never in matching (D-018).
+2. **Rules are typed rows, with JSONLogic only for conditions,** so every check gives an exact reason and a margin for the fit score (D-009, D-011).
+3. **A missing answer means "can't tell yet", never a silent no,** and the app asks only the questions that could change an answer (D-016, D-094).
+4. **Policies are versioned and never change once published;** every result records the version that decided it, and publishing re-checks only the requests a change can affect (D-010, D-084).
+5. **Every extracted rule is checked in code** (its quote and numbers are on the page) **and read back** by a second model call, so reviewers only look where something is flagged (D-007, D-044).
+
+What we'd build next is in [docs/user-stories.md](docs/user-stories.md#what-comes-next).
+
 Turns equipment-finance lender credit policies (PDFs) into structured, editable rules, then matches loan applications against them. Design decisions are in [DECISIONS.md](DECISIONS.md).
 
 The web app has three areas (D-073):
