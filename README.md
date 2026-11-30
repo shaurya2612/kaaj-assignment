@@ -8,6 +8,8 @@ The web app has three areas (D-073):
 - **`/lenders`**, the lender portal: upload a lender's PDF, watch it being read, and review the draft rules beside the PDF: fix them, search them, decide on sentences that need a new question, and approve in bulk. Rules that contradict each other are flagged (D-097). **Review and publish** shows what needs a look, then the policy in plain sentences with its changes as a git-style diff (D-096). Then publish it as a version. The 5 sample lenders are reviewed and committed as seed data.
 - **`/businesses`**, the business portal: one operator manages many businesses. Add a business with only the core questions, start a loan request, and click **Check lenders**. Every published lender is checked in parallel on Hatchet. Each one says **Eligible**, **Needs more information** or **Not eligible**, with its best program, a fit score from 0 to 100, and one plain sentence per criterion beside the lender's own words. Further questions are offered by how many lenders' answers they could change. Answering one re-checks only the lenders that read it, and the business page keeps offering questions only while they could still change an answer (D-094). When a lender publishes a new policy, the open loan requests it affects are re-checked automatically.
 
+What each kind of user can do today, and what comes next, is written as user stories in [docs/user-stories.md](docs/user-stories.md).
+
 ## Quick start
 
 You need **Node.js 22+**, **pnpm 9** (`corepack enable`, or `npm i -g pnpm@9`) and **Docker Desktop** running.
